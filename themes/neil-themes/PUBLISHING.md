@@ -33,14 +33,14 @@ npx ovsx create-namespace nyc-design -p "$OVSX_PAT"
 From the source folder:
 
 ```bash
-cd /workspaces/Coder-Workspaces/themes/lunar-dark
-npx ovsx publish /workspaces/Coder-Workspaces/shared-assets/vscode-themes/lunar-dark-0.0.1.vsix -p "$OVSX_PAT"
+cd /workspaces/Coder-Workspaces/themes/neil-themes
+npx ovsx publish /workspaces/Coder-Workspaces/shared-assets/vscode-themes/neils-themes-0.0.7.vsix -p "$OVSX_PAT"
 ```
 
 Or publish directly from source:
 
 ```bash
-cd /workspaces/Coder-Workspaces/themes/lunar-dark
+cd /workspaces/Coder-Workspaces/themes/neil-themes
 npx ovsx publish -p "$OVSX_PAT"
 ```
 

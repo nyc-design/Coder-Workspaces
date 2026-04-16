@@ -1,11 +1,11 @@
 {
-  "name": "lunar-dark",
-  "displayName": "Lunar Dark",
-  "description": "A custom dark VS Code and code-server theme with vivid neon syntax and a moonlit teal accent.",
-  "version": "0.0.1",
+  "name": "neils-themes",
+  "displayName": "Neil's Themes",
+  "description": "Neil's curated VS Code and code-server themes, featuring Lunar Dark and Solarized Moon.",
+  "version": "0.0.7",
   "publisher": "nyc-design",
   "license": "MIT",
-  "icon": "assets/icon.png",
+  "icon": "assets/image.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/nyc-design/Coder-Workspaces.git"
@@ -20,7 +20,9 @@
     "theme",
     "color-theme",
     "dark-theme",
+    "neil",
     "neon",
+    "solarized",
     "teal",
     "moon"
   ],
@@ -34,6 +36,11 @@
         "label": "Lunar Dark",
         "uiTheme": "vs-dark",
         "path": "./themes/lunar-dark-color-theme.json"
+      },
+      {
+        "label": "Solarized Moon",
+        "uiTheme": "vs-dark",
+        "path": "./themes/solarized-moon-color-theme.json"
       }
     ]
   }
