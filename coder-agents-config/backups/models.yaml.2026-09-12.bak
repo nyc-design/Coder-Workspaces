@@ -1,0 +1,493 @@
+# Chat model configs for Coder Agents (chatd).
+# Synced to /api/experimental/chats/model-configs by update-coder-agents-config.yaml.
+#
+# Stable identity: `(provider, model)` tuple. This file is declarative: models
+# missing from this YAML are deleted from Coder on sync.
+#
+# `provider:` here is the provider NAME from providers.yaml (e.g. "anthropic").
+# sync.sh resolves it to the new `ai_provider_id` UUID required by the server
+# at push time, so YAML stays human-readable while the wire payload conforms
+# to the post-DEVEX-227 chat model config schema.
+#
+# Model IDs here are live OmniRoute model IDs from `GET /v1/models`.
+# Cost values are USD per 1M tokens in Coder's model_config.cost schema,
+# sourced from LiteLLM's public pricing map
+# (BerriAI/litellm model_prices_and_context_window.json) for the underlying
+# model tier. These are display/estimate values: the meridian/*, cliproxy-*
+# paths are subscription-OAuth-backed (Claude Pro/Max, ChatGPT/Codex), so
+# actual billing is the flat subscription, not per-token.
+#
+# context_limit values are the live `context_length` reported by OmniRoute.
+# compression_threshold is a uniform 30 (compress at 30% of context).
+
+models:
+  # ── Claude Code subscription paths (Anthropic Messages API) ────────────────
+
+  - provider: anthropic
+    model: meridian/claude-fable-5
+    display_name: Claude Fable 5 — Meridian
+    enabled: true
+    is_default: false
+    context_limit: 1000000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "10"
+        output_price_per_million_tokens: "50"
+        cache_read_price_per_million_tokens: "1"
+        cache_write_price_per_million_tokens: "12.5"
+      provider_options:
+        anthropic:
+          send_reasoning: true
+          web_search_enabled: true
+
+  - provider: anthropic
+    model: meridian/claude-fable-5-1
+    display_name: Claude Fable 5.1 — Meridian
+    enabled: true
+    is_default: false
+    context_limit: 1000000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "10"
+        output_price_per_million_tokens: "50"
+        cache_read_price_per_million_tokens: "1"
+        cache_write_price_per_million_tokens: "12.5"
+      provider_options:
+        anthropic:
+          send_reasoning: true
+          web_search_enabled: true
+
+  - provider: anthropic
+    model: meridian/claude-opus-5
+    display_name: Claude Opus 5 — Meridian
+    enabled: true
+    is_default: false
+    context_limit: 1000000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "5"
+        output_price_per_million_tokens: "25"
+        cache_read_price_per_million_tokens: "0.5"
+        cache_write_price_per_million_tokens: "6.25"
+      provider_options:
+        anthropic:
+          send_reasoning: true
+          web_search_enabled: true
+
+  - provider: anthropic
+    model: meridian/claude-sonnet-5
+    display_name: Claude Sonnet 5 — Meridian
+    enabled: true
+    is_default: false
+    context_limit: 1000000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "3"
+        output_price_per_million_tokens: "15"
+        cache_read_price_per_million_tokens: "0.3"
+        cache_write_price_per_million_tokens: "3.75"
+      provider_options:
+        anthropic:
+          send_reasoning: true
+          web_search_enabled: true
+
+  - provider: anthropic
+    model: cliproxy-claude/claude-fable-5
+    display_name: Claude Fable 5 — CLIProxyAPI Claude Code
+    enabled: true
+    is_default: true
+    context_limit: 1000000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "10"
+        output_price_per_million_tokens: "50"
+        cache_read_price_per_million_tokens: "1"
+        cache_write_price_per_million_tokens: "12.5"
+      provider_options:
+        anthropic:
+          send_reasoning: true
+          web_search_enabled: true
+
+  - provider: anthropic
+    model: cliproxy-claude/claude-fable-5-1
+    display_name: Claude Fable 5.1 — CLIProxyAPI Claude Code
+    enabled: true
+    is_default: false
+    context_limit: 1000000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "10"
+        output_price_per_million_tokens: "50"
+        cache_read_price_per_million_tokens: "1"
+        cache_write_price_per_million_tokens: "12.5"
+      provider_options:
+        anthropic:
+          send_reasoning: true
+          web_search_enabled: true
+
+  - provider: anthropic
+    model: cliproxy-claude/claude-opus-4-8
+    display_name: Claude Opus 4.8 — CLIProxyAPI Claude Code
+    enabled: true
+    is_default: false
+    context_limit: 1000000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "5"
+        output_price_per_million_tokens: "25"
+        cache_read_price_per_million_tokens: "0.5"
+        cache_write_price_per_million_tokens: "6.25"
+      provider_options:
+        anthropic:
+          send_reasoning: true
+          web_search_enabled: true
+
+  - provider: anthropic
+    model: cliproxy-claude/claude-opus-5
+    display_name: Claude Opus 5 — CLIProxyAPI Claude Code
+    enabled: true
+    is_default: false
+    context_limit: 1000000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "5"
+        output_price_per_million_tokens: "25"
+        cache_read_price_per_million_tokens: "0.5"
+        cache_write_price_per_million_tokens: "6.25"
+      provider_options:
+        anthropic:
+          send_reasoning: true
+          web_search_enabled: true
+
+  - provider: anthropic
+    model: cliproxy-claude/claude-sonnet-5
+    display_name: Claude Sonnet 5 — CLIProxyAPI Claude Code
+    enabled: true
+    is_default: false
+    context_limit: 1000000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "3"
+        output_price_per_million_tokens: "15"
+        cache_read_price_per_million_tokens: "0.3"
+        cache_write_price_per_million_tokens: "3.75"
+      provider_options:
+        anthropic:
+          send_reasoning: true
+          web_search_enabled: true
+
+  - provider: anthropic
+    model: cliproxy-claude/claude-haiku-4-5
+    display_name: Claude Haiku 4.5 — CLIProxyAPI Claude Code
+    enabled: true
+    is_default: false
+    context_limit: 200000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "1"
+        output_price_per_million_tokens: "5"
+        cache_read_price_per_million_tokens: "0.1"
+        cache_write_price_per_million_tokens: "1.25"
+      provider_options:
+        anthropic:
+          send_reasoning: true
+          web_search_enabled: true
+
+  # ── Kiro (OmniRoute Anthropic-Compatible) ───────────────────────────────
+
+  - provider: anthropic
+    model: kiro/claude-sonnet-4.5
+    display_name: Kiro — Claude Sonnet 4.5 (Free)
+    enabled: true
+    is_default: false
+    context_limit: 200000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "0"
+        output_price_per_million_tokens: "0"
+        cache_read_price_per_million_tokens: "0"
+        cache_write_price_per_million_tokens: "0"
+      provider_options:
+        anthropic:
+          send_reasoning: true
+          web_search_enabled: true
+
+  # ── Codex subscription paths (OpenAI Responses API) ───────────────────────
+
+  - provider: openai
+    model: cliproxy-codex/gpt-6-astra
+    display_name: GPT-6 Astra — CLIProxyAPI Codex
+    enabled: true
+    is_default: false
+    context_limit: 1050000
+    compression_threshold: 80
+    model_config:
+      openai_config:
+        use_responses_api: true
+      reasoning_effort:
+        default: medium
+        max: max
+      cost:
+        input_price_per_million_tokens: "10"
+        output_price_per_million_tokens: "50"
+        cache_read_price_per_million_tokens: "1"
+        cache_write_price_per_million_tokens: "12.5"
+      provider_options:
+        openai:
+          store: false
+          web_search_enabled: true
+          reasoning_summary: auto
+
+  - provider: openai
+    model: cliproxy-codex/gpt-5.6-sol
+    display_name: GPT-5.6 Sol — CLIProxyAPI Codex
+    enabled: true
+    is_default: false
+    context_limit: 256000
+    compression_threshold: 80
+    model_config:
+      openai_config:
+        use_responses_api: true
+      reasoning_effort:
+        default: medium
+        max: max
+      cost:
+        input_price_per_million_tokens: "5"
+        output_price_per_million_tokens: "30"
+        cache_read_price_per_million_tokens: "0.5"
+      provider_options:
+        openai:
+          store: false
+          web_search_enabled: true
+          reasoning_summary: auto
+
+  - provider: openai
+    model: cliproxy-codex/gpt-5.6-terra
+    display_name: GPT-5.6 Terra — CLIProxyAPI Codex
+    enabled: true
+    is_default: false
+    context_limit: 256000
+    compression_threshold: 80
+    model_config:
+      openai_config:
+        use_responses_api: true
+      reasoning_effort:
+        default: medium
+        max: max
+      cost:
+        input_price_per_million_tokens: "2.5"
+        output_price_per_million_tokens: "15"
+        cache_read_price_per_million_tokens: "0.25"
+      provider_options:
+        openai:
+          store: false
+          web_search_enabled: true
+          reasoning_summary: auto
+
+  - provider: openai
+    model: cliproxy-codex/gpt-5.6-luna
+    display_name: GPT-5.6 Luna — CLIProxyAPI Codex
+    enabled: true
+    is_default: false
+    context_limit: 256000
+    compression_threshold: 80
+    model_config:
+      openai_config:
+        use_responses_api: true
+      reasoning_effort:
+        default: medium
+        max: max
+      cost:
+        input_price_per_million_tokens: "1"
+        output_price_per_million_tokens: "6"
+        cache_read_price_per_million_tokens: "0.1"
+      provider_options:
+        openai:
+          store: false
+          web_search_enabled: true
+          reasoning_summary: auto
+
+  - provider: openai
+    model: cliproxy-codex/gpt-5.5
+    display_name: GPT-5.5 — CLIProxyAPI Codex
+    enabled: true
+    is_default: false
+    context_limit: 256000
+    compression_threshold: 80
+    model_config:
+      openai_config:
+        use_responses_api: true
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "5"
+        output_price_per_million_tokens: "30"
+        cache_read_price_per_million_tokens: "0.5"
+      provider_options:
+        openai:
+          store: false
+          web_search_enabled: true
+          reasoning_summary: auto
+
+  - provider: openai
+    model: cliproxy-codex/gpt-5.4-mini
+    display_name: GPT-5.4 Mini — CLIProxyAPI Codex
+    enabled: true
+    is_default: false
+    context_limit: 256000
+    compression_threshold: 80
+    model_config:
+      openai_config:
+        use_responses_api: true
+      reasoning_effort:
+        default: medium
+        max: max
+      cost:
+        input_price_per_million_tokens: "0.75"
+        output_price_per_million_tokens: "4.5"
+        cache_read_price_per_million_tokens: "0.075"
+      provider_options:
+        openai:
+          store: false
+          web_search_enabled: true
+          reasoning_summary: auto
+
+  # ── Free / bundled OpenAI-compatible routes (Chat Completions API) ─────────
+
+  - provider: openai-compat
+    model: free-tier
+    display_name: OmniRoute Combo - Free Tier
+    enabled: true
+    is_default: false
+    context_limit: 200000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: medium
+        max: max
+      cost:
+        input_price_per_million_tokens: "0"
+        output_price_per_million_tokens: "0"
+        cache_read_price_per_million_tokens: "0"
+      provider_options:
+        openai-compat:
+          reasoning_summary: auto
+
+  - provider: openai-compat
+    model: groq/qwen/qwen3-32b
+    display_name: Groq — Qwen3 32B
+    enabled: true
+    is_default: false
+    context_limit: 131072
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: medium
+        max: max
+      cost:
+        input_price_per_million_tokens: "0.29"
+        output_price_per_million_tokens: "0.59"
+      provider_options:
+        openai-compat:
+          reasoning_summary: auto
+
+  - provider: openai-compat
+    model: cerebras/zai-glm-4.7
+    display_name: Cerebras — GPT-OSS 120B
+    enabled: true
+    is_default: false
+    context_limit: 131072
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: medium
+        max: max
+      cost:
+        input_price_per_million_tokens: "0.35"
+        output_price_per_million_tokens: "0.75"
+      provider_options:
+        openai-compat:
+          reasoning_summary: auto
+
+  - provider: openai-compat
+    model: codestral/codestral-latest
+    display_name: Codestral — Latest
+    enabled: true
+    is_default: false
+    context_limit: 32000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: medium
+        max: max
+      cost:
+        input_price_per_million_tokens: "0"
+        output_price_per_million_tokens: "0"
+      provider_options:
+        openai-compat:
+          reasoning_summary: auto
+
+  - provider: openai-compat
+    model: opencode-zen/minimax-m2.5-free
+    display_name: OpenCode Zen — MiniMax M2.5 Free
+    enabled: true
+    is_default: false
+    context_limit: 204800
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: medium
+        max: max
+      cost:
+        input_price_per_million_tokens: "0.3"
+        output_price_per_million_tokens: "1.2"
+        cache_read_price_per_million_tokens: "0.03"
+        cache_write_price_per_million_tokens: "0.375"
+      provider_options:
+        openai-compat:
+          reasoning_summary: auto
