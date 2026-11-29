@@ -1,2 +1,5 @@
+-- Python --
+Model structured data as explicit Pydantic models (for validated or external data) or dataclasses (for internal data), not loose dicts, parallel lists or tuples, so fields are named, typed and documented in one place.
+
 -- Python observability --
 For SigNoz/OpenTelemetry investigations, queries, dashboards, or alerts, invoke the matching signoz-* skill; use signoz-mcp-setup if tools are unavailable.
