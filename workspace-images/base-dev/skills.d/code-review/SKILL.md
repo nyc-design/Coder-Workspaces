@@ -24,6 +24,7 @@ Read each changed file in full around the change, and find the callers and consu
 
 ## 4. Check
 
+- **Approach:** step back from the lines and ask whether this is the most streamlined, clean and DRY way to reach the goal. Look for a simpler design, fewer moving parts, logic duplicated within the change or with existing code, helpers that already exist, and layers or abstractions the goal does not need. When you suggest a different approach, sketch it briefly and say what it saves.
 - **Correctness:** does it do what the intent says? Edge cases, empty and error inputs, failure handling, concurrency, off-by-one, and resource cleanup.
 - **Security:** injection, unvalidated external input, secrets in code or logs, permissions widened.
 - **Tests:** do tests exist for the changed behaviour, and would they fail if the change were reverted? Run the project's tests and checks for the affected area. Report what you ran and the result.
@@ -38,7 +39,7 @@ Write the report in chat, in complete sentences. Lead with findings, ordered by 
 
 - **Blocking:** wrong behaviour, data loss, security problems, or broken builds or tests.
 - **Should fix:** real problems that are not blocking, such as missing tests or a missed caller.
-- **Suggestion:** a clearly better alternative that is optional.
+- **Suggestion:** a clearly better alternative that is optional. A simpler overall approach belongs under should fix instead when the current one adds real maintenance cost.
 - **Question:** something you could not decide from the evidence.
 
 Each finding gives the location (`path:line`), what is wrong and why it matters, and a suggested fix. Do not pad the review with praise, restated diffs or style nits a formatter would catch. If you find no problems, say so plainly.
