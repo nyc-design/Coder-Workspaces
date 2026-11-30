@@ -41,3 +41,8 @@ output "asc_private_key" {
   value     = data.google_secret_manager_secret_version.asc_private_key.secret_data
   sensitive = true
 }
+
+output "codepen_api_key" {
+  value     = data.google_secret_manager_secret_version.codepen_api_key.secret_data
+  sensitive = true
+}
