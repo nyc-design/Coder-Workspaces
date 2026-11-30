@@ -19,6 +19,7 @@ RUN npm install -g \
     @playwright/test playwright @playwright/mcp @playwright/cli \
     tailwindcss postcss autoprefixer \
     @pen.dev/cli @open-pencil/cli @_davideast/stitch-mcp \
+    codepen-commander \
  && chown -R coder:coder /usr/local/share/npm-global
 
 # Layered workspace contributions (all optional; source paths exist so COPYs
