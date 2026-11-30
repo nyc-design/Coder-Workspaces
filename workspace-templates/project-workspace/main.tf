@@ -269,6 +269,7 @@ module "workspace_runtime" {
       "ASC_KEY_ID=${module.workspace_secrets.asc_key_id}",
       "ASC_ISSUER_ID=${module.workspace_secrets.asc_issuer_id}",
       "ASC_PRIVATE_KEY=${module.workspace_secrets.asc_private_key}",
+      "CODEPEN_API_KEY=${module.workspace_secrets.codepen_api_key}",
     ],
     local.is_new_project ? [
       "CODER_NEW_PROJECT=true",

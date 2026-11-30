@@ -72,6 +72,7 @@ jobs:
             AGENTMEMORY_SECRET:coder-nt/AGENTMEMORY_SECRET
             HEADROOM_MCP_SECRET:coder-nt/HEADROOM_MCP_SECRET
             XCODEBUILDMCP_API_KEY:coder-nt/XCODEBUILDMCP_API_KEY
+            CODEPEN_API_KEY:coder-nt/CODEPEN_API_KEY
 
       - name: Sync providers / models / model overrides / MCP servers / skills / system prompts / template-allowlist
         run: ./coder-agents-config/sync.sh coder-agents-config

@@ -129,6 +129,22 @@ mcp_servers:
     allow_in_plan_mode: true
     forward_coder_headers: false
 
+  # Official CodePen MCP. API keys only reach Pens in the key owner's account,
+  # so reference Pens are forked first. Opt-in per chat; workspaces use `cdpn`.
+  - slug: codepen
+    display_name: CodePen
+    description: 'Read, create and update Pens in the user''s own CodePen account (free plan): source files, builds, screenshots, console, Collections. Other people''s Pens are not reachable; ask the user to fork them. Read the codepen skill in workspaces.'
+    icon_url: /icon/code.svg
+    transport: streamable_http
+    url: https://mcp.codepen.io/mcp
+    auth_type: custom_headers
+    custom_headers:
+      Authorization: Bearer ${CODEPEN_API_KEY}
+    enabled: true
+    availability: default_off
+    allow_in_plan_mode: true
+    forward_coder_headers: false
+
   # MCPProxy (smart-mcp-proxy/mcpproxy-go) on the MacBook Pro, reachable only
   # over the Tailscale tailnet. It fronts both XcodeBuildMCP (structured Xcode,
   # simulator/device/debug tooling) and Desktop Commander (general Mac shell,

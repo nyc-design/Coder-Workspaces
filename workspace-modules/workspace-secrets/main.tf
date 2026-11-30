@@ -46,3 +46,9 @@ data "google_secret_manager_secret_version" "asc_issuer_id" {
 data "google_secret_manager_secret_version" "asc_private_key" {
   secret = "ASC_PRIVATE_KEY"
 }
+
+# CodePen API v2 key, read by `cdpn` (codepen-commander) in vite-dev and
+# fullstack-dev.
+data "google_secret_manager_secret_version" "codepen_api_key" {
+  secret = "CODEPEN_API_KEY"
+}
