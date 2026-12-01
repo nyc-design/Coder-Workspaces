@@ -134,7 +134,7 @@ mcp_servers:
   - slug: codepen
     display_name: CodePen
     description: 'Read, create and update Pens in the user''s own CodePen account (free plan): source files, builds, screenshots, console, Collections. Other people''s Pens are not reachable; ask the user to fork them. Read the codepen skill in workspaces.'
-    icon_url: /icon/code.svg
+    icon_url: https://open-vsx.org/api/CodePen-Official/codepen/1.0.1/file/icon.png
     transport: streamable_http
     url: https://mcp.codepen.io/mcp
     auth_type: custom_headers
