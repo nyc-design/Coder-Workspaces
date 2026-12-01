@@ -17,6 +17,8 @@ data "coder_workspace_owner" "me" {}
 #
 # Icons: Coder's bundled /icon/<name>.svg when it is the app's own logo, else
 # the upstream logo via jsDelivr pinned to a commit so it can't move.
+# code-server's own mark is monochrome and transparent, so icons/code-server.svg
+# puts it on a tile (visible on dark themes, distinct from VS Code's logo).
 
 module "vscode-desktop" {
   count   = var.enable_apps && var.enable_vscode_desktop ? 1 : 0
