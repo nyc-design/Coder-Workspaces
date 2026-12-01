@@ -228,6 +228,9 @@ resource "coder_agent" "main" {
 
     # Coder Agents (chatd) defaults SkillsDirs to `.agents/skills`
     CODER_AGENT_EXP_SKILLS_DIRS = "~/.agents/skills,.agents/skills"
+    # Image-provided workspace MCP servers (vite-dev: Playwright) plus the
+    # project's own .mcp.json (chatd's default). Missing files are skipped.
+    CODER_AGENT_EXP_MCP_CONFIG_FILES = "/usr/local/share/workspace-mcp/mcp.json,.mcp.json"
   }
 
   display_apps {

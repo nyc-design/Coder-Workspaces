@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "playwright-mcp",
+      "env": {
+        "PLAYWRIGHT_MCP_CONFIG": "/usr/local/share/workspace-mcp/playwright.config.json"
+      }
+    }
+  }
+}
