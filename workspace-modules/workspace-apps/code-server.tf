@@ -18,7 +18,7 @@ resource "coder_script" "code_server" {
   count        = var.enable_apps && var.enable_code_server ? 1 : 0
   agent_id     = var.agent_id
   display_name = "code-server"
-  icon         = "/icon/code.svg"
+  icon         = "https://cdn.jsdelivr.net/gh/coder/code-server@15047abf271f8705139e2bca056846db731c683c/src/browser/media/favicon-dark-support.svg"
   run_on_start = true
 
   script = templatefile("${path.module}/scripts/code-server-launch.sh", {
@@ -36,7 +36,7 @@ resource "coder_app" "code_server" {
   slug         = "code-server"
   display_name = "code-server"
   url          = "http://localhost:${local.code_server_port}/?${coalesce(var.code_server_query, "folder=${urlencode("/workspaces/${var.project_name}")}")}"
-  icon         = "/icon/code.svg"
+  icon         = "https://cdn.jsdelivr.net/gh/coder/code-server@15047abf271f8705139e2bca056846db731c683c/src/browser/media/favicon-dark-support.svg"
   subdomain    = false
   share        = "owner"
   order        = 0
