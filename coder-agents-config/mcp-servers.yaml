@@ -12,6 +12,8 @@
 #   Server URL                     url
 #   Transport                      transport (streamable_http | sse)
 #   Description                    description
+#   Icon                           icon_url (Coder's bundled /icon/<name>.svg, else the vendor's
+#                                  official logo at a pinned commit/version so it can't move)
 #   Authentication method          auth_type (none | api_key | custom_headers | oauth2 | user_oidc)
 #     API Key                      api_key_header + api_key_value (when auth_type=api_key)
 #     Custom Headers               custom_headers (map, when auth_type=custom_headers)
@@ -45,7 +47,7 @@ mcp_servers:
   - slug: context7
     display_name: Context7
     description: Up-to-date library / framework / SDK / CLI documentation and code examples.
-    icon_url: /icon/code.svg
+    icon_url: https://cdn.jsdelivr.net/gh/upstash/context7@4bd22b292aa48f37fb5789a36b4575bbc5cedf48/packages/admin-mcp/public/context7-icon.svg
     transport: streamable_http
     url: https://mcp.context7.com/mcp
     auth_type: custom_headers
@@ -59,7 +61,7 @@ mcp_servers:
   - slug: grep
     display_name: Grep
     description: Search public GitHub repositories for code examples by keyword/path/language.
-    icon_url: /icon/sourcegraph-amp.svg
+    icon_url: /icon/vercel.svg
     transport: streamable_http
     url: https://mcp.grep.app
     auth_type: none
@@ -85,7 +87,7 @@ mcp_servers:
   - slug: omniroute
     display_name: OmniRoute
     description: 'OmniRoute: manage providers, combos, model aliases, API keys, policies, rate limits, and routing strategies. Read audit logs, inspect usage/cost, run evals, and trigger compression engines (Caveman/RTK). Read/write OmniRoute memory + skills.'
-    icon_url: /icon/widgets.svg
+    icon_url: https://cdn.jsdelivr.net/gh/diegosouzapw/OmniRoute@cc595e50e1186e5024cd33fe43d7a7ef8b4375dd/public/favicon.svg
     transport: streamable_http
     url: https://omniroute.tapiavala.com/api/mcp/stream
     auth_type: custom_headers
@@ -102,7 +104,7 @@ mcp_servers:
   - slug: agentmemory
     display_name: AgentMemory
     description: 'Per-project persistent memory: save observations, recall via smart search, list/audit sessions, manage lessons + sentinels. Always pass `project`: the exact GitHub repository name (case included, no owner, no `.git`, not the workspace name), or `general` when no repository is involved, so every agent scopes to the same key.'
-    icon_url: /icon/database.svg
+    icon_url: https://cdn.jsdelivr.net/gh/rohitg00/agentmemory@da093fa47bc8d47e9f528a881c6a1b0485b842a8/assets/icon.svg
     transport: streamable_http
     url: https://memory.tapiavala.com/mcp
     auth_type: custom_headers
@@ -118,7 +120,7 @@ mcp_servers:
   - slug: headroom
     display_name: Headroom
     description: Recover original tool output from Headroom compression references.
-    icon_url: /icon/database.svg
+    icon_url: https://cdn.jsdelivr.net/gh/chopratejas/headroom@3fc26bae0e49a135eb09870c383af44c6caeba4f/docs/public/assets/headroom-logomark.svg
     transport: streamable_http
     url: https://llm.tapiavala.com/mcp
     auth_type: custom_headers
@@ -163,7 +165,7 @@ mcp_servers:
   - slug: macdev
     display_name: Mac Development
     description: 'MacBook Pro development tools over Tailscale via MCPProxy: Desktop Commander provides terminal, git, filesystem and process control; XcodeBuildMCP provides structured Xcode builds/tests, simulators, physical devices, debugging and UI automation. Discover tools with retrieve_tools and invoke the exact returned name/call_with. Requires the Mac to be awake and on the tailnet.'
-    icon_url: /icon/code.svg
+    icon_url: /icon/apple.svg
     transport: streamable_http
     url: https://neils-macbook-pro.tail8f5bea.ts.net/mcp
     auth_type: custom_headers
