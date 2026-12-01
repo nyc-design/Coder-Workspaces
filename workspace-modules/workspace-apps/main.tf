@@ -14,6 +14,11 @@ data "coder_workspace_owner" "me" {}
 # in this directory into the same module. The remaining apps below are
 # short enough (one module call or one coder_app block each) that keeping
 # them together here stays readable.
+#
+# Icons: Coder's bundled /icon/<name>.svg when it is the app's own logo, else
+# the upstream logo via jsDelivr pinned to a commit so it can't move.
+# code-server's own mark is monochrome and transparent, so icons/code-server.svg
+# puts it on a tile (visible on dark themes, distinct from VS Code's logo).
 
 module "vscode-desktop" {
   count   = var.enable_apps && var.enable_vscode_desktop ? 1 : 0
@@ -22,7 +27,7 @@ module "vscode-desktop" {
 
   agent_id = var.agent_id
 
-  coder_app_icon         = "/icon/desktop.svg"
+  coder_app_icon         = "/icon/code.svg"
   coder_app_slug         = "vscode"
   coder_app_display_name = "VS Code Desktop"
   coder_app_order        = 5
@@ -45,7 +50,7 @@ resource "coder_app" "neovim" {
   agent_id     = var.agent_id
   slug         = "neovim"
   display_name = "Neovim"
-  icon         = "/icon/terminal.svg"
+  icon         = "https://cdn.jsdelivr.net/gh/neovim/neovim.github.io@37046d568c722d4115d6ba5fed081c83bbd096ac/static/logos/neovim-mark.svg"
   command      = "nvim"
   order        = 7
 }
@@ -67,7 +72,7 @@ resource "coder_app" "ai_usage" {
   agent_id     = var.agent_id
   slug         = "ai-usage"
   display_name = "AI Usage"
-  icon         = "/icon/widgets.svg"
+  icon         = "https://cdn.jsdelivr.net/gh/steipete/CodexBar@a26ca57b518667a659d69524c473af2735069612/docs/icon.png"
   url          = var.ai_usage_url
   external     = true
   open_in      = "tab"
