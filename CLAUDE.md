@@ -429,6 +429,7 @@ the base prompt tells agents never to create a separate `CLAUDE.md`. This repo's
 - CodePen: `vite-dev` installs `cdpn` ([codepen-commander](https://www.npmjs.com/package/codepen-commander)) and a local `codepen` skill. `cdpn` clones Pens into a repo, serves them locally and pushes prototype Pens for the user to try. It reads `CODEPEN_API_KEY`, injected into every workspace from `coder-nt`. The API only reaches Pens in the user's own account, so reference Pens are forked and tagged `ref` first. The official CodePen MCP is in central config as `codepen` (`default_off`). The official CodePen extension is not installed: it can't sign in from code-server and its preview needs PRO. Live Preview (`ms-vscode.live-server`, base-dev) previews local HTML for every image.
 - No `pencil-ready` / `pencil-close` pre-step is required.
 - Playwright MCP uses its own `mcp-chromium-*` browser build (separate from standard `chromium-*`). Both are installed during workspace init in fullstack/vite images.
+- Coder Agents can only see images returned as MCP image content; `execute`/`read_file` are text-only. `vite-dev/mcp/` ships a workspace `.mcp.json` (Playwright MCP, headless) at `/usr/local/share/workspace-mcp/`, which `project-workspace` lists in `CODER_AGENT_EXP_MCP_CONFIG_FILES`; the workspace agent starts it when a chat attaches the workspace. Its own config file is required because the image's `PLAYWRIGHT_MCP_CONFIG` points at the CLI's config, which may not exist.
 
 ### Shell Configuration
 - Uses Starship prompt with Lion theme
