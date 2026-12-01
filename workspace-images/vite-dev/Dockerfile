@@ -3,10 +3,9 @@ FROM ghcr.io/nyc-design/workspace-images/base-dev:latest
 
 USER root
 
-# Browser dependencies for Playwright (Chromium only — ARM Linux, no system Chrome)
-RUN apt-get update -y && apt-get install -y --no-install-recommends \
-    libnss3 libatk-bridge2.0-0 libdrm2 libxcomposite1 libxdamage1 libxrandr2 \
-    libgbm1 libxss1 libasound2t64 libxshmfence1 xvfb \
+# Xvfb for headed browser runs. Chromium's own system libraries and fonts are
+# installed below by `playwright install-deps`, which tracks Playwright's list.
+RUN apt-get update -y && apt-get install -y --no-install-recommends xvfb \
  && rm -rf /var/lib/apt/lists/*
 
 # Global Node.js tooling baked into the image. pnpm is already in base-dev.
@@ -21,6 +20,13 @@ RUN npm install -g \
     @pen.dev/cli @open-pencil/cli @_davideast/stitch-mcp \
     codepen-commander \
  && chown -R coder:coder /usr/local/share/npm-global
+
+# System libraries and fonts Chromium needs (needs root, so build time; the
+# browser itself is downloaded at workspace start by 20-vite-init.sh). The
+# hand-picked list this replaces missed libcups, libxkbcommon, cairo, pango,
+# libXfixes and every font, so Chromium could not launch.
+RUN playwright install-deps chromium \
+ && rm -rf /var/lib/apt/lists/*
 
 # Layered workspace contributions (all optional; source paths exist so COPYs
 # stay stable as this image grows).
