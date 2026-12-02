@@ -80,13 +80,15 @@ RUN ARCH=$(uname -m) \
  && chmod +x /usr/local/bin/rtk
 
 # just (command runner) + just-lsp (language server for VS Code)
-RUN JUST_VERSION=$(curl -s "https://api.github.com/repos/casey/just/releases/latest" | grep -Po '"tag_name": "\K[^"]*') \
+# The version comes from the releases/latest redirect, not api.github.com:
+# the unauthenticated API is rate limited per runner IP, which failed builds.
+RUN JUST_VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/casey/just/releases/latest" | sed 's#.*/##') \
  && ARCH=$(uname -m) \
  && curl -Lo just.tar.gz "https://github.com/casey/just/releases/download/${JUST_VERSION}/just-${JUST_VERSION}-${ARCH}-unknown-linux-musl.tar.gz" \
  && tar xf just.tar.gz just \
  && install just -D -t /usr/local/bin/ \
  && rm just just.tar.gz \
- && JUSTLSP_VERSION=$(curl -s "https://api.github.com/repos/terror/just-lsp/releases/latest" | grep -Po '"tag_name": "\K[^"]*') \
+ && JUSTLSP_VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/terror/just-lsp/releases/latest" | sed 's#.*/##') \
  && curl -Lo just-lsp.tar.gz "https://github.com/terror/just-lsp/releases/download/${JUSTLSP_VERSION}/just-lsp-${JUSTLSP_VERSION}-${ARCH}-unknown-linux-musl.tar.gz" \
  && tar xf just-lsp.tar.gz ./just-lsp \
  && install just-lsp -D -t /usr/local/bin/ \
