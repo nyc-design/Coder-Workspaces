@@ -6,9 +6,21 @@ gateway with smart routing, automatic fallback, and Kiro support
 the upstream image directly from Docker Hub
 (`diegosouzapw/omniroute:latest`).
 
-## Public dashboard host
+## Hosts
 
-Use `https://omniroute.tapiavala.com/`, not
+- `https://omniroute.tapiavala.com/` is public but serves only key-protected
+  paths: `/v1/*`, `/api/v1/*`, `/api/mcp/stream` and `/healthz`. Everything
+  else, including `/login`, gets a Traefik 404.
+- `https://omniroute-admin.tapiavala.com/` is the dashboard. Its DNS record
+  points at the VM's Tailscale IP and a Traefik `ipallowlist` admits only
+  `100.64.0.0/10`, so it works only from tailnet devices. The VM's Tailscale
+  runs with `--snat-subnet-routes=false`; without it Tailscale masquerades
+  forwarded traffic and Traefik sees a Docker gateway IP instead of 100.x.
+- The host firewall drops `185.137.36.0/24` (a password-guessing bot, blocked
+  on 2026-12-03) in `INPUT` and `DOCKER-USER`, persisted in
+  `/etc/iptables/rules.v4`.
+
+Use a dedicated host for the dashboard, not
 `https://llm.tapiavala.com/omniroute/`. OmniRoute is a Next.js app that
 redirects `/` to `/dashboard` and uses root-relative routes such as
 `/dashboard`, `/api`, and `/v1`. A Traefik path-prefix mount can strip the
@@ -18,7 +30,7 @@ subdomain is the clean fix.
 
 `https://llm.tapiavala.com/*` remains the client LLM entrypoint (root-mounted
 Headroom, which forwards to this OmniRoute on the internal docker network);
-`omniroute.tapiavala.com` is just the dashboard host.
+`omniroute.tapiavala.com` exposes OmniRoute's own API and MCP endpoint.
 
 ## Role in the topology
 
@@ -90,8 +102,10 @@ the dashboard-backed encrypted SQLite db.
 - `STORAGE_ENCRYPTION_KEY` — encrypts the entire SQLite db at rest.
   **Required.** Generate with `openssl rand -hex 32`. Store in GCP Secret
   Manager and pull into `.env` like any other secret.
-- `NEXT_PUBLIC_BASE_URL=https://omniroute.tapiavala.com` — public origin
-  for dashboard links/OAuth callbacks.
+- `NEXT_PUBLIC_BASE_URL=https://omniroute-admin.tapiavala.com` — origin
+  for dashboard links/OAuth callbacks (tailnet-only admin host).
+- `OMNIROUTE_PUBLIC_API_BASE_URL=https://omniroute.tapiavala.com` — API
+  origin reported to key holders.
 - `AUTH_COOKIE_SECURE=true` — secure cookies behind Traefik HTTPS.
 - Direct-key provider API keys — Groq, Cerebras, DeepSeek, xAI, Mistral,
   Perplexity, Together, Fireworks, Cohere, NVIDIA, Nebius. Set in `.env`
@@ -109,7 +123,7 @@ the dashboard-backed encrypted SQLite db.
   redundant unless you specifically want vendor-API fallback.
 - **Routing rules ("combos"), model aliases, prompts, webhooks** — no
   file format. Configure in the dashboard at
-  `https://omniroute.tapiavala.com`.
+  `https://omniroute-admin.tapiavala.com` (tailnet only).
 
 ## Wiring recipe (one-time, via dashboard or POST /api/v1/providers)
 
@@ -199,7 +213,7 @@ meridian/cliproxy, and re-creating every routing combo.
 3. `docker compose up -d omniroute`. If it crashes with a permission
    error on `/app/data`, chown the host dir to the container's UID
    (see Storage section).
-4. Visit `https://omniroute.tapiavala.com/login` and log in with
+4. Visit `https://omniroute-admin.tapiavala.com/login` from a tailnet device and log in with
    `OMNIROUTE_INITIAL_PASSWORD`. Because this reverse-proxied deployment
    sets `INITIAL_PASSWORD`, upstream skips the unauthenticated onboarding
    wizard and marks setup complete automatically.
@@ -232,6 +246,7 @@ client ──[LLM_GATEWAY_API_KEY]──► omniroute ──[MERIDIAN_API_KEY]�
 | Key                    | Source                       | Validated by              | Presented by                                 |
 |------------------------|------------------------------|---------------------------|----------------------------------------------|
 | `LLM_GATEWAY_API_KEY`  | host `.env`, into dashboard  | OmniRoute (dashboard config) | client (`x-api-key` / `Authorization: Bearer`) |
+| `OMNIROUTE_MCP_API_KEY` | GCP Secret Manager, created in dashboard | OmniRoute (`admin` + `mcp:connect` + `*` scopes) | Coder Agents' OmniRoute MCP server (`Authorization: Bearer`) |
 | `CLIPROXY_API_KEY`     | host `.env`                  | cliproxy (env-gated middleware) | OmniRoute (per-provider config in dashboard) |
 | `MERIDIAN_API_KEY`     | host `.env`                  | meridian (`src/proxy/auth.ts` middleware) | OmniRoute (per-provider config in dashboard) |
 

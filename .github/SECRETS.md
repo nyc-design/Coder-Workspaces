@@ -33,6 +33,7 @@ service_account: coder-gha-secrets@coder-nt.iam.gserviceaccount.com
 | `GH_PAT_FOR_MCP` | `update-coder-agents-config.yaml` (mapped to env `GITHUB_PAT` in YAML substitution) |
 | `AGENTMEMORY_SECRET` | Host `.env` only (gates agentmemory REST + MCP via Bearer auth). No longer used by Coder Agents config. |
 | `HEADROOM_MCP_SECRET` | `update-coder-agents-config.yaml` (substituted into `mcp-servers.yaml`); host `.env` (gates Headroom retrieval MCP via Bearer auth) |
+| `OMNIROUTE_MCP_API_KEY` | `update-coder-agents-config.yaml` (substituted into `mcp-servers.yaml` as the OmniRoute MCP `Authorization: Bearer` header). An OmniRoute API key created in the dashboard (API Keys) with scopes `admin`, `mcp:connect` and `*`, so agents can use every OmniRoute MCP tool. Separate from `LLM_GATEWAY_API_KEY` so inference clients never get management access. |
 | `XCODEBUILDMCP_API_KEY` | `update-coder-agents-config.yaml` (substituted into `mcp-servers.yaml` as the `X-API-Key` header). This is MCPProxy's own `api_key` from `~/.mcpproxy/mcp_config.json` on the MacBook Pro — rotate by regenerating it there (`mcpproxy status --show-key`) and adding a new secret version. |
 | `CODEPEN_API_KEY` | `update-coder-agents-config.yaml` (substituted into `mcp-servers.yaml` for the `codepen` MCP); workspaces via `workspace-secrets` (read by `cdpn`). Generate at codepen.io Settings → API. |
 | `GCP_PROJECT` | `coder-workspace-launch.yaml` |
