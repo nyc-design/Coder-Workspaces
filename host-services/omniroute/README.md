@@ -246,7 +246,7 @@ client ──[LLM_GATEWAY_API_KEY]──► omniroute ──[MERIDIAN_API_KEY]�
 | Key                    | Source                       | Validated by              | Presented by                                 |
 |------------------------|------------------------------|---------------------------|----------------------------------------------|
 | `LLM_GATEWAY_API_KEY`  | host `.env`, into dashboard  | OmniRoute (dashboard config) | client (`x-api-key` / `Authorization: Bearer`) |
-| `OMNIROUTE_MCP_API_KEY` | GCP Secret Manager, created in dashboard | OmniRoute (`admin` + `mcp:connect` + `*` scopes) | Coder Agents' OmniRoute MCP server (`Authorization: Bearer`) |
+| `OMNIROUTE_MCP_API_KEY` | GCP Secret Manager, created in dashboard | OmniRoute (`manage` scope: dashboard Management Access) | Coder Agents' OmniRoute MCP server (`Authorization: Bearer`) |
 | `CLIPROXY_API_KEY`     | host `.env`                  | cliproxy (env-gated middleware) | OmniRoute (per-provider config in dashboard) |
 | `MERIDIAN_API_KEY`     | host `.env`                  | meridian (`src/proxy/auth.ts` middleware) | OmniRoute (per-provider config in dashboard) |
 
