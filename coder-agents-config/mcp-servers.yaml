@@ -91,8 +91,11 @@ mcp_servers:
     transport: streamable_http
     url: https://omniroute.tapiavala.com/api/mcp/stream
     auth_type: custom_headers
+    # OmniRoute only lets non-loopback callers into /api/mcp/* with a Bearer key
+    # holding mcp:connect (or manage/admin); x-api-key gets 403 LOCAL_ONLY.
+    # OMNIROUTE_MCP_API_KEY is a dedicated key with admin + mcp:connect + *.
     custom_headers:
-      x-api-key: ${LLM_GATEWAY_API_KEY}
+      Authorization: Bearer ${OMNIROUTE_MCP_API_KEY}
     enabled: true
     availability: default_off
     # The only server withheld from plan mode. Its tools mutate gateway state
