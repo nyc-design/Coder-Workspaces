@@ -100,7 +100,7 @@ base-dev (core tools, Docker, Git, GCP, AI CLIs)
 | `28-project-customizations.sh` | Layer project devcontainer settings and install project extension recommendations |
 
 ### MCP Server Lifecycle Management
-Stdio-based MCP servers (likec4, stitch, playwright, pencil, agentmemory) can become orphans when a Claude/HAPI session restarts or crashes. Two mechanisms prevent accumulation:
+Stdio-based MCP servers (likec4, stitch, playwright, pencil) can become orphans when a Claude/HAPI session restarts or crashes. Two mechanisms prevent accumulation:
 
 1. **`mcp-wrap`** (`/usr/local/bin/mcp-wrap`) — Python wrapper that sets `PR_SET_PDEATHSIG(SIGTERM)` before `exec`'ing the real MCP server. The kernel automatically sends SIGTERM when the parent agent process dies. All stdio MCP commands in `mcp.tf` are wrapped: `command = "mcp-wrap"`, `args = ["original-cmd", ...]`. This is the primary defense.
 
@@ -235,13 +235,13 @@ in the UI) are not removed. To remove an item, delete it manually. See
 Skills exist at four levels: Coder Agents central (`coder-agents-config/skills/`,
 available with or without a workspace), base workspace image, runtime-specific
 image (both via `skills.d/` + `skills-install.d/`), and repo (`.agents/skills/`).
-The agentmemory, `workspace-creation` and `mac-development` skills are central.
+The `workspace-creation` and `mac-development` skills are central. Coder Agents uses Coder's built-in project memory; the old agentmemory skills are in `coder-agents-config/archived-skills/` (the host still runs agentmemory for other clients).
 See "Skill levels" in `coder-agents-config/README.md`.
 
 The central prompts are intentionally minimal and split by scope, like the
 resources they refer to: `deployment-system-prompt.txt` (deployment) holds only general
 behaviour, `organization-system-prompt.txt` holds the pointers to those skills,
-agentmemory scoping and the Headroom retrieval note. They stack on top of (a) Coder's built-in default prompt and (b) the
+the project memory note and the Headroom retrieval note. They stack on top of (a) Coder's built-in default prompt and (b) the
 per-workspace `~/.coder/AGENTS.md` injected by the workspace agent.
 
 **OpenAI sidecar base URL gotcha:** Coder's OpenAI provider path handling comes
