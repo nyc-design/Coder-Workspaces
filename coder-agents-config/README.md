@@ -234,7 +234,7 @@ export GITHUB_PAT=...
   | File | Slot in Coder admin | Reaches | Put here |
   |---|---|---|---|
   | `deployment-system-prompt.txt` | Deployment instructions | Every chat in every organization, after Coder's built-in prompt | Rules that hold whatever the organization has configured (communication style) |
-  | `organization-system-prompt.txt` | Organization instructions | Chats in `CODER_ORGANIZATION`, as a second system message | Anything that names this organization's MCP servers or skills (agentmemory, Headroom retrieval, workspace creation) |
+  | `organization-system-prompt.txt` | Organization instructions | Chats in `CODER_ORGANIZATION`, as a second system message | Anything that names this organization's MCP servers or skills (project memory, Headroom retrieval, workspace creation) |
   | `plan-mode-instructions.txt` | Plan instructions | Any chat, only on plan-mode turns | Plan format rules |
 
   The first two are stored in a chat when it is created, so an edit reaches new

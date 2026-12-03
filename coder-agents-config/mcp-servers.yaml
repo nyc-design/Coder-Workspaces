@@ -101,20 +101,6 @@ mcp_servers:
     allow_in_plan_mode: false
     forward_coder_headers: false
 
-  - slug: agentmemory
-    display_name: AgentMemory
-    description: 'Per-project persistent memory: save observations, recall via smart search, list/audit sessions, manage lessons + sentinels. Always pass `project`: the exact GitHub repository name (case included, no owner, no `.git`, not the workspace name), or `general` when no repository is involved, so every agent scopes to the same key.'
-    icon_url: https://cdn.jsdelivr.net/gh/rohitg00/agentmemory@da093fa47bc8d47e9f528a881c6a1b0485b842a8/assets/icon.svg
-    transport: streamable_http
-    url: https://memory.tapiavala.com/mcp
-    auth_type: custom_headers
-    custom_headers:
-      Authorization: Bearer ${AGENTMEMORY_SECRET}
-    enabled: true
-    availability: default_on
-    allow_in_plan_mode: true
-    forward_coder_headers: true
-
   # Trusted clients share authenticated public retrieval access.
   # force_on makes retrieval available wherever proxy compression is in use.
   - slug: headroom
