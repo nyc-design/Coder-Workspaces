@@ -46,7 +46,10 @@
 #                            meridian service; configure on the meridian
 #                            provider entry in the OmniRoute dashboard.
 #
-# Public URL: https://omniroute.tapiavala.com/ (separate host, no prefix)
+# Public URL: https://omniroute.tapiavala.com/ — key-protected API + MCP only
+# Dashboard:  https://omniroute-admin.tapiavala.com/ — tailnet only (DNS A
+#             record → the VM's Tailscale IP; needs Tailscale
+#             --snat-subnet-routes=false so Traefik sees 100.x sources)
 # Internal:   http://omniroute:20128
 
 services:
@@ -61,7 +64,10 @@ services:
       # ── Network / public URL ───────────────────────────────────────────
       PORT: 20128
       HOSTNAME: 0.0.0.0
-      NEXT_PUBLIC_BASE_URL: https://omniroute.tapiavala.com
+      # Dashboard links/OAuth callbacks use the tailnet-only admin host;
+      # key holders are told the public API origin.
+      NEXT_PUBLIC_BASE_URL: https://omniroute-admin.tapiavala.com
+      OMNIROUTE_PUBLIC_API_BASE_URL: https://omniroute.tapiavala.com
       BASE_URL: http://127.0.0.1:20128
       AUTH_COOKIE_SECURE: "true"
 
@@ -119,9 +125,21 @@ services:
       # Separate host, not a path prefix. OmniRoute redirects / -> /dashboard
       # and uses absolute /dashboard, /api, /v1, etc. paths internally; mounting
       # at /omniroute breaks those redirects and asset/API URLs.
-      - "traefik.http.routers.omniroute.rule=Host(`omniroute.tapiavala.com`)"
+      # Public: only key-protected endpoints (inference API, MCP for Coder
+      # agents), so the login page is not internet-facing. Every other path
+      # on this host matches no router and gets a Traefik 404.
+      - "traefik.http.routers.omniroute-api.rule=Host(`omniroute.tapiavala.com`) && (PathPrefix(`/v1`) || PathPrefix(`/api/v1`) || Path(`/api/mcp/stream`) || Path(`/healthz`))"
+      - "traefik.http.routers.omniroute-api.entrypoints=websecure"
+      - "traefik.http.routers.omniroute-api.tls.certresolver=le"
+      - "traefik.http.routers.omniroute-api.service=omniroute"
+      # Dashboard: DNS points at the Tailscale IP, and the allowlist rejects
+      # anything not from the tailnet.
+      - "traefik.http.routers.omniroute.rule=Host(`omniroute-admin.tapiavala.com`)"
       - "traefik.http.routers.omniroute.entrypoints=websecure"
       - "traefik.http.routers.omniroute.tls.certresolver=le"
+      - "traefik.http.routers.omniroute.service=omniroute"
+      - "traefik.http.routers.omniroute.middlewares=omniroute-tailnet-only"
+      - "traefik.http.middlewares.omniroute-tailnet-only.ipallowlist.sourcerange=100.64.0.0/10"
 
       - "com.centurylinklabs.watchtower.enable=true"
 

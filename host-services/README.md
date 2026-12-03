@@ -69,7 +69,7 @@ compression (small JSON payloads) and doesn't need centralized routing
 | Service        | Type       | Image                                  | Public via Traefik?            | Purpose                                              |
 |----------------|------------|----------------------------------------|--------------------------------|------------------------------------------------------|
 | `headroom`     | compose    | `ghcr.io/chopratejas/headroom`         | Yes — root of `llm.tapiavala.com` | Centralized compression for all LLM traffic       |
-| `omniroute`    | compose    | `diegosouzapw/omniroute`               | Yes — `omniroute.tapiavala.com` (dashboard) | Centralized provider routing                       |
+| `omniroute`    | compose    | `diegosouzapw/omniroute`               | Yes — `omniroute.tapiavala.com` (API + MCP); dashboard tailnet-only | Centralized provider routing                       |
 | `meridian`     | compose    | `ghcr.io/rynfar/meridian`              | No — internal only             | Claude Pro/Max subscription proxy                    |
 | `cliproxy`     | built      | `ghcr.io/nyc-design/cliproxy`          | No — internal only             | Claude Code + Codex + Gemini OAuth proxy             |
 | `agentmemory`  | built      | `ghcr.io/nyc-design/agentmemory`       | No — internal only             | Persistent memory backend (iii-engine + agentmemory) |
@@ -85,8 +85,10 @@ rebuilt and pushed by their per-service workflow on push to `main`.
   `/v1internal:streamGenerateContent`). All four protocol shapes work
   through this single root-mounted base URL — Anthropic, OpenAI, Gemini
   SDKs all just need `base_url=https://llm.tapiavala.com`.
-- **OmniRoute dashboard**: `https://omniroute.tapiavala.com/` — for
-  configuring providers, OAuth flows, and routing combos. Use a dedicated
+- **OmniRoute dashboard**: `https://omniroute-admin.tapiavala.com/`
+  (tailnet only) — for configuring providers, OAuth flows, and routing
+  combos. `https://omniroute.tapiavala.com/` serves only OmniRoute's
+  key-protected API and MCP endpoint. Use a dedicated
   host, not `/omniroute`, because OmniRoute redirects to root-relative
   `/dashboard` and uses root-relative app/API paths.
 
