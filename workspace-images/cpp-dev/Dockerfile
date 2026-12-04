@@ -31,6 +31,7 @@ COPY workspace-images/cpp-dev/extensions.d/               /usr/local/share/works
 COPY workspace-images/cpp-dev/settings.d/                 /usr/local/share/workspace-settings.d/
 COPY workspace-images/cpp-dev/skills.d/                   /usr/local/share/workspace-skills.d/
 COPY workspace-images/cpp-dev/skills-install.d/           /usr/local/share/workspace-skills-install.d/
+COPY workspace-images/cpp-dev/just.d/                     /usr/local/share/workspace-just.d/
 RUN find /usr/local/share/workspace-init.d -type f -name '*.sh' -exec chmod +x {} +
 
 # C++ environment. ccache is on PATH so CMake picks it up as the compiler

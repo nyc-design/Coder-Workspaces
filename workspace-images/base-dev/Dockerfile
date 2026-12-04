@@ -126,7 +126,8 @@ RUN install -d -m 0755 \
       /usr/local/share/workspace-extensions.d \
       /usr/local/share/workspace-settings.d \
       /usr/local/share/workspace-skills.d \
-      /usr/local/share/workspace-skills-install.d
+      /usr/local/share/workspace-skills-install.d \
+      /usr/local/share/workspace-just.d
 
 # Base workspace system prompt. Child images add their own extensions to
 # /usr/local/share/workspace-prompts/ — 11-agent-prompts.sh concatenates
@@ -164,6 +165,7 @@ RUN chmod +x /usr/local/share/workspace-init.d/*.sh /usr/local/bin/continue-patc
 # coder-agents-config/skills/ instead.
 COPY workspace-images/base-dev/skills.d/          /usr/local/share/workspace-skills.d/
 COPY workspace-images/base-dev/skills-install.d/  /usr/local/share/workspace-skills-install.d/
+COPY workspace-images/base-dev/just.d/            /usr/local/share/workspace-just.d/
 
 # Tier 1 (global) extension/settings manifests consumed by
 # 25-extensions-install.sh and 26-settings-apply.sh. Child images add Tier 2
