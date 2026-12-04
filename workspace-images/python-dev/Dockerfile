@@ -16,6 +16,7 @@ COPY workspace-images/python-shared/extensions.d/               /usr/local/share
 COPY workspace-images/python-shared/settings.d/                 /usr/local/share/workspace-settings.d/
 COPY workspace-images/python-shared/skills.d/                   /usr/local/share/workspace-skills.d/
 COPY workspace-images/python-shared/skills-install.d/           /usr/local/share/workspace-skills-install.d/
+COPY workspace-images/python-shared/just.d/                     /usr/local/share/workspace-just.d/
 
 # Layered workspace contributions (all optional; source paths exist so COPYs
 # stay stable as this image grows).
@@ -25,6 +26,7 @@ COPY workspace-images/python-dev/extensions.d/               /usr/local/share/wo
 COPY workspace-images/python-dev/settings.d/                 /usr/local/share/workspace-settings.d/
 COPY workspace-images/python-dev/skills.d/                   /usr/local/share/workspace-skills.d/
 COPY workspace-images/python-dev/skills-install.d/           /usr/local/share/workspace-skills-install.d/
+COPY workspace-images/python-dev/just.d/                     /usr/local/share/workspace-just.d/
 RUN find /usr/local/share/workspace-init.d -type f -name '*.sh' -exec chmod +x {} +
 
 # Set Python environment variables

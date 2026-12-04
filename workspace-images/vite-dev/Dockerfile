@@ -36,6 +36,7 @@ COPY workspace-images/vite-dev/extensions.d/               /usr/local/share/work
 COPY workspace-images/vite-dev/settings.d/                 /usr/local/share/workspace-settings.d/
 COPY workspace-images/vite-dev/skills.d/                   /usr/local/share/workspace-skills.d/
 COPY workspace-images/vite-dev/skills-install.d/           /usr/local/share/workspace-skills-install.d/
+COPY workspace-images/vite-dev/just.d/                     /usr/local/share/workspace-just.d/
 # Workspace MCP servers for Coder Agents, read via CODER_AGENT_EXP_MCP_CONFIG_FILES
 # (project-workspace). Playwright MCP returns screenshots as images the model can see.
 COPY workspace-images/vite-dev/mcp/                        /usr/local/share/workspace-mcp/
