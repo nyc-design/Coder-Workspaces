@@ -53,6 +53,7 @@ COPY workspace-images/modeling-dev/extensions.d/ /usr/local/share/workspace-exte
 COPY workspace-images/modeling-dev/settings.d/ /usr/local/share/workspace-settings.d/
 COPY workspace-images/modeling-dev/skills.d/ /usr/local/share/workspace-skills.d/
 COPY workspace-images/modeling-dev/skills-install.d/ /usr/local/share/workspace-skills-install.d/
+COPY workspace-images/modeling-dev/just.d/           /usr/local/share/workspace-just.d/
 RUN chmod +x /usr/local/share/workspace-init.d/30-modeling.sh
 
 USER coder
