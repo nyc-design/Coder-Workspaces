@@ -102,7 +102,7 @@ base-dev (core tools, Docker, Git, GCP, AI CLIs)
 | `28-project-customizations.sh` | Layer project devcontainer settings and install project extension recommendations |
 
 ### MCP Server Lifecycle Management
-Stdio-based MCP servers (likec4, stitch, playwright, pencil) can become orphans when a Claude/HAPI session restarts or crashes. Two mechanisms prevent accumulation:
+Stdio-based MCP servers (likec4, stitch, playwright, pen.dev) can become orphans when a Claude/HAPI session restarts or crashes. Two mechanisms prevent accumulation:
 
 1. **`mcp-wrap`** (`/usr/local/bin/mcp-wrap`) — Python wrapper that sets `PR_SET_PDEATHSIG(SIGTERM)` before `exec`'ing the real MCP server. The kernel automatically sends SIGTERM when the parent agent process dies. All stdio MCP commands in `mcp.tf` are wrapped: `command = "mcp-wrap"`, `args = ["original-cmd", ...]`. This is the primary defense.
 
