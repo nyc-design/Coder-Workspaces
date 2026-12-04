@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'workspace-images/base-dev/**'
+      - 'workspace-images/*/just.d/**'
       - 'host-services/codexbar/**'
       - '.github/workflows/test-agent-tools.yaml'
   workflow_dispatch:
@@ -23,6 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: extractions/setup-just@v4
       - name: Test initialization and installers
         run: |
           node --test host-services/codexbar/tests/*.test.mjs
@@ -32,6 +34,7 @@ jobs:
           bash workspace-images/base-dev/tests/test-extensions-install-lock.sh
           bash workspace-images/base-dev/tests/test-init-runner.sh
           bash workspace-images/base-dev/tests/test-editor-commands.sh
+          bash workspace-images/base-dev/tests/test-global-justfile.sh
       - name: Smoke-test native CLI packages without credentials
         env:
           NPM_CONFIG_PREFIX: ${{ runner.temp }}/agent-tools

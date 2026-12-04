@@ -26,6 +26,7 @@ COPY workspace-images/rust-dev/extensions.d/               /usr/local/share/work
 COPY workspace-images/rust-dev/settings.d/                 /usr/local/share/workspace-settings.d/
 COPY workspace-images/rust-dev/skills.d/                   /usr/local/share/workspace-skills.d/
 COPY workspace-images/rust-dev/skills-install.d/           /usr/local/share/workspace-skills-install.d/
+COPY workspace-images/rust-dev/just.d/                     /usr/local/share/workspace-just.d/
 RUN find /usr/local/share/workspace-init.d -type f -name '*.sh' -exec chmod +x {} +
 
 USER coder

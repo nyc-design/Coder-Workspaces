@@ -89,18 +89,20 @@ base-dev (core tools, Docker, Git, GCP, AI CLIs)
 | `01-docker.sh` | Docker daemon startup, socket permissions |
 | `02-starship.sh` | Starship prompt + Lion theme |
 | `03-git.sh` | GitHub auth, git pull defaults, global gitignore |
-| `04-gcp.sh` | GCP project setup, secrets discovery + loading |
+| `04-gcp.sh` | GCP project setup; loads the project's secrets with the `refresh-secrets` recipe |
 | `05-rtk.sh` | RTK context optimizer hook configuration for all AI agents |
 | `06-code-server.sh` | code-server GitHub auth extension/product metadata patches |
 | `07-vscode-themes.sh` | Installs baked `.vsix` themes from `shared-assets/vscode-themes/` into both code-server and VS Code Web |
-| `09-shell-helpers.sh` | LazyVim, gitquick, template helpers, excalidraw |
+| `09-shell-helpers.sh` | Removes the old helper functions (now `just -g` recipes) from `~/.bashrc` |
 | `10-mcp-cleanup.sh` | Periodic orphaned MCP process reaper (safety net) |
 | `11-agent-prompts.sh` | Assemble per-image system prompt → write to `~/.coder/AGENTS.md`; symlink `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md` to it; symlink `~/.coder/skills` to `~/.claude/skills` |
+| `13-agent-skills.sh` | Rebuild `~/.agents/skills` from image skills and publish them to each agent |
+| `14-global-justfile.sh` | Write `~/.config/just/justfile` (`just -g`) importing every image's `just.d/*.just` |
 | `27-continue-patch.sh` | Apply Continue's code-server clipboard compatibility patch via the reusable `continue-patch` helper |
 | `28-project-customizations.sh` | Layer project devcontainer settings and install project extension recommendations |
 
 ### MCP Server Lifecycle Management
-Stdio-based MCP servers (likec4, stitch, playwright, pencil) can become orphans when a Claude/HAPI session restarts or crashes. Two mechanisms prevent accumulation:
+Stdio-based MCP servers (likec4, stitch, playwright, pen.dev) can become orphans when a Claude/HAPI session restarts or crashes. Two mechanisms prevent accumulation:
 
 1. **`mcp-wrap`** (`/usr/local/bin/mcp-wrap`) — Python wrapper that sets `PR_SET_PDEATHSIG(SIGTERM)` before `exec`'ing the real MCP server. The kernel automatically sends SIGTERM when the parent agent process dies. All stdio MCP commands in `mcp.tf` are wrapped: `command = "mcp-wrap"`, `args = ["original-cmd", ...]`. This is the primary defense.
 
@@ -170,7 +172,7 @@ agent's expected read path so Coder Agents (chatd) and in-workspace CLIs
   there's a single source of truth with zero content duplication.
 - Layered workspace contributions are standardized across image folders.
   Each non-base image folder has placeholder `init.d/`, `extensions.d/`,
-  `settings.d/`, `skills.d/`, `skills-install.d/`, and
+  `settings.d/`, `skills.d/`, `skills-install.d/`, `just.d/`, and
   `system_prompt_extension.txt` entries wired in its Dockerfile. Future
   image-specific contributions can be dropped into those paths without
   editing the Dockerfile first; Docker layer inheritance stacks base →
@@ -435,16 +437,17 @@ the base prompt tells agents never to create a separate `CLAUDE.md`. This repo's
 
 ### Shell Configuration
 - Uses Starship prompt with Lion theme
+- Workspace helpers are recipes in a global justfile: `just -g` lists them, `just -g <recipe>` runs one in the current directory (e.g. `push "msg"`, `update-from-main`, `justfile-template <file>`, `likec4-dev`). Each image adds recipes in `workspace-images/<image>/just.d/*.just`, COPY'd to `/usr/local/share/workspace-just.d/`; `14-global-justfile.sh` writes `~/.config/just/justfile` importing them all on every start. just rejects duplicate recipe names, so images add recipes rather than override them. Test: `base-dev/tests/test-global-justfile.sh`.
 - Configurations only apply to new shell sessions (not current init context)
 - Changes to `.bashrc` require `exec bash` or workspace restart to see effects
-- `justfile-template <filename>` downloads a selected shared Just template from `shared-assets/justfile-templates/` into the current directory
-- `excalidraw-template <filename>` manually syncs a selected shared Excalidraw library file from `shared-assets/excalidraw/` to `/home/coder/.excalidraw/library.excalidrawlib`
+- `just -g justfile-template <filename>` downloads a selected shared Just template from `shared-assets/justfile-templates/` into the current directory (no filename lists them)
+- `just -g excalidraw-template <filename>` manually syncs a selected shared Excalidraw library file from `shared-assets/excalidraw/` to `/home/coder/.excalidraw/library.excalidrawlib`
 - `.vsix` files placed in `shared-assets/vscode-themes/` are baked into the `base-dev` image and installed on workspace startup for both code-server and VS Code Web
 - Project `.devcontainer/devcontainer.json` customizations are applied by `28-project-customizations.sh`: `customizations.vscode.settings` deep-merges over base/image machine settings for code-server and VS Code Web; project extensions and recommendations still install into the shared OpenVSX cache. User settings remain untouched.
 - Run `continue-patch` after Continue updates. If the helper changes the bundle, reload the editor window or restart the extension host.
 - The bundled `neils-themes` extension currently contributes `Lunar Dark` and `Solarized Moon`
 - `Solarized Moon` intentionally no longer overrides the integrated terminal ANSI palette, so Starship and other shell prompts that use ANSI named colors keep their own prompt styling
-- Workspace creation no longer force-syncs Excalidraw library content from this repo; users opt in by running `excalidraw-template`
+- Workspace creation no longer force-syncs Excalidraw library content from this repo; users opt in by running `just -g excalidraw-template`
 
 ## Working with This Repository
 
@@ -478,7 +481,7 @@ the base prompt tells agents never to create a separate `CLAUDE.md`. This repo's
 
 ### Authentication
 - `GH_TOKEN` or `GITHUB_PAT`: GitHub CLI authentication
-- `CODER_GCP_PROJECT`: Enables automatic GCP secrets discovery and loading
+- `CODER_GCP_PROJECT`: Enables automatic GCP secrets discovery and loading. `just -g refresh-secrets` re-fetches them into `~/.secrets`; the `~/.bashrc` exports read those files, so new terminals get the new values (the current one needs `source ~/.bashrc`)
 
 ### GCP Integration
 When `CODER_GCP_PROJECT` is set, init scripts automatically:

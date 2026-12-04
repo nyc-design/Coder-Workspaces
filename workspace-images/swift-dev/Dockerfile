@@ -75,6 +75,7 @@ COPY workspace-images/swift-dev/extensions.d/               /usr/local/share/wor
 COPY workspace-images/swift-dev/settings.d/                 /usr/local/share/workspace-settings.d/
 COPY workspace-images/swift-dev/skills.d/                   /usr/local/share/workspace-skills.d/
 COPY workspace-images/swift-dev/skills-install.d/           /usr/local/share/workspace-skills-install.d/
+COPY workspace-images/swift-dev/just.d/                     /usr/local/share/workspace-just.d/
 RUN find /usr/local/share/workspace-init.d -type f -name '*.sh' -exec chmod +x {} +
 
 USER coder

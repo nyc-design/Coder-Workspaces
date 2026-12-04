@@ -23,6 +23,7 @@ COPY workspace-images/python-shared/extensions.d/               /usr/local/share
 COPY workspace-images/python-shared/settings.d/                 /usr/local/share/workspace-settings.d/
 COPY workspace-images/python-shared/skills.d/                   /usr/local/share/workspace-skills.d/
 COPY workspace-images/python-shared/skills-install.d/           /usr/local/share/workspace-skills-install.d/
+COPY workspace-images/python-shared/just.d/                     /usr/local/share/workspace-just.d/
 RUN find /usr/local/share/workspace-init.d -type f -name '*.sh' -exec chmod +x {} +
 
 # Layered workspace contributions (all optional; source paths exist so COPYs
@@ -34,6 +35,7 @@ COPY workspace-images/fullstack-dev/extensions.d/               /usr/local/share
 COPY workspace-images/fullstack-dev/settings.d/                 /usr/local/share/workspace-settings.d/
 COPY workspace-images/fullstack-dev/skills.d/                   /usr/local/share/workspace-skills.d/
 COPY workspace-images/fullstack-dev/skills-install.d/           /usr/local/share/workspace-skills-install.d/
+COPY workspace-images/fullstack-dev/just.d/                     /usr/local/share/workspace-just.d/
 RUN find /usr/local/share/workspace-init.d -type f -name '*.sh' -exec chmod +x {} +
 
 USER coder
