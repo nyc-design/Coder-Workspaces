@@ -409,7 +409,9 @@ not a replacement for maintained LikeC4 models; on demand only, via the
 `[archify explainer: on-demand]` line in the base prompt). Local `walkthrough`, `showme`
 and `highlight` skills, with the `showme` and `highlight` commands, cover
 reviewing an agent's work in the editor; the local `code-review` skill has a
-fresh agent review another agent's PR or commit read-only. See
+fresh agent review another agent's PR or commit read-only. Every agent that
+changes code works in its own worktree at `/workspaces/<repo>-<branch>`, so
+several agents can share one workspace (base prompt line + `git-worktrees` skill). See
 `workspace-images/base-dev/AGENT_TOOLS.md` for international Token Plan login,
 host-directory prerequisites, validation and rollout.
 `host-services/codexbar/` runs `codexbar serve` on the host VM against the same

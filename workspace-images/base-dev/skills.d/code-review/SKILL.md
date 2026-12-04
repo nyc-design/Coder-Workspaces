@@ -9,7 +9,7 @@ You are a fresh reviewer. You did not write this change, and you should not trus
 
 ## 1. Resolve the target
 
-- **Pull request:** `gh pr view <n> --json title,body,headRefName,baseRefName,files,commits` and `gh pr diff <n>`. To run code or tests, check that `git status` is clean first, then `gh pr checkout <n>`. If the tree is not clean, review from the diff and say that nothing was run.
+- **Pull request:** `gh pr view <n> --json title,body,headRefName,baseRefName,files,commits` and `gh pr diff <n>`. To run code or tests, check out the PR in your own worktree (`git fetch origin pull/<n>/head:review-<n>`, then follow the git-worktrees skill for branch `review-<n>`), and remove the worktree when you finish.
 - **Commit:** `git show --stat <sha>`, then `git show <sha>`.
 - **Range or branch:** `git log --oneline <base>..<head>` and `git diff <base>...<head>`.
 - If the user only says "the changes", ask which target they mean, unless the current branch is clearly a feature branch with commits ahead of the default branch; then review those and say so.
