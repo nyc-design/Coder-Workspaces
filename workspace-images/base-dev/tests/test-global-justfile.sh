@@ -30,6 +30,24 @@ git -C "$T/repo" config push.autoSetupRemote true
 printf 'hand-written:\n    echo mine\n' > "$justfile"
 bash "$INIT" >/dev/null
 
+# refresh-secrets, run the way 04-gcp.sh runs it, against a fake gcloud.
+mkdir -p "$T/bin"
+cat > "$T/bin/gcloud" <<'EOF'
+#!/usr/bin/env bash
+case "$*" in
+  "secrets list"*) printf 'API_KEY\nmy-token\n' ;;
+  *--secret\ API_KEY*) printf 'value-%s' "$SECRET_VERSION" ;;
+  *--secret\ my-token*) printf 'token value' ;;
+esac
+EOF
+chmod +x "$T/bin/gcloud"
+fragment="$repo_root/workspace-images/base-dev/just.d/10-base.just"
+printf 'export KEEP=1\n' > "$HOME/.bashrc"
+for SECRET_VERSION in 1 2; do
+  PATH="$T/bin:$PATH" GOOGLE_CLOUD_PROJECT=demo SECRET_VERSION=$SECRET_VERSION just --justfile "$fragment" refresh-secrets >/dev/null
+done
+new_shell="$(bash -c 'source "$HOME/.bashrc"; echo "$KEEP|$API_KEY|$MY_TOKEN"')"
+
 fail=0
 chk() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; fail=1; fi; }
 chk "imports every fragment"           '[ "$import_count" -eq "$(ls "$T"/fragments/*.just | wc -l)" ]'
@@ -37,5 +55,7 @@ chk "bare just -g lists recipes"       'grep -q "push +message" <<< "$recipes" &
 chk "private helpers stay hidden"      '! grep -q "_shared-asset\|default" <<< "$recipes"'
 chk "push commits in the caller repo"  '[ "$(git -C "$T/remote.git" log -1 --format=%s main)" = "$message" ]'
 chk "hand-written justfile kept"       'grep -q "hand-written" "$justfile"'
+chk "new shell gets refreshed secrets" '[ "$new_shell" = "1|value-2|token value" ]'
+chk "secrets block written once"       '[ "$(grep -c "GCP Secrets Auto-Generated" "$HOME/.bashrc")" -eq 1 ]'
 
 exit $fail

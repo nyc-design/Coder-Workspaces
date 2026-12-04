@@ -89,11 +89,11 @@ base-dev (core tools, Docker, Git, GCP, AI CLIs)
 | `01-docker.sh` | Docker daemon startup, socket permissions |
 | `02-starship.sh` | Starship prompt + Lion theme |
 | `03-git.sh` | GitHub auth, git pull defaults, global gitignore |
-| `04-gcp.sh` | GCP project setup, secrets discovery + loading |
+| `04-gcp.sh` | GCP project setup; loads the project's secrets with the `refresh-secrets` recipe |
 | `05-rtk.sh` | RTK context optimizer hook configuration for all AI agents |
 | `06-code-server.sh` | code-server GitHub auth extension/product metadata patches |
 | `07-vscode-themes.sh` | Installs baked `.vsix` themes from `shared-assets/vscode-themes/` into both code-server and VS Code Web |
-| `09-shell-helpers.sh` | `gcp-refresh-secrets` shell function; removes the old helper blocks from `~/.bashrc` |
+| `09-shell-helpers.sh` | Removes the old helper functions (now `just -g` recipes) from `~/.bashrc` |
 | `10-mcp-cleanup.sh` | Periodic orphaned MCP process reaper (safety net) |
 | `11-agent-prompts.sh` | Assemble per-image system prompt → write to `~/.coder/AGENTS.md`; symlink `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md` to it; symlink `~/.coder/skills` to `~/.claude/skills` |
 | `13-agent-skills.sh` | Rebuild `~/.agents/skills` from image skills and publish them to each agent |
@@ -479,7 +479,7 @@ the base prompt tells agents never to create a separate `CLAUDE.md`. This repo's
 
 ### Authentication
 - `GH_TOKEN` or `GITHUB_PAT`: GitHub CLI authentication
-- `CODER_GCP_PROJECT`: Enables automatic GCP secrets discovery and loading
+- `CODER_GCP_PROJECT`: Enables automatic GCP secrets discovery and loading. `just -g refresh-secrets` re-fetches them into `~/.secrets`; the `~/.bashrc` exports read those files, so new terminals get the new values (the current one needs `source ~/.bashrc`)
 
 ### GCP Integration
 When `CODER_GCP_PROJECT` is set, init scripts automatically:

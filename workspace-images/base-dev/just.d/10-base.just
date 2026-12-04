@@ -39,6 +39,35 @@ likec4-dev port="4010":
 skill-add +args:
     skills add -g "$@"
 
+# Fetch every secret in $GOOGLE_CLOUD_PROJECT into ~/.secrets; new terminals export them
+[group('gcp')]
+refresh-secrets:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    : "${GOOGLE_CLOUD_PROJECT:?GOOGLE_CLOUD_PROJECT is not set}"
+    secrets_dir="$HOME/.secrets" bashrc="$HOME/.bashrc"
+    start_marker="# --- GCP Secrets Auto-Generated ---" end_marker="# --- End GCP Secrets ---"
+    secret_names="$(gcloud secrets list --project "$GOOGLE_CLOUD_PROJECT" --format='value(name)' --quiet)"
+    if [[ -z "$secret_names" ]]; then
+        echo "No secrets found in $GOOGLE_CLOUD_PROJECT."
+        exit 0
+    fi
+    mkdir -p "$secrets_dir" && chmod 700 "$secrets_dir"
+    # Each ~/.bashrc line reads its secret file, so a new shell always sees the latest value.
+    exports=""
+    while IFS= read -r secret_name; do
+        secret_value="$(gcloud secrets versions access latest --secret "$secret_name" --project "$GOOGLE_CLOUD_PROJECT" --quiet 2>/dev/null)" || continue
+        variable_name="$(tr '[:lower:]-' '[:upper:]_' <<< "$secret_name")"
+        printf '%s' "$secret_value" > "$secrets_dir/$secret_name"
+        chmod 600 "$secrets_dir/$secret_name"
+        exports+="export $variable_name=\"\$(cat '$secrets_dir/$secret_name' 2>/dev/null)\""$'\n'
+    done <<< "$secret_names"
+    touch "$bashrc"
+    awk -v start="$start_marker" -v end="$end_marker" '$0 == start { skip = 1; next } $0 == end { skip = 0; next } !skip' "$bashrc" > "$bashrc.tmp"
+    printf '%s\n%s%s\n' "$start_marker" "$exports" "$end_marker" >> "$bashrc.tmp"
+    mv "$bashrc.tmp" "$bashrc"
+    echo "Refreshed GCP secrets for $GOOGLE_CLOUD_PROJECT. Open a new terminal (or run 'source ~/.bashrc') to load them."
+
 # Download shared-assets/<folder>/<name> to <target>, or list the folder when name is empty.
 [no-cd, positional-arguments]
 _shared-asset folder name target:
