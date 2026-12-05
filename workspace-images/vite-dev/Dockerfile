@@ -28,19 +28,13 @@ RUN npm install -g \
 RUN playwright install-deps chromium \
  && rm -rf /var/lib/apt/lists/*
 
-# Layered workspace contributions (all optional; source paths exist so COPYs
-# stay stable as this image grows).
-COPY workspace-images/vite-dev/init.d/                     /usr/local/share/workspace-init.d/
-COPY workspace-images/vite-dev/system_prompt_extension.txt /usr/local/share/workspace-prompts/20-vite.txt
-COPY workspace-images/vite-dev/extensions.d/               /usr/local/share/workspace-extensions.d/
-COPY workspace-images/vite-dev/settings.d/                 /usr/local/share/workspace-settings.d/
-COPY workspace-images/vite-dev/skills.d/                   /usr/local/share/workspace-skills.d/
-COPY workspace-images/vite-dev/skills-install.d/           /usr/local/share/workspace-skills-install.d/
-COPY workspace-images/vite-dev/just.d/                     /usr/local/share/workspace-just.d/
+# Layered workspace contributions (all optional; the folders exist so the
+# install stays stable as this image grows). One RUN keeps them in one layer.
+RUN --mount=type=bind,source=workspace-images,target=/tmp/workspace-images \
+    sh /tmp/workspace-images/base-dev/scripts/install-workspace-layer /tmp/workspace-images/vite-dev 20-vite
 # Workspace MCP servers for Coder Agents, read via CODER_AGENT_EXP_MCP_CONFIG_FILES
 # (project-workspace). Playwright MCP returns screenshots as images the model can see.
 COPY workspace-images/vite-dev/mcp/                        /usr/local/share/workspace-mcp/
-RUN find /usr/local/share/workspace-init.d -type f -name '*.sh' -exec chmod +x {} +
 
 # Default Biome config baked into the image. Settings point at this path so
 # any project without its own biome.json picks up the workspace defaults.

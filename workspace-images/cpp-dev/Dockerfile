@@ -23,16 +23,10 @@ RUN git clone --depth 1 https://github.com/Microsoft/vcpkg.git /opt/vcpkg \
  && ln -s /opt/vcpkg/vcpkg /usr/local/bin/vcpkg \
  && chown -R coder:coder /opt/vcpkg
 
-# Layered workspace contributions (all optional; source paths exist so COPYs
-# stay stable as this image grows).
-COPY workspace-images/cpp-dev/init.d/                     /usr/local/share/workspace-init.d/
-COPY workspace-images/cpp-dev/system_prompt_extension.txt /usr/local/share/workspace-prompts/20-cpp.txt
-COPY workspace-images/cpp-dev/extensions.d/               /usr/local/share/workspace-extensions.d/
-COPY workspace-images/cpp-dev/settings.d/                 /usr/local/share/workspace-settings.d/
-COPY workspace-images/cpp-dev/skills.d/                   /usr/local/share/workspace-skills.d/
-COPY workspace-images/cpp-dev/skills-install.d/           /usr/local/share/workspace-skills-install.d/
-COPY workspace-images/cpp-dev/just.d/                     /usr/local/share/workspace-just.d/
-RUN find /usr/local/share/workspace-init.d -type f -name '*.sh' -exec chmod +x {} +
+# Layered workspace contributions (all optional; the folders exist so the
+# install stays stable as this image grows). One RUN keeps them in one layer.
+RUN --mount=type=bind,source=workspace-images,target=/tmp/workspace-images \
+    sh /tmp/workspace-images/base-dev/scripts/install-workspace-layer /tmp/workspace-images/cpp-dev 20-cpp
 
 # C++ environment. ccache is on PATH so CMake picks it up as the compiler
 # launcher automatically; CMAKE_GENERATOR=Ninja matches the cmake-tools
