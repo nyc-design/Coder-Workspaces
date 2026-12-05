@@ -99,7 +99,7 @@ data "coder_parameter" "gcp_project_name" {
   name         = "gcp_project_name"
   display_name = "GCP Project (Optional)"
   default      = ""
-  description  = "GCP project ID. When set, secrets in that project's Secret Manager are auto-loaded as env vars in the workspace. Leave empty for projects that don't use GCP."
+  description  = "Override the repository's GCP_PROJECT_ID Actions variable. When either is set, startup loads that project's secrets. Leave both unset to skip loading project secrets."
   type         = "string"
   form_type    = "input"
   order        = 2
@@ -161,8 +161,9 @@ locals {
   # Project type for workspace image selection
   project_type = local.is_new_project ? data.coder_parameter.new_project_type[0].value : "base"
 
-  # GCP project (optional)
-  gcp_project = local.is_new_project == false && data.coder_parameter.gcp_project_name[0].value != "" ? data.coder_parameter.gcp_project_name[0].value : ""
+  gcp_project_override = local.is_new_project ? "" : trimspace(data.coder_parameter.gcp_project_name[0].value)
+  gcp_project          = local.gcp_project_override != "" ? local.gcp_project_override : local.repo_gcp_project
+  github_token         = data.coder_external_auth.github.access_token != "" ? data.coder_external_auth.github.access_token : module.workspace_secrets.github_pat
 
   # Container configuration
   git_author_name  = coalesce(data.coder_workspace_owner.me.full_name, data.coder_workspace_owner.me.name)
@@ -189,6 +190,31 @@ locals {
   devcontainer_ref  = local.is_new_project ? "scaffold/${local.project_type}" : ""
 }
 
+# Only a named existing repository can opt into loading secrets at startup.
+data "http" "repo_gcp_project" {
+  count = !local.is_new_project && local.project_name != "" && local.gcp_project_override == "" ? data.coder_workspace.me.start_count : 0
+  url   = "https://api.github.com/repos/${urlencode(local.github_username)}/${urlencode(local.project_name)}/actions/variables/GCP_PROJECT_ID"
+  request_headers = {
+    Accept        = "application/vnd.github+json"
+    Authorization = "Bearer ${local.github_token}"
+  }
+
+  lifecycle {
+    postcondition {
+      condition     = contains([200, 404], self.status_code)
+      error_message = "Cannot read the GCP_PROJECT_ID repository variable (GitHub HTTP ${self.status_code}). Check the workspace GitHub token's Variables: read access, or supply gcp_project_name."
+    }
+    postcondition {
+      condition     = self.status_code != 200 || can(regex("^[a-z][a-z0-9-]{4,28}[a-z0-9]$", jsondecode(self.response_body).value))
+      error_message = "The repository's GCP_PROJECT_ID variable must contain a valid GCP project ID."
+    }
+  }
+}
+
+locals {
+  repo_gcp_project = one(data.http.repo_gcp_project[*].status_code) == 200 ? jsondecode(data.http.repo_gcp_project[0].response_body).value : ""
+}
+
 # Resolves the project's devcontainer image and runs it directly. The container
 # entrypoint clones the repository before the agent starts; the agent's
 # startup script then runs the devcontainer lifecycle commands and the
@@ -202,7 +228,7 @@ module "workspace_devcontainer" {
   agent_env        = coder_agent.main.env
   repo             = local.devcontainer_repo
   repo_ref         = local.devcontainer_ref
-  github_token     = data.coder_external_auth.github.access_token != "" ? data.coder_external_auth.github.access_token : module.workspace_secrets.github_pat
+  github_token     = local.github_token
   workspace_folder = "/workspaces/${local.project_name}"
   fallback_image   = "ghcr.io/nyc-design/workspace-images/base-dev:latest"
   startup_script   = module.workspace_startup.startup_script
