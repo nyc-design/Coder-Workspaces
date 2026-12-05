@@ -137,7 +137,11 @@ COPY workspace-images/base-dev/scripts/continue-patch /usr/local/bin/continue-pa
 COPY workspace-images/base-dev/scripts/showme /usr/local/bin/showme
 COPY workspace-images/base-dev/scripts/highlight /usr/local/bin/highlight
 COPY shared-assets/vscode-themes/ /usr/local/share/shared-assets/vscode-themes/
-RUN chmod +x /usr/local/bin/continue-patch /usr/local/bin/showme /usr/local/bin/highlight
+# OpenTofu, copied from its official minimal image as OpenTofu's Docker docs describe.
+# Unpinned like the other CLIs here: the weekly no-cache rebuild picks up new 1.x releases.
+COPY --from=ghcr.io/opentofu/opentofu:1-minimal /usr/local/bin/tofu /usr/local/bin/tofu
+RUN chmod +x /usr/local/bin/continue-patch /usr/local/bin/showme /usr/local/bin/highlight \
+ && tofu version
 COPY workspace-images/base-dev/continue.d/ /usr/local/share/workspace-continue.d/
 
 COPY workspace-images/base-dev/scripts/run-workspace-inits /usr/local/bin/run-workspace-inits
