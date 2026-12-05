@@ -486,7 +486,7 @@ the base prompt tells agents never to create a separate `CLAUDE.md`. This repo's
 
 ### Authentication
 - `GH_TOKEN` or `GITHUB_PAT`: GitHub CLI authentication
-- `CODER_GCP_PROJECT`: Enables automatic GCP secrets discovery and loading. `just -g refresh-secrets` re-fetches them into `~/.secrets`; the `~/.bashrc` exports read those files, so new terminals get the new values (the current one needs `source ~/.bashrc`)
+- `CODER_GCP_PROJECT`: Enables automatic GCP secrets discovery and loading. `just -g refresh-secrets [project]` re-fetches secrets from the specified project (or `GOOGLE_CLOUD_PROJECT` if omitted) into `~/.secrets`; the `~/.bashrc` exports read those files, so new terminals get the new values (the current one needs `source ~/.bashrc`)
 
 ### GCP Integration
 When `CODER_GCP_PROJECT` is set, init scripts automatically:
