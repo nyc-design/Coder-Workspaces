@@ -27,6 +27,12 @@ git -C "$T/repo" checkout -q -b main
 git -C "$T/repo" config push.autoSetupRemote true
 (cd "$T/repo" && just -g push "$message" >/dev/null 2>&1)
 
+mkdir -p "$T/bin"
+printf '#!/bin/sh\npwd\nprintf "%%s\\n" "$@"\n' > "$T/bin/uv"
+chmod +x "$T/bin/uv"
+(cd "$T/repo" && PATH="$T/bin:$PATH" just -g uv-sync) > "$T/uv-call"
+diff -u <(printf '%s\n' "$T/repo" sync --all-packages) "$T/uv-call"
+
 printf 'hand-written:\n    echo mine\n' > "$justfile"
 bash "$INIT" >/dev/null
 
@@ -34,6 +40,7 @@ bash "$INIT" >/dev/null
 mkdir -p "$T/bin"
 cat > "$T/bin/gcloud" <<'EOF'
 #!/usr/bin/env bash
+[[ " $* " == *" --project $EXPECTED_PROJECT "* ]] || exit 1
 case "$*" in
   "secrets list"*) printf 'API_KEY\nmy-token\n' ;;
   *--secret\ API_KEY*) printf 'value-%s' "$SECRET_VERSION" ;;
@@ -44,7 +51,9 @@ chmod +x "$T/bin/gcloud"
 fragment="$repo_root/workspace-images/base-dev/just.d/10-base.just"
 printf 'export KEEP=1\n' > "$HOME/.bashrc"
 for SECRET_VERSION in 1 2; do
-  PATH="$T/bin:$PATH" GOOGLE_CLOUD_PROJECT=demo SECRET_VERSION=$SECRET_VERSION just --justfile "$fragment" refresh-secrets >/dev/null
+  project_arg=() EXPECTED_PROJECT=demo
+  if [[ $SECRET_VERSION == 2 ]]; then project_arg=(other-project); EXPECTED_PROJECT=other-project; fi
+  PATH="$T/bin:$PATH" GOOGLE_CLOUD_PROJECT=demo EXPECTED_PROJECT=$EXPECTED_PROJECT SECRET_VERSION=$SECRET_VERSION just --justfile "$fragment" refresh-secrets "${project_arg[@]}" >/dev/null
 done
 new_shell="$(bash -c 'source "$HOME/.bashrc"; echo "$KEEP|$API_KEY|$MY_TOKEN"')"
 
@@ -52,7 +61,7 @@ fail=0
 chk() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; fail=1; fi; }
 chk "imports every fragment"           '[ "$import_count" -eq "$(ls "$T"/fragments/*.just | wc -l)" ]'
 chk "bare just -g lists recipes"       'grep -q "push +message" <<< "$recipes" && grep -q "pen-template" <<< "$recipes"'
-chk "private helpers stay hidden"      '! grep -q "_shared-asset\|default" <<< "$recipes"'
+chk "private helpers stay hidden"      '! grep -Eq "^[[:space:]]+(_shared-asset|default)([[:space:]]|$)" <<< "$recipes"'
 chk "push commits in the caller repo"  '[ "$(git -C "$T/remote.git" log -1 --format=%s main)" = "$message" ]'
 chk "hand-written justfile kept"       'grep -q "hand-written" "$justfile"'
 chk "new shell gets refreshed secrets" '[ "$new_shell" = "1|value-2|token value" ]'
