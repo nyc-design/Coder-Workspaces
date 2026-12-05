@@ -67,16 +67,10 @@ RUN chmod +x /usr/local/bin/swift-smoke-check \
  && swift-smoke-check \
  && rm -rf /root/.cache /root/.swiftpm /tmp/* /var/tmp/*
 
-# Layered workspace contributions (all optional; source paths exist so COPYs
-# stay stable as this image grows).
-COPY workspace-images/swift-dev/init.d/                     /usr/local/share/workspace-init.d/
-COPY workspace-images/swift-dev/system_prompt_extension.txt /usr/local/share/workspace-prompts/20-swift.txt
-COPY workspace-images/swift-dev/extensions.d/               /usr/local/share/workspace-extensions.d/
-COPY workspace-images/swift-dev/settings.d/                 /usr/local/share/workspace-settings.d/
-COPY workspace-images/swift-dev/skills.d/                   /usr/local/share/workspace-skills.d/
-COPY workspace-images/swift-dev/skills-install.d/           /usr/local/share/workspace-skills-install.d/
-COPY workspace-images/swift-dev/just.d/                     /usr/local/share/workspace-just.d/
-RUN find /usr/local/share/workspace-init.d -type f -name '*.sh' -exec chmod +x {} +
+# Layered workspace contributions (all optional; the folders exist so the
+# install stays stable as this image grows). One RUN keeps them in one layer.
+RUN --mount=type=bind,source=workspace-images,target=/tmp/workspace-images \
+    sh /tmp/workspace-images/base-dev/scripts/install-workspace-layer /tmp/workspace-images/swift-dev 20-swift
 
 USER coder
 

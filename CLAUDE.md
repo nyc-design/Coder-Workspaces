@@ -173,7 +173,12 @@ agent's expected read path so Coder Agents (chatd) and in-workspace CLIs
 - Layered workspace contributions are standardized across image folders.
   Each non-base image folder has placeholder `init.d/`, `extensions.d/`,
   `settings.d/`, `skills.d/`, `skills-install.d/`, `just.d/`, and
-  `system_prompt_extension.txt` entries wired in its Dockerfile. Future
+  `system_prompt_extension.txt` entries, installed by one
+  `RUN --mount=type=bind` call to `base-dev/scripts/install-workspace-layer`
+  so each folder adds a single image layer. Keep images under about 60 layers
+  (`docker buildx imagetools inspect --raw`): sysbox cannot start an image
+  with about 70 or more on the host's overlay2 store (`setting up ID-mapped
+  mount on path l/...`, nestybox/sysbox#725). Future
   image-specific contributions can be dropped into those paths without
   editing the Dockerfile first; Docker layer inheritance stacks base →
   language/framework → fullstack by copying into the same `/usr/local/share/workspace-*`

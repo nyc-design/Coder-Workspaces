@@ -18,16 +18,10 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | \
             -c clippy -c rustfmt -c rust-src \
  && chown -R coder:coder /usr/local/cargo /usr/local/rustup
 
-# Layered workspace contributions (all optional; source paths exist so COPYs
-# stay stable as this image grows).
-COPY workspace-images/rust-dev/init.d/                     /usr/local/share/workspace-init.d/
-COPY workspace-images/rust-dev/system_prompt_extension.txt /usr/local/share/workspace-prompts/20-rust.txt
-COPY workspace-images/rust-dev/extensions.d/               /usr/local/share/workspace-extensions.d/
-COPY workspace-images/rust-dev/settings.d/                 /usr/local/share/workspace-settings.d/
-COPY workspace-images/rust-dev/skills.d/                   /usr/local/share/workspace-skills.d/
-COPY workspace-images/rust-dev/skills-install.d/           /usr/local/share/workspace-skills-install.d/
-COPY workspace-images/rust-dev/just.d/                     /usr/local/share/workspace-just.d/
-RUN find /usr/local/share/workspace-init.d -type f -name '*.sh' -exec chmod +x {} +
+# Layered workspace contributions (all optional; the folders exist so the
+# install stays stable as this image grows). One RUN keeps them in one layer.
+RUN --mount=type=bind,source=workspace-images,target=/tmp/workspace-images \
+    sh /tmp/workspace-images/base-dev/scripts/install-workspace-layer /tmp/workspace-images/rust-dev 20-rust
 
 USER coder
 
