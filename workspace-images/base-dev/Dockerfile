@@ -120,7 +120,10 @@ RUN git config --global credential.helper "store --file=/home/coder/.git-credent
  && gh config set git_protocol https || true
 
 USER root
-RUN install -d -m 0755 \
+# Pin the multi-architecture index so each native build gets its matching CLI.
+COPY --from=ghcr.io/opentofu/opentofu:1.13.11-minimal@sha256:e7cb7de7e0da44750e7023987ce7a9792c32965a538d21427dce33015fdb607e /usr/local/bin/tofu /usr/local/bin/tofu
+RUN tofu version \
+ && install -d -m 0755 \
       /usr/local/share/workspace-init.d \
       /usr/local/share/workspace-prompts \
       /usr/local/share/workspace-extensions.d \
