@@ -1,5 +1,11 @@
 # Project Workspaces
 
+## Project secrets for existing repositories
+
+To load a project's secrets on workspace start, set the GitHub **repository variable** `GCP_PROJECT_ID` under Settings → Secrets and variables → Actions → Variables. Use a variable, not a secret: Coder reads the project ID through the GitHub API. The credential used by the template needs read access to repository variables. Only enable this for trusted repositories: their workspace code can access the loaded secrets.
+
+An explicit `gcp_project_name` workspace parameter takes precedence and skips the lookup. If GitHub returns 404, startup keeps `GOOGLE_CLOUD_PROJECT=coder-nt` without loading project secrets. GitHub can also return 404 for an inaccessible private resource; check token permissions if an expected variable is not picked up. Other HTTP errors stop provisioning rather than silently selecting another project. New projects never inherit a variable from the scaffold repository.
+
 ## Modeling workspaces
 
 `modeling-dev` extends `python-dev`. Existing repositories select it through
