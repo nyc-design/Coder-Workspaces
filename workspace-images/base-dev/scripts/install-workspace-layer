@@ -1,0 +1,18 @@
+#!/bin/sh
+# Usage: install-workspace-layer <image-folder> <prompt-name>
+# Copies an image folder's workspace contributions (init.d, extensions.d, settings.d,
+# skills.d, skills-install.d, just.d and system_prompt_extension.txt) into /usr/local/share.
+# Child Dockerfiles run it from a bind mount, so each folder adds one image layer instead
+# of eight: sysbox cannot start images with about 70 layers or more.
+set -eu
+
+image_folder="$1"
+prompt_name="$2"
+
+for kind in init extensions settings skills skills-install just; do
+  mkdir -p "/usr/local/share/workspace-$kind.d"
+  cp -R "$image_folder/$kind.d/." "/usr/local/share/workspace-$kind.d/"
+done
+mkdir -p /usr/local/share/workspace-prompts
+cp "$image_folder/system_prompt_extension.txt" "/usr/local/share/workspace-prompts/$prompt_name.txt"
+find /usr/local/share/workspace-init.d -type f -name '*.sh' -exec chmod +x {} +

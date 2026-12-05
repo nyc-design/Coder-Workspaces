@@ -47,14 +47,8 @@ RUN npm ci --prefix /opt/modeling-tools --omit=dev --ignore-scripts \
     && install -Dm 0644 /tmp/modeling-scripts/blender-smoke.py /usr/local/share/modeling-tools/blender-smoke.py \
     && rm -rf /tmp/modeling-scripts
 
-COPY workspace-images/modeling-dev/init.d/ /usr/local/share/workspace-init.d/
-COPY workspace-images/modeling-dev/system_prompt_extension.txt /usr/local/share/workspace-prompts/30-modeling.txt
-COPY workspace-images/modeling-dev/extensions.d/ /usr/local/share/workspace-extensions.d/
-COPY workspace-images/modeling-dev/settings.d/ /usr/local/share/workspace-settings.d/
-COPY workspace-images/modeling-dev/skills.d/ /usr/local/share/workspace-skills.d/
-COPY workspace-images/modeling-dev/skills-install.d/ /usr/local/share/workspace-skills-install.d/
-COPY workspace-images/modeling-dev/just.d/           /usr/local/share/workspace-just.d/
-RUN chmod +x /usr/local/share/workspace-init.d/30-modeling.sh
+RUN --mount=type=bind,source=workspace-images,target=/tmp/workspace-images \
+    sh /tmp/workspace-images/base-dev/scripts/install-workspace-layer /tmp/workspace-images/modeling-dev 30-modeling
 
 USER coder
 # Gate image publication on native dependency import, CAD/PDF/glTF operations,

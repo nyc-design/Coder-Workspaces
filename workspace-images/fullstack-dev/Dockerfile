@@ -17,26 +17,14 @@ ENV UV_CACHE_DIR=/home/coder/.cache/uv
 # Shared Python contributions. fullstack-dev extends vite-dev, then layers the
 # same Python source used by python-dev (init scripts, prompt extension,
 # VS Code manifests, bundled skills, and skills CLI install list).
-COPY workspace-images/python-shared/init.d/                     /usr/local/share/workspace-init.d/
-COPY workspace-images/python-shared/system_prompt_extension.txt /usr/local/share/workspace-prompts/25-python.txt
-COPY workspace-images/python-shared/extensions.d/               /usr/local/share/workspace-extensions.d/
-COPY workspace-images/python-shared/settings.d/                 /usr/local/share/workspace-settings.d/
-COPY workspace-images/python-shared/skills.d/                   /usr/local/share/workspace-skills.d/
-COPY workspace-images/python-shared/skills-install.d/           /usr/local/share/workspace-skills-install.d/
-COPY workspace-images/python-shared/just.d/                     /usr/local/share/workspace-just.d/
-RUN find /usr/local/share/workspace-init.d -type f -name '*.sh' -exec chmod +x {} +
+RUN --mount=type=bind,source=workspace-images,target=/tmp/workspace-images \
+    sh /tmp/workspace-images/base-dev/scripts/install-workspace-layer /tmp/workspace-images/python-shared 25-python
 
-# Layered workspace contributions (all optional; source paths exist so COPYs
-# stay stable as this image grows). Fullstack extends python-dev, so use 30-*
-# prompt ordering to layer after python's 20-* prompt.
-COPY workspace-images/fullstack-dev/init.d/                     /usr/local/share/workspace-init.d/
-COPY workspace-images/fullstack-dev/system_prompt_extension.txt /usr/local/share/workspace-prompts/30-fullstack.txt
-COPY workspace-images/fullstack-dev/extensions.d/               /usr/local/share/workspace-extensions.d/
-COPY workspace-images/fullstack-dev/settings.d/                 /usr/local/share/workspace-settings.d/
-COPY workspace-images/fullstack-dev/skills.d/                   /usr/local/share/workspace-skills.d/
-COPY workspace-images/fullstack-dev/skills-install.d/           /usr/local/share/workspace-skills-install.d/
-COPY workspace-images/fullstack-dev/just.d/                     /usr/local/share/workspace-just.d/
-RUN find /usr/local/share/workspace-init.d -type f -name '*.sh' -exec chmod +x {} +
+# Layered workspace contributions (all optional; the folders exist so the
+# install stays stable as this image grows). One RUN keeps them in one layer.
+# Use the 30-* prompt prefix so it lands after the Python prompt (25-python).
+RUN --mount=type=bind,source=workspace-images,target=/tmp/workspace-images \
+    sh /tmp/workspace-images/base-dev/scripts/install-workspace-layer /tmp/workspace-images/fullstack-dev 30-fullstack
 
 USER coder
 
