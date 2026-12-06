@@ -32,9 +32,6 @@ RUN playwright install-deps chromium \
 # install stays stable as this image grows). One RUN keeps them in one layer.
 RUN --mount=type=bind,source=workspace-images,target=/tmp/workspace-images \
     sh /tmp/workspace-images/base-dev/scripts/install-workspace-layer /tmp/workspace-images/vite-dev 20-vite
-# Workspace MCP servers for Coder Agents, read via CODER_AGENT_EXP_MCP_CONFIG_FILES
-# (project-workspace). Playwright MCP returns screenshots as images the model can see.
-COPY workspace-images/vite-dev/mcp/                        /usr/local/share/workspace-mcp/
 
 # Default Biome config baked into the image. Settings point at this path so
 # any project without its own biome.json picks up the workspace defaults.

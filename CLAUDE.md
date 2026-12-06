@@ -171,11 +171,16 @@ agent's expected read path so Coder Agents (chatd) and in-workspace CLIs
   `~/.codex/AGENTS.md`, and `~/.gemini/GEMINI.md` to that canonical file so
   there's a single source of truth with zero content duplication.
 - Layered workspace contributions are standardized across image folders.
-  Each non-base image folder has placeholder `init.d/`, `extensions.d/`,
-  `settings.d/`, `skills.d/`, `skills-install.d/`, `just.d/`, and
-  `system_prompt_extension.txt` entries, installed by one
+  Every image folder (base-dev included) has `init.d/`, `extensions.d/`,
+  `settings.d/`, `skills.d/`, `skills-install.d/`, `just.d/`, `mcp.d/` and a
+  system prompt (`system_prompt_extension.txt`; base-dev's is `system_prompt.txt`),
+  installed by one
   `RUN --mount=type=bind` call to `base-dev/scripts/install-workspace-layer`
-  so each folder adds a single image layer. Keep images under about 60 layers
+  so each folder adds a single image layer. Each call also rebuilds
+  `/usr/local/share/workspace-mcp/mcp.json` from every `mcp.d/*.json`
+  (`{"mcpServers": {...}}`) installed so far; a later image wins on a server
+  name, and `mcp.d/<server>/` subfolders hold files a server reads. Test:
+  `base-dev/tests/test-install-workspace-layer.sh`. Keep images under about 60 layers
   (`docker buildx imagetools inspect --raw`): sysbox cannot start an image
   with about 70 or more on the host's overlay2 store (`setting up ID-mapped
   mount on path l/...`, nestybox/sysbox#725). Future
@@ -438,7 +443,7 @@ the base prompt tells agents never to create a separate `CLAUDE.md`. This repo's
 - CodePen: `vite-dev` installs `cdpn` ([codepen-commander](https://www.npmjs.com/package/codepen-commander)) and a local `codepen` skill. `cdpn` clones Pens into a repo, serves them locally and pushes prototype Pens for the user to try. It reads `CODEPEN_API_KEY`, injected into every workspace from `coder-nt`. The API only reaches Pens in the user's own account, so reference Pens are forked and tagged `ref` first. The official CodePen MCP is in central config as `codepen` (`default_off`). The official CodePen extension is not installed: it can't sign in from code-server and its preview needs PRO. Live Preview (`ms-vscode.live-server`, base-dev) previews local HTML for every image.
 - No `pencil-ready` / `pencil-close` pre-step is required.
 - Playwright MCP uses its own `mcp-chromium-*` browser build (separate from standard `chromium-*`). Both are installed during workspace init in fullstack/vite images.
-- Coder Agents can only see images returned as MCP image content; `execute`/`read_file` are text-only. `vite-dev/mcp/` ships a workspace `.mcp.json` (Playwright MCP, headless) at `/usr/local/share/workspace-mcp/`, which `project-workspace` lists in `CODER_AGENT_EXP_MCP_CONFIG_FILES`; the workspace agent starts it when a chat attaches the workspace. Its own config file is required because the image's `PLAYWRIGHT_MCP_CONFIG` points at the CLI's config, which may not exist.
+- Coder Agents can only see images returned as MCP image content; `execute`/`read_file` are text-only. `vite-dev/mcp.d/20-vite.json` adds a headless Playwright MCP server to the merged `/usr/local/share/workspace-mcp/mcp.json`, which `project-workspace` lists in `CODER_AGENT_EXP_MCP_CONFIG_FILES`; the workspace agent starts it when a chat attaches the workspace. Its own config file (`mcp.d/playwright/config.json`) is required because the image's `PLAYWRIGHT_MCP_CONFIG` points at the CLI's config, which may not exist.
 
 ### Shell Configuration
 - Uses Starship prompt with Lion theme
