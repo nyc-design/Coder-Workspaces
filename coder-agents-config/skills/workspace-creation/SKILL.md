@@ -34,9 +34,6 @@ Always set `workspace_mode` to `"agent"` or `"self"` explicitly.
 | Existing repository | `is_existing_project="existing"`, `repo_name` without the owner |
 | New project | `is_existing_project="new"`, `project_name`, and a `new_project_type` from the options the template lists |
 
-Leave `gcp_project_name` empty unless the task needs the project's secrets and
-the user has confirmed the GCP project ID.
-
 ## 4. Wait
 
 Wait for the workspace to finish starting before running anything in it.
