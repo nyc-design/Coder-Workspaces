@@ -120,20 +120,16 @@ RUN git config --global credential.helper "store --file=/home/coder/.git-credent
  && gh config set git_protocol https || true
 
 USER root
-RUN install -d -m 0755 \
-      /usr/local/share/workspace-init.d \
-      /usr/local/share/workspace-prompts \
-      /usr/local/share/workspace-extensions.d \
-      /usr/local/share/workspace-settings.d \
-      /usr/local/share/workspace-skills.d \
-      /usr/local/share/workspace-skills-install.d \
-      /usr/local/share/workspace-just.d
+# Base workspace contributions, installed the same way child images add theirs
+# (one layer): system_prompt.txt becomes workspace-prompts/00-base.txt, which
+# 11-agent-prompts.sh concatenates with the child prompts into ~/.coder/AGENTS.md;
+# init.d, extensions.d, settings.d, skills.d, skills-install.d, just.d and mcp.d
+# go to the matching /usr/local/share/workspace-*.d dirs. Child images stack on
+# those paths. 13-agent-skills.sh rebuilds ~/.agents/skills from the skills dirs
+# on every start; skills that need no workspace live in coder-agents-config/skills/.
+RUN --mount=type=bind,source=workspace-images,target=/tmp/workspace-images \
+    sh /tmp/workspace-images/base-dev/scripts/install-workspace-layer /tmp/workspace-images/base-dev 00-base
 
-# Base workspace system prompt. Child images add their own extensions to
-# /usr/local/share/workspace-prompts/ — 11-agent-prompts.sh concatenates
-# them in sorted order and writes the result to ~/.coder/AGENTS.md (with
-# symlinks for Claude/Codex/Gemini provider-specific files).
-COPY workspace-images/base-dev/system_prompt.txt /usr/local/share/workspace-prompts/00-base.txt
 COPY workspace-images/base-dev/scripts/continue-patch /usr/local/bin/continue-patch
 # Commands that let an agent point at code in the user's open editor window,
 # through the ShowMe and Code Walkthrough extensions (see the showme and
@@ -141,38 +137,7 @@ COPY workspace-images/base-dev/scripts/continue-patch /usr/local/bin/continue-pa
 COPY workspace-images/base-dev/scripts/showme /usr/local/bin/showme
 COPY workspace-images/base-dev/scripts/highlight /usr/local/bin/highlight
 COPY shared-assets/vscode-themes/ /usr/local/share/shared-assets/vscode-themes/
-
-COPY workspace-images/base-dev/init.d/ /usr/local/share/workspace-init.d/
-RUN chmod +x /usr/local/share/workspace-init.d/*.sh /usr/local/bin/continue-patch /usr/local/bin/showme /usr/local/bin/highlight
-
-# Image-bundled skills, in two flavors. Both are consumed by
-# 13-agent-skills.sh on every workspace start: it copies the SKILL.md dirs
-# into ~/.agents/skills/ (confirmatory), runs `skills add` for each CLI
-# package, then publishes per-skill symlinks into every agent's expected
-# skills dir. ~/.agents is NOT bind-mounted, so the catalog is rebuilt
-# from these layers on every workspace start and never drifts from the
-# image.
-#
-# Child images stack additively — each child Dockerfile contains its own
-#   COPY workspace-images/<child>/skills.d/         /usr/local/share/workspace-skills.d/
-#   COPY workspace-images/<child>/skills-install.d/ /usr/local/share/workspace-skills-install.d/
-# pair. Docker layer inheritance merges them with base-dev's contents at
-# the same shared path.
-#
-# base-dev ships its own skills (likec4-modeling, implementation-outline,
-# walkthrough, showme, highlight) as SKILL.md dirs; upstream LikeC4 DSL and
-# Archify use the CLI install list. Skills that need no workspace live in
-# coder-agents-config/skills/ instead.
-COPY workspace-images/base-dev/skills.d/          /usr/local/share/workspace-skills.d/
-COPY workspace-images/base-dev/skills-install.d/  /usr/local/share/workspace-skills-install.d/
-COPY workspace-images/base-dev/just.d/            /usr/local/share/workspace-just.d/
-
-# Tier 1 (global) extension/settings manifests consumed by
-# 25-extensions-install.sh and 26-settings-apply.sh. Child images add Tier 2
-# manifests to the same directory; per-repo Tier 3 sources are read directly
-# from the project tree by the init scripts.
-COPY workspace-images/base-dev/extensions.d/ /usr/local/share/workspace-extensions.d/
-COPY workspace-images/base-dev/settings.d/ /usr/local/share/workspace-settings.d/
+RUN chmod +x /usr/local/bin/continue-patch /usr/local/bin/showme /usr/local/bin/highlight
 COPY workspace-images/base-dev/continue.d/ /usr/local/share/workspace-continue.d/
 
 COPY workspace-images/base-dev/scripts/run-workspace-inits /usr/local/bin/run-workspace-inits
