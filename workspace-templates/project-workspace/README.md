@@ -102,7 +102,6 @@ with tests under its `tests/` directory.
 - **Multiple Development Stacks**: Support for Python, Vite/React, C++, fullstack, and base development environments
 - **Automatic Scaffolding**: Pre-configured project structures with best practices
 - **GitHub Integration**: Seamless repository creation and cloning
-- **GCP Secrets Integration**: Automatic configuration of secrets from Google Cloud Secret Manager
 - **Docker-based Environments**: Containerized development with persistent volumes
 
 ## Template Parameters
@@ -112,7 +111,6 @@ with tests under its `tests/` directory.
 
 ### For Existing Repositories
 1. **GitHub Repository**: Dropdown list of your GitHub repositories
-2. **GCP Project (Optional)**: Select a GCP project for automatic secrets configuration
 
 ### For New Projects
 1. **New Project Type**: Choose from:
@@ -169,7 +167,7 @@ Each project type includes pre-configured scaffolds with:
 The template automatically configures:
 - **Git credentials**: Using GitHub PAT or gh CLI
 - **Project type**: `NEW_PROJECT_TYPE` for selective scaffold deployment
-- **Project metadata**: Name, GitHub URL, GCP project
+- **Project metadata**: Name, GitHub URL
 - **Development tools**: Language-specific environment variables
 
 ## Persistent Storage
@@ -181,10 +179,9 @@ Each workspace includes:
 
 ## GCP Integration
 
-When a GCP project is selected:
-- Automatic discovery and loading of secrets from Secret Manager
-- Environment variables created from secret names
-- Credentials configured for development tools
+Workspaces use the `coder-nt` project (`GOOGLE_CLOUD_PROJECT`). A project's own
+secrets are not loaded at startup; run `just -g refresh-secrets <project>` to load
+them into `~/.secrets` and new shells.
 
 ## GitHub Integration
 
@@ -212,8 +209,7 @@ When a GCP project is selected:
 
 ### For Existing Projects
 1. Select your repository from the dropdown
-2. Choose optional GCP integration
-3. Launch workspace with your existing codebase
+2. Launch workspace with your existing codebase
 
 ### For New Projects
 1. Choose your development stack
@@ -233,5 +229,4 @@ The template supports customization through:
 
 - Coder instance with Docker support
 - GitHub authentication configured
-- Optional: GCP service account for secrets integration
 - Optional: Docker registry access for custom images

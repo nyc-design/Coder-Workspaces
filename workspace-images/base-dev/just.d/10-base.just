@@ -39,12 +39,12 @@ likec4-dev port="4010":
 skill-add +args:
     skills add -g "$@"
 
-# Fetch every secret in $GOOGLE_CLOUD_PROJECT into ~/.secrets; new terminals export them
-[group('gcp')]
-refresh-secrets:
+# Fetch project secrets into ~/.secrets (defaults to $GOOGLE_CLOUD_PROJECT)
+[group('gcp'), positional-arguments]
+refresh-secrets project="":
     #!/usr/bin/env bash
     set -euo pipefail
-    : "${GOOGLE_CLOUD_PROJECT:?GOOGLE_CLOUD_PROJECT is not set}"
+    GOOGLE_CLOUD_PROJECT="${1:-${GOOGLE_CLOUD_PROJECT:?Pass a project ID or set GOOGLE_CLOUD_PROJECT}}"
     secrets_dir="$HOME/.secrets" bashrc="$HOME/.bashrc"
     start_marker="# --- GCP Secrets Auto-Generated ---" end_marker="# --- End GCP Secrets ---"
     secret_names="$(gcloud secrets list --project "$GOOGLE_CLOUD_PROJECT" --format='value(name)' --quiet)"

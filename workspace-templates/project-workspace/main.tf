@@ -11,7 +11,7 @@ terraform {
       source = "hashicorp/http"
     }
     google = {
-      source = "hashicorp/google"
+      source  = "hashicorp/google"
       version = "7.0.1"
     }
   }
@@ -33,7 +33,7 @@ provider "google" {
 }
 
 data "coder_external_auth" "github" {
-   id = "github-auth"
+  id = "github-auth"
 }
 
 module "workspace_secrets" {
@@ -94,17 +94,6 @@ data "coder_parameter" "repo_name" {
   order        = 1
 }
 
-data "coder_parameter" "gcp_project_name" {
-  count        = data.coder_parameter.is_existing_project.value == "existing" ? 1 : 0
-  name         = "gcp_project_name"
-  display_name = "GCP Project (Optional)"
-  default      = ""
-  description  = "GCP project ID. When set, secrets in that project's Secret Manager are auto-loaded as env vars in the workspace. Leave empty for projects that don't use GCP."
-  type         = "string"
-  form_type    = "input"
-  order        = 2
-}
-
 data "coder_parameter" "new_project_type" {
   count        = data.coder_parameter.is_existing_project.value == "new" ? 1 : 0
   name         = "new_project_type"
@@ -160,9 +149,6 @@ locals {
 
   # Project type for workspace image selection
   project_type = local.is_new_project ? data.coder_parameter.new_project_type[0].value : "base"
-
-  # GCP project (optional)
-  gcp_project = local.is_new_project == false && data.coder_parameter.gcp_project_name[0].value != "" ? data.coder_parameter.gcp_project_name[0].value : ""
 
   # Container configuration
   git_author_name  = coalesce(data.coder_workspace_owner.me.full_name, data.coder_workspace_owner.me.name)
@@ -280,12 +266,7 @@ module "workspace_runtime" {
       "CODER_PROJECT_NAME=${local.project_name}",
       "CODER_GITHUB_REPO_URL=${local.repo_url}",
     ] : [],
-    local.gcp_project != "" ? [
-      "CODER_GCP_PROJECT=${local.gcp_project}",
-      "GOOGLE_CLOUD_PROJECT=${local.gcp_project}",
-    ] : [
-      "GOOGLE_CLOUD_PROJECT=coder-nt",
-    ]
+    ["GOOGLE_CLOUD_PROJECT=coder-nt"]
   )
 
   extra_mounts = [
@@ -294,13 +275,13 @@ module "workspace_runtime" {
 }
 
 module "workspace_apps" {
-  count              = data.coder_workspace.me.start_count
-  source             = "git::https://github.com/nyc-design/Coder-Workspaces.git//workspace-modules/workspace-apps?ref=main"
-  agent_id           = coder_agent.main.id
-  project_name       = local.project_name
-  repo_html_url      = local.repo_html_url
-  enable_apps        = true
-  enable_vscode_web  = false
-  enable_neovim      = false
+  count             = data.coder_workspace.me.start_count
+  source            = "git::https://github.com/nyc-design/Coder-Workspaces.git//workspace-modules/workspace-apps?ref=main"
+  agent_id          = coder_agent.main.id
+  project_name      = local.project_name
+  repo_html_url     = local.repo_html_url
+  enable_apps       = true
+  enable_vscode_web = false
+  enable_neovim     = false
 }
 
