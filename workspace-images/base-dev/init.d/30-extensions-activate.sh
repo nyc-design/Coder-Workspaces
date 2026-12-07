@@ -18,7 +18,10 @@
 #      a pin exists and is present, otherwise the highest version number
 #      that the editor's VS Code version can run (`engines.vscode`) -- and
 #      symlink only that version into each per-editor dir (code-server,
-#      vscode-web, vscode-server, cursor-server). Editors differ in VS Code
+#      vscode-web, vscode-server, cursor-server). An id under the manifest's
+#      "github" key is pinned to the version 25-extensions-install.sh
+#      installed from its GitHub release (GITHUB_PINS_FILE), so an upstream
+#      copy (UI update, project manifest) never replaces it. Editors differ in VS Code
 #      version, so they can resolve different versions of one id. vscode-web's
 #      dir also links the Marketplace-only extensions from its host-bound
 #      store (~/.vscode-extensions/vscode-web). Any other symlinks for the
@@ -63,6 +66,8 @@ LEASE_REFRESH_PIDFILE="${EXTENSIONS_LEASE_REFRESH_PIDFILE:-/tmp/extensions-lease
 # delete anything unless it finds this marker, so a crashed or partial activate
 # can never license a prune against a cache whose leases were not refreshed.
 ACTIVATE_OK_MARKER="${EXTENSIONS_ACTIVATE_OK_MARKER:-/tmp/extensions-activate.ok}"
+# Written by 25-extensions-install.sh: one `<id>@<version>` line per "github" id.
+GITHUB_PINS_FILE="${EXTENSIONS_GITHUB_PINS_FILE:-$HOME/.cache/workspace-extensions/github-pins}"
 
 log() { printf '[extensions-activate] %s\n' "$*"; }
 
@@ -591,8 +596,16 @@ if [ -d "$MANIFEST_DIR" ] && command -v jq >/dev/null 2>&1; then
   for manifest in "$MANIFEST_DIR"/*.json; do
     while IFS= read -r ext; do
       add_manifest_id "$ext"
-    done < <(jq -r '((.shared // []) + (.shared_marketplace // []) + (.vscode_web_only // []))[]' "$manifest" 2>/dev/null || true)
+    done < <(jq -r '((.shared // []) + (.shared_marketplace // []) + (.vscode_web_only // []) + ((.github // {}) | keys))[]' "$manifest" 2>/dev/null || true)
   done
+fi
+if [ -f "$GITHUB_PINS_FILE" ]; then
+  while IFS= read -r pin; do
+    id="${pin%%@*}"
+    if [ -n "${manifest_set[$id]:-}" ] && [ -z "${manifest_pin[$id]:-}" ]; then
+      manifest_pin["$id"]="${pin#*@}"
+    fi
+  done < "$GITHUB_PINS_FILE"
 fi
 
 # Tier 3 project manifests.
