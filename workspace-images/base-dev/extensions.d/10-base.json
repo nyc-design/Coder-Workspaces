@@ -30,10 +30,11 @@
     "d9once.pokechi",
     "octohash.powermode-plus"
   ],
-  "_comment_github": "Installed from the named repository's GitHub releases (see extensions/README.md). These two are built from extensions/<id> in this repo; Continue carries the code-server clipboard patch.",
+  "_comment_github": "Installed from the named repository's GitHub releases (see extensions/README.md). These are built from extensions/<id> in this repo: Continue carries the code-server clipboard patch, and V-NOC is built from upstream source because upstream ships no linux-arm64 VSIX.",
   "github": {
     "Continue.continue": "nyc-design/Coder-Workspaces",
-    "nyc-design.neils-themes": "nyc-design/Coder-Workspaces"
+    "nyc-design.neils-themes": "nyc-design/Coder-Workspaces",
+    "vnoc.vnoc": "nyc-design/Coder-Workspaces"
   },
   "vscode_web_only": [
     "Google.geminicodeassist"
