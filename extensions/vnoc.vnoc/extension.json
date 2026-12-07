@@ -1,0 +1,4 @@
+{
+  "upstream": {"github": "yaredtsy/vnoc"},
+  "targets": ["linux-x64", "linux-arm64"]
+}
