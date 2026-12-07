@@ -408,6 +408,9 @@ Test: `base-dev/tests/test-extensions-github.sh`.
 VSIX. `extensions/vnoc.vnoc/` builds upstream's latest stable tag for both
 targets; its patch adds the `aarch64-unknown-linux-gnu` triple to upstream's
 `scripts/package.mjs`. The base skill `vnoc-docs` keeps notes out of source.
+Upstream's `vnoc-tour` skill is installed through `skills-install.d`; upstream's
+`vnoc` skill is not, because it adds `ID:` markers to source and `vnoc-docs`
+replaces it.
 
 ### Xcode Cloud from Linux (swift-dev)
 
