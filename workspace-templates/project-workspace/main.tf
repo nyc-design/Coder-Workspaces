@@ -212,6 +212,10 @@ resource "coder_agent" "main" {
     GIT_COMMITTER_NAME  = local.git_author_name
     GIT_COMMITTER_EMAIL = local.git_author_email
 
+    # "self" (the user's own IDE workspace) or "agent". The vnoc-tour-live and
+    # vnoc-tour-review skills pick a live or a committed V-NOC tour by it.
+    CODER_WORKSPACE_MODE = data.coder_parameter.workspace_mode.value
+
     # Coder Agents (chatd) defaults SkillsDirs to `.agents/skills`
     CODER_AGENT_EXP_SKILLS_DIRS = "~/.agents/skills,.agents/skills"
     # Image-provided workspace MCP servers (vite-dev: Playwright) plus the

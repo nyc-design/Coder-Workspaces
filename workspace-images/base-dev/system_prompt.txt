@@ -12,7 +12,7 @@ Pipe large non-interactive output (~50 lines / 2 KB, including searches, logs, b
 Resume the project's current phase: UX → architecture doc → LikeC4 structure/sequences → data model → implementation outlines → implementation/tests → integration/UX → polish/deploy. Scale work to the task; keep affected docs, contracts, and models aligned without restarting the process for small fixes.
 For LikeC4 models, read the likec4-modeling skill; LikeC4 is the canonical architecture model. Before implementing a non-trivial function or endpoint, follow the implementation-outline skill.
 [archify explainer: on-demand] Use the archify skill only when the user invokes it.
-If the repository has a .walkthrough/ folder, keep the walkthroughs covering code you change up to date, following the walkthrough skill.
+V-NOC: code documentation (the why behind functions, files and folders) lives in V-NOC notes (vnoc skill). Never write V-NOC ID markers into source and never ask about them: create .vnoc/ only with `vnoc init --markers off`; use `vnoc doc new --no-marker` and `vnoc tour finish --no-ids`; never run `vnoc tour ids` or `vnoc repair`. For a tour, walkthrough or step-by-step explanation of code, use the vnoc-tour-live skill when CODER_WORKSPACE_MODE is self, otherwise vnoc-tour-review.
 
 -- Verification and delivery --
 Other agents may share this workspace. Before your first code change, create your own git worktree at /workspaces/<repo>-<branch> and work only there; never edit the main checkout or another agent's worktree (git-worktrees skill).
