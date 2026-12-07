@@ -89,7 +89,7 @@ base-dev (core tools, Docker, Git, GCP, AI CLIs)
 | `01-docker.sh` | Docker daemon startup, socket permissions |
 | `02-starship.sh` | Starship prompt + Lion theme |
 | `03-git.sh` | GitHub auth, git pull defaults, global gitignore |
-| `04-gcp.sh` | GCP project setup; loads the project's secrets with the `refresh-secrets` recipe |
+| `04-gcp.sh` | Points gcloud at the default `coder-nt` project; project secrets are loaded on demand with `just -g refresh-secrets` |
 | `05-rtk.sh` | RTK context optimizer hook configuration for all AI agents |
 | `06-code-server.sh` | code-server GitHub auth extension/product metadata patches |
 | `07-vscode-themes.sh` | Installs baked `.vsix` themes from `shared-assets/vscode-themes/` into both code-server and VS Code Web |
@@ -390,9 +390,7 @@ monitor real Xcode Cloud builds without touching a Mac — as well as the
 TestFlight and App Store release commands. Telemetry is disabled image-wide via
 `ASC_TELEMETRY_DISABLED=1`.
 
-Credentials are **not** in the image, and they do **not** come through
-`04-gcp.sh` — that path is for a repo's own runtime secrets out of whatever GCP
-project the workspace was created against. `asc` credentials are dev-environment
+Credentials are **not** in the image. `asc` credentials are dev-environment
 secrets, so they follow the same route as `GH_PAT`: read from `coder-nt` by
 `workspace-modules/workspace-secrets` and injected as container env by
 `workspace-templates/project-workspace/main.tf`. `asc` has an environment fast
@@ -486,13 +484,12 @@ the base prompt tells agents never to create a separate `CLAUDE.md`. This repo's
 
 ### Authentication
 - `GH_TOKEN` or `GITHUB_PAT`: GitHub CLI authentication
-- `CODER_GCP_PROJECT`: Enables automatic GCP secrets discovery and loading. `just -g refresh-secrets` re-fetches them into `~/.secrets`; the `~/.bashrc` exports read those files, so new terminals get the new values (the current one needs `source ~/.bashrc`)
 
 ### GCP Integration
-When `CODER_GCP_PROJECT` is set, init scripts automatically:
-- Discover all secrets in the GCP project
-- Load secret values as environment variables
-- Make secrets available in all shell sessions
+Project secrets are no longer loaded at startup (secrets are moving to Doppler).
+`just -g refresh-secrets [project]` fetches a project's secrets (default
+`GOOGLE_CLOUD_PROJECT`, i.e. `coder-nt`) into `~/.secrets`; the `~/.bashrc` exports
+read those files, so new terminals get the new values (the current one needs `source ~/.bashrc`).
 
 ## Important Implementation Notes
 
@@ -575,7 +572,7 @@ curl -o .github/workflows/coder-issue-automation.yaml \
 - **Debug build issues**: Check GitHub Actions logs, verify GCP authentication
 - **Debug init issues**: Check `/tmp/workspace-init.log` for script execution output. Each `[init-runner]` line carries the script's start time or duration, and code-server only launches once the whole pipeline has finished
 - **Test shell config**: Use `exec bash` or restart workspace to see prompt changes
-- **Troubleshoot secrets**: Verify `CODER_GCP_PROJECT` is set and GCP authentication works
+- **Troubleshoot secrets**: Verify GCP authentication works, then rerun `just -g refresh-secrets <project>`
 - **Monitor builds**: Watch GitHub Actions for build status and multi-arch manifest creation
 
 This repository follows Docker best practices and Coder workspace patterns. All changes should maintain backward compatibility and follow the established initialization flow.

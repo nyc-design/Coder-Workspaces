@@ -150,14 +150,10 @@ the deps.
 ### Authentication
 - `GH_TOKEN`: GitHub token for CLI authentication
 - `GITHUB_PAT`: Alternative GitHub personal access token
-- `CODER_GCP_PROJECT`: GCP project for automatic secrets discovery
 
 ### GCP Integration
-When `CODER_GCP_PROJECT` is set, the init script will:
-- Automatically discover all secrets in the specified GCP project
-- Download secret values and make them available as environment variables
-- Convert secret names to appropriate environment variable format
-- Persist secrets for future shell sessions
+Project secrets are not loaded at startup. `just -g refresh-secrets <project>`
+loads a GCP project's Secret Manager secrets into `~/.secrets` and new shells.
 
 ## Troubleshooting
 
