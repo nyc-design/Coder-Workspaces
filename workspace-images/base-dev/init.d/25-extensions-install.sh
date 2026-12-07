@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Install (or refresh) extensions declared in any
-# /usr/local/share/workspace-extensions.d/*.json manifest. Three install targets:
+# /usr/local/share/workspace-extensions.d/*.json manifest. Four install targets:
 #
 #   - "shared"            -> /home/coder/.vscode-extensions/shared      (OpenVSX, used by both editors)
 #   - "shared_marketplace" -> /home/coder/.vscode-extensions/shared      (native Marketplace VSIX, code-server compatible)
+#   - "github"            -> /home/coder/.vscode-extensions/shared      (a VSIX attached to a GitHub release)
 #   - "vscode_web_only"   -> /home/coder/.vscode-extensions/vscode-web  (Marketplace, vscode-web only)
 #
 # Both target dirs are host-bound (workspace-runtime mounts), so installs
@@ -19,6 +20,17 @@
 #     Marketplace for shared_marketplace and vscode_web_only) for the latest version, then install
 #     only if `<dir>/<id>-<latest>-*/` is absent. One HTTP call per unpinned
 #     id; no install if we're already current.
+#
+#   - GitHub ("github": {"<id>": "<owner>/<repo>[@<tag>]"}): the newest
+#     published, non-prerelease release of the repo (or the given tag) that has
+#     a VSIX for this machine: `*<target>*.vsix`, else `*universal*.vsix`, else a
+#     VSIX with no architecture in its name. A repo that releases several
+#     extensions (this one, for extensions/<id>) tags them `<id>-v<version>`,
+#     and only those tags are considered for <id>. The VSIX is checked against
+#     GitHub's sha256 digest and its package.json id, and the installed version
+#     is written to GITHUB_PINS_FILE, which 30-extensions-activate.sh treats as
+#     a pin, so an upstream copy of the same id (editor UI update, Open VSX)
+#     never replaces it.
 #
 # Older versions of the same id are NEVER uninstalled here; other workspaces
 # may still reference them. Cleanup is handled by 31-extensions-prune.sh,
@@ -37,6 +49,10 @@ VSCODE_WEB="${VSCODE_WEB_BIN:-/opt/vscode-web/bin/code-server}"
 # code-server's VS Code version, for `engines.vscode` checks. Empty disables them.
 CODE_SERVER_VSCODE_VERSION="${EXTENSIONS_CODE_SERVER_VSCODE_VERSION-$(jq -r '.version // empty' "$(dirname "$(dirname "$CODE_SERVER")")"/lib/code-server-*/lib/vscode/package.json 2>/dev/null | sort -V | tail -n1)}"
 CODE_SERVER_VSCODE_VERSION="${CODE_SERVER_VSCODE_VERSION%%-*}"
+GITHUB_API_URL="${EXTENSIONS_GITHUB_API_URL:-https://api.github.com}"
+# Per workspace (not in the shared cache), and kept across restarts so a start
+# that cannot reach GitHub still activates the version it installed last time.
+GITHUB_PINS_FILE="${EXTENSIONS_GITHUB_PINS_FILE:-$HOME/.cache/workspace-extensions/github-pins}"
 
 if [ ! -d "$MANIFEST_DIR" ]; then
   log "no manifest dir at $MANIFEST_DIR; nothing to install"
@@ -85,13 +101,17 @@ with_install_lock() {
   return "$rc"
 }
 
-# Does `<dir>/<id>-<ver>-*/` exist (case-insensitive on id)?
+# The ?(...) pattern in has_version needs extglob when the function is parsed.
+shopt -s extglob
+
+# Does `<dir>/<id>-<ver>-*/` or `<dir>/<id>-<ver>/` exist (case-insensitive on id)?
+# A VSIX installed from a file gets no target suffix, e.g. `continue.continue-1.2.3+coder.4`.
 has_version() {
   local dir="$1" id_lc ver
   id_lc="$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')"
   ver="$3"
   shopt -s nullglob nocaseglob
-  local hits=("$dir"/${id_lc}-${ver}-*/)
+  local hits=("$dir"/${id_lc}-${ver}?(-*)/)
   shopt -u nocaseglob
   [ "${#hits[@]}" -gt 0 ]
 }
@@ -274,17 +294,17 @@ install_marketplace_targeted_extension() {
     return 0
   fi
 
-  with_install_lock "$dir" install_targeted_vsix "$bin" "$dir" "$id" "$version" "$url"
+  with_install_lock "$dir" install_targeted_vsix shared-marketplace "$bin" "$dir" "$id" "$version" "$url"
 }
 
-# install_targeted_vsix <bin> <dir> <id> <version> <url>
+# install_targeted_vsix <label> <bin> <dir> <id> <version> <url>
 #   Runs under the install lock, download included, so a workspace waiting on
 #   the lock finds the version in the cache instead of downloading it again.
 install_targeted_vsix() {
-  local bin="$1" dir="$2" id="$3" version="$4" url="$5" vsix rc
+  local label="$1" bin="$2" dir="$3" id="$4" version="$5" url="$6" vsix rc
 
   if has_version "$dir" "$id" "$version"; then
-    log "[shared-marketplace] ok $id@$version (installed by another workspace)"
+    log "[$label] ok $id@$version (installed by another workspace)"
     return 0
   fi
 
@@ -293,18 +313,153 @@ install_targeted_vsix() {
   # and fails with "Extension '<path>' not found".
   vsix="$(mktemp /tmp/extension-vsix.XXXXXX.vsix)"
   if ! curl -sSfL --max-time 120 -o "$vsix" "$url"; then
-    log "[shared-marketplace] FAILED downloading $id@$version"
+    log "[$label] FAILED downloading $id@$version"
     rm -f "$vsix"
     return 0
   fi
   if "$bin" --extensions-dir="$dir" --install-extension "$vsix" > /tmp/ext-install.log 2>&1; then
-    log "[shared-marketplace] ok $id@$version (installed targeted Marketplace VSIX)"
+    log "[$label] ok $id@$version (installed VSIX)"
   else
     rc=$?
-    log "[shared-marketplace] FAILED $id@$version (exit $rc)"
+    log "[$label] FAILED $id@$version (exit $rc)"
     sed 's/^/    /' /tmp/ext-install.log
   fi
   rm -f "$vsix"
+}
+
+# GitHub API call; GH_TOKEN (or GITHUB_TOKEN) raises the 60/hour anonymous
+# limit, which every workspace on the VM shares, and reaches private repos.
+github_curl() {
+  local token="${GH_TOKEN:-${GITHUB_TOKEN:-}}" auth=()
+  [ -n "$token" ] && auth=(-H "Authorization: Bearer $token")
+  curl -sSfL --max-time 120 -H 'X-GitHub-Api-Version: 2022-11-28' "${auth[@]}" "$@"
+}
+
+# Release lists are fetched once per repo (and tag) per run, because several
+# ids can come from one repo. load_github_releases sets github_releases_json,
+# not stdout, so the cache survives (a $(...) call would run in a subshell).
+declare -A github_releases_cache=()
+github_releases_json=""
+load_github_releases() {
+  local repo="$1" tag="$2" key="$1@$2" url
+  if [ -z "${github_releases_cache[$key]+set}" ]; then
+    url="$GITHUB_API_URL/repos/$repo/releases?per_page=100"
+    [ -n "$tag" ] && url="$GITHUB_API_URL/repos/$repo/releases/tags/$tag"
+    github_releases_cache[$key]="$(github_curl "$url" 2>/dev/null | jq -c 'if type == "array" then . else [.] end' 2>/dev/null || true)"
+  fi
+  github_releases_json="${github_releases_cache[$key]}"
+}
+
+# Pins from earlier runs stay for ids whose release cannot be read this time.
+declare -A github_pins=()
+declare -A github_seen=()
+if [ -f "$GITHUB_PINS_FILE" ]; then
+  while IFS= read -r pin; do
+    if [[ "$pin" == *@* ]]; then github_pins["${pin%%@*}"]="${pin#*@}"; fi
+  done < "$GITHUB_PINS_FILE"
+fi
+
+# shared/_github/<asset id> records "<id>\t<version>" for each installed VSIX,
+# so a start finds the asset in the cache without downloading it again.
+github_cached_version() {
+  local dir="$1" id="$2" record="$3" recorded_id version
+  [ -f "$record" ] || return 1
+  IFS=$'\t' read -r recorded_id version < "$record"
+  [ "${recorded_id,,}" = "${id,,}" ] && has_version "$dir" "$id" "$version" || return 1
+  printf '%s' "$version"
+}
+
+# install_github_vsix <bin> <dir> <id> <record> <url> <digest> <label>
+#   Runs under the install lock, so a workspace that waited on it finds the
+#   record written by the workspace that held it.
+install_github_vsix() {
+  local bin="$1" dir="$2" id="$3" record="$4" url="$5" digest="$6" label="$7" vsix manifest_id version rc
+  github_cached_version "$dir" "$id" "$record" > /dev/null && return 0
+
+  # The CLI only takes a local package whose name ends in .vsix.
+  vsix="$(mktemp /tmp/extension-vsix.XXXXXX.vsix)"
+  if ! github_curl -H 'Accept: application/octet-stream' -o "$vsix" "$url"; then
+    log "[github] FAILED downloading $label"
+    rm -f "$vsix"; return 0
+  fi
+  if [[ "$digest" == sha256:* ]] && ! printf '%s  %s\n' "${digest#sha256:}" "$vsix" | sha256sum -c --status; then
+    log "[github] FAILED $label (sha256 does not match GitHub's digest)"
+    rm -f "$vsix"; return 0
+  fi
+  IFS=$'\t' read -r manifest_id version < <(unzip -p "$vsix" extension/package.json 2>/dev/null \
+    | jq -r '"\(.publisher).\(.name)\t\(.version)"' 2>/dev/null || true)
+  if [ "${manifest_id,,}" != "${id,,}" ] || [ -z "$version" ]; then
+    log "[github] FAILED $label (the VSIX is ${manifest_id:-not an extension}, not $id)"
+    rm -f "$vsix"; return 0
+  fi
+  if has_version "$dir" "$id" "$version"; then
+    log "[github] ok $id@$version from $label (already in cache)"
+  elif "$bin" --extensions-dir="$dir" --install-extension "$vsix" > /tmp/ext-install.log 2>&1; then
+    log "[github] ok $id@$version from $label (installed)"
+  else
+    rc=$?
+    log "[github] FAILED $id@$version from $label (exit $rc)"
+    sed 's/^/    /' /tmp/ext-install.log
+    rm -f "$vsix"; return 0
+  fi
+  rm -f "$vsix"
+  mkdir -p "$(dirname "$record")"
+  printf '%s\t%s\n' "$id" "$version" > "$record"
+}
+
+# install_github_extension <bin> <dir> <id> <owner/repo[@tag]>
+install_github_extension() {
+  local bin="$1" dir="$2" id="$3" source="$4" repo tag="" target selected release_tag asset_id asset_name url digest record version
+  [ -n "$id" ] || return 0
+  github_seen["${id,,}"]=1
+  if [ ! -x "$bin" ]; then
+    log "[github] skip $id (binary $bin not present)"
+    return 0
+  fi
+  repo="${source%%@*}"
+  [[ "$source" == *@* ]] && tag="${source#*@}"
+
+  load_github_releases "$repo" "$tag"
+  if [ -z "$github_releases_json" ]; then
+    log "[github] could not list releases of $repo; $id keeps ${github_pins[${id,,}]:-no} pinned version"
+    return 0
+  fi
+  target="$(marketplace_target_platform || true)"
+  selected="$(jq -r --arg id "${id,,}-v" --arg target "${target:-none}" '
+    # Newest published first: created_at is the tagged commit'"'"'s date, so two
+    # builds made from one commit would tie on it.
+    [.[] | select((.draft | not) and (.prerelease | not))] | sort_by(.published_at // "") | reverse
+    | . as $releases
+    | [$releases[] | select(.tag_name | ascii_downcase | startswith($id))] as $own
+    | first((if ($own | length) > 0 then $own else $releases end)[]
+        | .tag_name as $tag
+        | [.assets[] | select(.name | ascii_downcase | endswith(".vsix"))] as $vsix
+        | (first($vsix[] | select(.name | contains($target)))
+           // first($vsix[] | select(.name | contains("universal")))
+           // first($vsix[] | select(.name | test("x64|arm64|armhf|ia32|darwin|win32|alpine|-web") | not)))
+        | [$tag, .id, .name, .url, (.digest // "")] | @tsv) // empty' <<< "$github_releases_json" 2>/dev/null || true)"
+  if [ -z "$selected" ]; then
+    log "[github] no $id VSIX for ${target:-$(uname -m)} in the releases of $source"
+    return 0
+  fi
+  IFS=$'\t' read -r release_tag asset_id asset_name url digest <<< "$selected"
+
+  record="$dir/_github/$asset_id"
+  if version="$(github_cached_version "$dir" "$id" "$record")"; then
+    log "[github] ok $id@$version from $repo $release_tag (already in cache)"
+  else
+    with_install_lock "$dir" install_github_vsix "$bin" "$dir" "$id" "$record" "$url" "$digest" "$repo $release_tag $asset_name"
+    version="$(github_cached_version "$dir" "$id" "$record")" || return 0
+  fi
+  github_pins["${id,,}"]="$version"
+}
+
+write_github_pins() {
+  local id
+  mkdir -p "$(dirname "$GITHUB_PINS_FILE")"
+  for id in "${!github_seen[@]}"; do
+    [ -n "${github_pins[$id]:-}" ] && printf '%s@%s\n' "$id" "${github_pins[$id]}"
+  done | sort > "$GITHUB_PINS_FILE"
 }
 
 shopt -s nullglob
@@ -325,9 +480,14 @@ for manifest in "${manifests[@]}"; do
     install_marketplace_targeted_extension "$CODE_SERVER" "$SHARED_DIR" "$spec"
   done < <(jq -r '(.shared_marketplace // [])[]' "$manifest")
 
+  while IFS=$'\t' read -r id source; do
+    install_github_extension "$CODE_SERVER" "$SHARED_DIR" "$id" "$source"
+  done < <(jq -r '(.github // {}) | to_entries[] | "\(.key)\t\(.value)"' "$manifest")
+
   while IFS= read -r spec; do
     install_extension "$VSCODE_WEB" "$VSCODE_WEB_DIR" "$spec" "vscode-web" latest_marketplace
   done < <(jq -r '(.vscode_web_only // [])[]' "$manifest")
 done
 
+write_github_pins
 log "done"

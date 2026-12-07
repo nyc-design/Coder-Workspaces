@@ -10,16 +10,6 @@ Neil's Themes is a custom VS Code and code-server theme extension with two bundl
 - `Lunar Dark`
 - `Solarized Moon`
 
-## Development
+## Release
 
-Package the extension with:
-
-```bash
-npx @vscode/vsce package
-```
-
-Install the resulting `.vsix` with:
-
-```bash
-code-server --install-extension shared-assets/vscode-themes/neils-themes-0.0.8.vsix
-```
+The `build-extensions` workflow packages this folder and publishes it as a GitHub release whenever it changes (see `extensions/README.md`). Workspaces install the newest release.

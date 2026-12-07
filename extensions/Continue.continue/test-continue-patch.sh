@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-readonly helper="$repo_root/workspace-images/base-dev/scripts/continue-patch"
+readonly repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+readonly helper="$repo_root/extensions/Continue.continue/continue-patch"
 readonly fixture_root="$(mktemp -d)"
 trap 'rm -rf "$fixture_root"' EXIT
 

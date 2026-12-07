@@ -1,0 +1,4 @@
+{
+  "upstream": {"openvsx": "Continue.continue"},
+  "targets": ["linux-x64", "linux-arm64"]
+}
