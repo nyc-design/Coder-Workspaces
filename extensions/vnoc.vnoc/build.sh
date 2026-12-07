@@ -11,7 +11,8 @@ export PATH="$HOME/.cargo/bin:$PATH"
 rustup toolchain install
 for driver in drivers/*/; do (cd "$driver" && rustup toolchain install); done
 
-# pnpm at the version in package.json's packageManager field.
+# pnpm at the version in package.json's packageManager field. GitHub's runners have no ~/.local/bin yet.
+mkdir -p "$HOME/.local/bin"
 corepack enable --install-directory "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
 pnpm install --frozen-lockfile
