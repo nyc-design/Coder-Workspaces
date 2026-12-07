@@ -7,12 +7,15 @@ This repository contains Docker build files and initialization scripts for Coder
 ```
 .github/workflows/         # GitHub Actions for automated Docker builds
 ├── build-base-dev.yaml   # Multi-arch build for base development image
+├── build-extensions.yaml # Builds extensions/<id> into GitHub releases
 ├── build-cpp-dev.yaml    # C++ development image build
 ├── build-fullstack-dev.yaml  # Full-stack development image build
 ├── build-vite-dev.yaml   # Vite/React development image build
 ├── build-python-dev.yaml # Python development image build
 ├── build-rust-dev.yaml   # Rust development image build
 └── build-swift-dev.yaml  # Swift development image build
+
+extensions/                # Patched / in-house editor extensions, built into GitHub releases (extensions/README.md)
 
 workspace-images/          # Docker images for different development stacks
 ├── base-dev/             # Foundation image with core tools (Docker, GCP CLI, Node.js, AI CLIs, RTK)
@@ -92,13 +95,11 @@ base-dev (core tools, Docker, Git, GCP, AI CLIs)
 | `04-gcp.sh` | Points gcloud at the default `coder-nt` project; project secrets are loaded on demand with `just -g refresh-secrets` |
 | `05-rtk.sh` | RTK context optimizer hook configuration for all AI agents |
 | `06-code-server.sh` | code-server GitHub auth extension/product metadata patches |
-| `07-vscode-themes.sh` | Installs baked `.vsix` themes from `shared-assets/vscode-themes/` into both code-server and VS Code Web |
 | `09-shell-helpers.sh` | Removes the old helper functions (now `just -g` recipes) from `~/.bashrc` |
 | `10-mcp-cleanup.sh` | Periodic orphaned MCP process reaper (safety net) |
 | `11-agent-prompts.sh` | Assemble per-image system prompt → write to `~/.coder/AGENTS.md`; symlink `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md` to it; symlink `~/.coder/skills` to `~/.claude/skills` |
 | `13-agent-skills.sh` | Rebuild `~/.agents/skills` from image skills and publish them to each agent |
 | `14-global-justfile.sh` | Write `~/.config/just/justfile` (`just -g`) importing every image's `just.d/*.just` |
-| `27-continue-patch.sh` | Apply Continue's code-server clipboard compatibility patch via the reusable `continue-patch` helper |
 | `28-project-customizations.sh` | Layer project devcontainer settings and install project extension recommendations |
 
 ### MCP Server Lifecycle Management
@@ -366,8 +367,8 @@ the lifecycle:
 
 | Script | Role |
 |---|---|
-| `25-extensions-install.sh` | Install manifest ids into the shared cache if the wanted version is absent. Never uninstalls. For unpinned OpenVSX ids the wanted version is the newest stable release whose `engines.vscode` code-server satisfies. Each install runs under a per-cache `flock` (`<cache>/.install.lock`), so workspaces starting together install a new version once instead of racing on it. |
-| `30-extensions-activate.sh` | Promote UI-installed real dirs into the cache; symlink exactly one active version per id into each editor dir (the pin, else the highest version that editor's VS Code version can run per `engines.vscode`, so editors on different VS Code versions can activate different versions of one id); reconcile each per-workspace editor's `extensions.json` / `.obsolete` with those symlinks (the editors trust that registry and do not rescan, so a repointed id otherwise shows as an invalid extension); write this workspace's **lease** at `shared/_leases/<owner>--<workspace>` listing every versioned dir it activated; start a background refresher that re-touches the lease every 6h. |
+| `25-extensions-install.sh` | Install manifest ids into the shared cache if the wanted version is absent. Never uninstalls. For unpinned OpenVSX ids the wanted version is the newest stable release whose `engines.vscode` code-server satisfies. Ids under the manifest key `github` come from GitHub releases instead (see "Extensions from GitHub releases" below). Each install runs under a per-cache `flock` (`<cache>/.install.lock`), so workspaces starting together install a new version once instead of racing on it. |
+| `30-extensions-activate.sh` | Promote UI-installed real dirs into the cache; symlink exactly one active version per id into each editor dir (the pin, else the highest version that editor's VS Code version can run per `engines.vscode`, so editors on different VS Code versions can activate different versions of one id; a `github` id is pinned to the release build that `25-extensions-install.sh` installed); reconcile each per-workspace editor's `extensions.json` / `.obsolete` with those symlinks (the editors trust that registry and do not rescan, so a repointed id otherwise shows as an invalid extension); write this workspace's **lease** at `shared/_leases/<owner>--<workspace>` listing every versioned dir it activated; start a background refresher that re-touches the lease every 6h. |
 | `31-extensions-prune.sh` | Reap versions nobody needs. A versioned dir is deleted only if it is not the newest for its id, not pinned by an image manifest, and not listed in any fresh lease (any workspace's). Leases untouched for `EXTENSIONS_LEASE_STALE_DAYS` (45) are treated as abandoned and removed. |
 
 Leases live *inside* the host-bound cache, so every workspace's pruner sees
@@ -381,6 +382,26 @@ pruner, `EXTENSIONS_PRUNE_DRY_RUN=1` logs without deleting,
 for another workspace's before going ahead unlocked. Tests:
 `workspace-images/base-dev/tests/test-extensions-cache.sh` and
 `test-extensions-install-lock.sh`.
+
+### Extensions from GitHub releases
+
+A manifest's `github` key maps an extension id to `owner/repo[@tag]`.
+`25-extensions-install.sh` picks the newest stable release (only tags starting
+with `<id>-v` when the repo has any), takes the asset for the machine's target
+(`linux-x64`/`linux-arm64`, else `universal`, else one with no platform in its
+name), checks the API's sha256 digest and the VSIX's id, and installs it. Each
+install is recorded in `shared/_github/<asset id>`, and the version goes to
+`~/.cache/workspace-extensions/github-pins`, which `30-extensions-activate.sh`
+treats as the id's pin, so an upstream copy (for example a Continue update from
+the editor UI) cannot replace it. There is no index file.
+
+Continue (with the code-server clipboard patch) and `neils-themes` are built
+here: each lives in `extensions/<id>/`, and `build-extensions.yaml` publishes it
+as a release tagged `<id>-v<upstream>-coder.<N>`. Base-dev installs them with
+`"github": {"<id>": "nyc-design/Coder-Workspaces"}`. The workflow's daily run
+picks up new upstream releases. Adding an extension needs only a new folder
+with an `extension.json`; see [`extensions/README.md`](extensions/README.md).
+Test: `base-dev/tests/test-extensions-github.sh`.
 
 ### Xcode Cloud from Linux (swift-dev)
 
@@ -450,10 +471,8 @@ the base prompt tells agents never to create a separate `CLAUDE.md`. This repo's
 - Changes to `.bashrc` require `exec bash` or workspace restart to see effects
 - `just -g justfile-template <filename>` downloads a selected shared Just template from `shared-assets/justfile-templates/` into the current directory (no filename lists them)
 - `just -g excalidraw-template <filename>` manually syncs a selected shared Excalidraw library file from `shared-assets/excalidraw/` to `/home/coder/.excalidraw/library.excalidrawlib`
-- `.vsix` files placed in `shared-assets/vscode-themes/` are baked into the `base-dev` image and installed on workspace startup for both code-server and VS Code Web
 - Project `.devcontainer/devcontainer.json` customizations are applied by `28-project-customizations.sh`: `customizations.vscode.settings` deep-merges over base/image machine settings for code-server and VS Code Web; project extensions and recommendations still install into the shared OpenVSX cache. User settings remain untouched.
-- Run `continue-patch` after Continue updates. If the helper changes the bundle, reload the editor window or restart the extension host.
-- The bundled `neils-themes` extension currently contributes `Lunar Dark` and `Solarized Moon`
+- The `neils-themes` extension (source in `extensions/nyc-design.neils-themes/`) contributes `Lunar Dark` and `Solarized Moon`
 - `Solarized Moon` intentionally no longer overrides the integrated terminal ANSI palette, so Starship and other shell prompts that use ANSI named colors keep their own prompt styling
 - Workspace creation no longer force-syncs Excalidraw library content from this repo; users opt in by running `just -g excalidraw-template`
 
