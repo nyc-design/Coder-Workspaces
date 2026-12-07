@@ -32,6 +32,7 @@ jobs:
           bash workspace-images/base-dev/tests/test-bailian-install.sh
           bash workspace-images/base-dev/tests/test-code-server-auth-patch.sh
           bash workspace-images/base-dev/tests/test-extensions-install-lock.sh
+          bash workspace-images/base-dev/tests/test-extensions-github.sh
           bash workspace-images/base-dev/tests/test-init-runner.sh
           bash workspace-images/base-dev/tests/test-editor-commands.sh
           bash workspace-images/base-dev/tests/test-global-justfile.sh

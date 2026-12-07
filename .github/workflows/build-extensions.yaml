@@ -1,0 +1,144 @@
+name: Build editor extensions (GitHub releases)
+
+# Builds every extensions/<id> (see extensions/README.md) that has no published
+# release for its current version and publishes one release per build, tagged
+# <id>-v<upstream>-coder.<N>. Workspaces install them through the manifest key
+# "github" ({"<id>": "nyc-design/Coder-Workspaces"}).
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "extensions/**"
+      - ".github/workflows/build-extensions.yaml"
+  pull_request:
+    paths:
+      - "extensions/**"
+      - ".github/workflows/build-extensions.yaml"
+  # Daily, so a new upstream release (Continue on Open VSX, V-NOC on GitHub) gets built.
+  # Another owner's repo cannot trigger this workflow, so its releases are polled.
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# bash with pipefail (a step's default shell is bash -e only).
+defaults:
+  run:
+    shell: bash
+
+# Release runs are serialized so two runs never publish one tag.
+# Pull requests only build, so a newer push cancels them.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || 'release' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      builds: ${{ steps.plan.outputs.builds }}
+      releases: ${{ steps.plan.outputs.releases }}
+    steps:
+      # Full history and tags: build numbers count commits, and a tag marks a published build.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extension tests
+        run: for test in extensions/*/test-*.sh; do bash "$test"; done
+
+      - id: plan
+        run: |
+          plan="$(extensions/ci.sh plan)"
+          jq . <<< "$plan"
+          echo "builds=$(jq -c .builds <<< "$plan")" >> "$GITHUB_OUTPUT"
+          echo "releases=$(jq -c .releases <<< "$plan")" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.builds != '[]'
+    name: build ${{ matrix.id }} (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.builds) }}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build ${{ matrix.asset }}
+        env:
+          ID: ${{ matrix.id }}
+          REF: ${{ matrix.ref }}
+          TARGET: ${{ matrix.target }}
+          UPSTREAM_VERSION: ${{ matrix.upstream_version }}
+          VERSION: ${{ matrix.version }}
+          ASSET: ${{ matrix.asset }}
+        run: |
+          extensions/ci.sh fetch "$ID" "$REF" "$RUNNER_TEMP/source"
+          extensions/ci.sh build "$ID" "$TARGET" "$UPSTREAM_VERSION" "$VERSION" "$RUNNER_TEMP/source" "dist/$ASSET"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    needs: [plan, build]
+    # !cancelled(): an id whose builds all passed is still published when another id's build failed.
+    if: >-
+      !cancelled() && needs.plan.outputs.builds != '[]'
+      && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      # One release per id: draft, upload, then publish, so a workspace never sees
+      # a release without all of its targets. An id with a failed target is skipped.
+      # 25-extensions-install.sh finds these through the manifest key "github" and
+      # checks each VSIX against the sha256 digest GitHub records for it.
+      - name: Publish releases
+        env:
+          BUILDS: ${{ needs.plan.outputs.builds }}
+          RELEASES: ${{ needs.plan.outputs.releases }}
+        run: |
+          incomplete=0
+          for tag in $(jq -r 'map(.tag) | unique | .[]' <<< "$BUILDS"); do
+            release="$(jq -c --arg tag "$tag" '.[] | select(.tag == $tag)' <<< "$RELEASES")"
+            id="$(jq -r .id <<< "$release")"
+            assets=()
+            for asset in $(jq -r --arg tag "$tag" '.[] | select(.tag == $tag) | .asset' <<< "$BUILDS"); do
+              [ -f "dist/$asset" ] && assets+=("dist/$asset")
+            done
+            if [ "${#assets[@]}" -ne "$(jq --arg tag "$tag" 'map(select(.tag == $tag)) | length' <<< "$BUILDS")" ]; then
+              echo "::error::$tag is missing a target build; not publishing it"
+              incomplete=1
+              continue
+            fi
+            # A draft left behind by a failed run is reused; --clobber replaces its assets.
+            if ! gh release view "$tag" > /dev/null 2>&1; then
+              gh release create "$tag" --draft --target "$GITHUB_SHA" \
+                --title "$id $(jq -r .version <<< "$release")" \
+                --notes "Built by build-extensions.yaml from extensions/$id at $GITHUB_SHA."
+            fi
+            gh release upload "$tag" "${assets[@]}" --clobber
+            gh release edit "$tag" --draft=false --latest=false
+          done
+          exit "$incomplete"

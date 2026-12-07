@@ -9,7 +9,6 @@
     "eamodio.gitlens",
     "Anthropic.claude-code",
     "openai.chatgpt",
-    "Continue.continue",
     "ms-azuretools.vscode-containers",
     "likec4.likec4-vscode",
     "nefrob.vscode-just-syntax",
@@ -29,9 +28,13 @@
     "hjegeorge.themetree",
     "jakobhoeg.vscode-pokemon",
     "d9once.pokechi",
-    "octohash.powermode-plus",
-    "nyc-design.neils-themes"
+    "octohash.powermode-plus"
   ],
+  "_comment_github": "Installed from the named repository's GitHub releases (see extensions/README.md). These two are built from extensions/<id> in this repo; Continue carries the code-server clipboard patch.",
+  "github": {
+    "Continue.continue": "nyc-design/Coder-Workspaces",
+    "nyc-design.neils-themes": "nyc-design/Coder-Workspaces"
+  },
   "vscode_web_only": [
     "Google.geminicodeassist"
   ]
