@@ -18,7 +18,7 @@ RUN npm install -g \
     @playwright/test playwright @playwright/mcp @playwright/cli \
     tailwindcss postcss autoprefixer \
     @pen.dev/cli @open-pencil/cli @_davideast/stitch-mcp \
-    codepen-commander \
+    codepen-commander @excalidraw/cli \
  && chown -R coder:coder /usr/local/share/npm-global
 
 # System libraries and fonts Chromium needs (needs root, so build time; the
@@ -46,6 +46,9 @@ ENV PATH=$PNPM_HOME:$PATH
 ENV PLAYWRIGHT_BROWSERS_PATH=/home/coder/.cache/ms-playwright
 ENV PLAYWRIGHT_MCP_CONFIG=/home/coder/.playwright/cli.config.json
 ENV PLAYWRIGHT_MCP_OUTPUT_DIR=/home/coder/.playwright-cli
+# The excalidraw CLI renders with an installed browser and does not search
+# Playwright's versioned folders; 20-vite-init.sh links Playwright's Chromium here.
+ENV EXCALIDRAW_BROWSER_PATH=/home/coder/.local/bin/chromium
 # MCP server configuration for Claude agents
 ENV MCP_SERVER_PLAYWRIGHT_PORT=3001
 ENV MCP_SERVER_PLAYWRIGHT_HOST=localhost
