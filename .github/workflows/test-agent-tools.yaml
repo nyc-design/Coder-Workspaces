@@ -34,7 +34,6 @@ jobs:
           bash workspace-images/base-dev/tests/test-extensions-install-lock.sh
           bash workspace-images/base-dev/tests/test-extensions-github.sh
           bash workspace-images/base-dev/tests/test-init-runner.sh
-          bash workspace-images/base-dev/tests/test-editor-commands.sh
           bash workspace-images/base-dev/tests/test-global-justfile.sh
       - name: Smoke-test native CLI packages without credentials
         env:

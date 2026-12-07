@@ -130,16 +130,10 @@ USER root
 RUN --mount=type=bind,source=workspace-images,target=/tmp/workspace-images \
     sh /tmp/workspace-images/base-dev/scripts/install-workspace-layer /tmp/workspace-images/base-dev 00-base
 
-# Commands that let an agent point at code in the user's open editor window,
-# through the ShowMe and Code Walkthrough extensions (see the showme and
-# highlight skills).
-COPY workspace-images/base-dev/scripts/showme /usr/local/bin/showme
-COPY workspace-images/base-dev/scripts/highlight /usr/local/bin/highlight
 # OpenTofu, copied from its official minimal image as OpenTofu's Docker docs describe.
 # Unpinned like the other CLIs here: the weekly no-cache rebuild picks up new 1.x releases.
 COPY --from=ghcr.io/opentofu/opentofu:1-minimal /usr/local/bin/tofu /usr/local/bin/tofu
-RUN chmod +x /usr/local/bin/showme /usr/local/bin/highlight \
- && tofu version
+RUN tofu version
 COPY workspace-images/base-dev/continue.d/ /usr/local/share/workspace-continue.d/
 
 COPY workspace-images/base-dev/scripts/run-workspace-inits /usr/local/bin/run-workspace-inits
