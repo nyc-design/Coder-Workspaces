@@ -407,7 +407,10 @@ Test: `base-dev/tests/test-extensions-github.sh`.
 ([yaredtsy/vnoc](https://github.com/yaredtsy/vnoc)) publishes no `linux-arm64`
 VSIX. `extensions/vnoc.vnoc/` builds upstream's latest stable tag for both
 targets; its patch adds the `aarch64-unknown-linux-gnu` triple to upstream's
-`scripts/package.mjs`. The base skill `vnoc-docs` keeps notes out of source.
+`scripts/package.mjs`. `"tag": "v0.5.0"` in its `extension.json` builds that
+pre-release (it adds TypeScript) until upstream's stable release catches up.
+V-NOC notes and tours replace the walkthrough, ShowMe, highlight and Codescape
+tools; skills and the no-ID-markers rule: `workspace-images/base-dev/AGENT_TOOLS.md`.
 
 ### Xcode Cloud from Linux (swift-dev)
 
@@ -443,8 +446,8 @@ Qwen/Bailian state is host-shared via `.qwen`/`.bailian` runtime mounts; credent
 are user-provisioned, never baked in. Qwen receives the canonical prompt and skills.
 The base skill manifest adds upstream LikeC4 DSL and Archify (explanatory HTML,
 not a replacement for maintained LikeC4 models; on demand only, via the
-`[archify explainer: on-demand]` line in the base prompt). Local `walkthrough`, `showme`
-and `highlight` skills, with the `showme` and `highlight` commands, cover
+`[archify explainer: on-demand]` line in the base prompt). V-NOC tours
+(`vnoc-tour-review`, `vnoc-tour-live`) cover
 reviewing an agent's work in the editor; the local `code-review` skill has a
 fresh agent review another agent's PR or commit read-only. Every agent that
 changes code works in its own worktree at `/workspaces/<repo>-<branch>`, so
