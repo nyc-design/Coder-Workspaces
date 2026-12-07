@@ -403,6 +403,12 @@ picks up new upstream releases. Adding an extension needs only a new folder
 with an `extension.json`; see [`extensions/README.md`](extensions/README.md).
 Test: `base-dev/tests/test-extensions-github.sh`.
 
+`vnoc.vnoc` (V-NOC) bundles a native Rust binary, and upstream
+([yaredtsy/vnoc](https://github.com/yaredtsy/vnoc)) publishes no `linux-arm64`
+VSIX. `extensions/vnoc.vnoc/` builds upstream's latest stable tag for both
+targets; its patch adds the `aarch64-unknown-linux-gnu` triple to upstream's
+`scripts/package.mjs`. The base skill `vnoc-docs` keeps notes out of source.
+
 ### Xcode Cloud from Linux (swift-dev)
 
 Apple ships no Xcode Cloud CLI for Linux, only the App Store Connect REST API.
