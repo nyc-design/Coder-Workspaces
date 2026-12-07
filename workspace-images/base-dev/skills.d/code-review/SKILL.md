@@ -31,7 +31,7 @@ Read each changed file in full around the change, and find the callers and consu
 - **Conventions:** follows the repository's patterns, naming and `AGENTS.md` rules.
 - **Reinvention:** hand-written code where an existing dependency or an actively maintained library already does the job.
 - **Scope:** unrelated changes, speculative abstractions, or leftover debugging code.
-- **Follow-through:** docs, `AGENTS.md`, architecture models and existing walkthroughs updated where the change affects them; implementation-outline step comments kept in the code.
+- **Follow-through:** docs, `AGENTS.md`, architecture models and V-NOC notes updated where the change affects them; implementation-outline step comments kept in the code.
 
 ## 5. Report
 

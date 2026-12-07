@@ -32,7 +32,7 @@ Create `extensions/<publisher.name>/extension.json`, then add the id to a manife
 {"upstream": {"github": "owner/repo"}, "targets": ["linux-x64", "linux-arm64"]}
 ```
 
-- `upstream` says where the source comes from. `{"github": "owner/repo"}` clones the tag of upstream's latest stable GitHub release. `{"openvsx": "publisher.name"}` tracks the newest stable Open VSX version and needs a `build.sh`. `{"local": true}` builds the folder itself, and the version comes from its `package.json`.
+- `upstream` says where the source comes from. `{"github": "owner/repo"}` clones the tag of upstream's latest stable GitHub release. Adding `"tag": "v0.5.0"` builds that tag, even a pre-release, until upstream's latest stable release is at least as new; from then on the stable releases are built again, so the line can be deleted later. `{"openvsx": "publisher.name"}` tracks the newest stable Open VSX version and needs a `build.sh`. `{"local": true}` builds the folder itself, and the version comes from its `package.json`.
 - `targets` is `["universal"]` for platform-independent extensions, or a list such as `["linux-x64", "linux-arm64"]`. Each `linux-arm64` build runs on an ARM runner.
 - `patches/*.patch` (optional) are applied with `git apply` to the fetched source. A patch that no longer applies fails the build, so workspaces keep the last good release.
 - `build.sh` (optional) replaces the default build. It receives `TARGET`, `UPSTREAM_VERSION`, `VERSION`, `SOURCE_DIR` and `OUT`. Without it, `ci.sh build` runs `npm ci` when there is a `package-lock.json`, sets the version, and runs `vsce package --no-dependencies`, which also runs the `vscode:prepublish` script (for example an esbuild bundle).
