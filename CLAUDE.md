@@ -409,6 +409,11 @@ VSIX. `extensions/vnoc.vnoc/` builds upstream's latest stable tag for both
 targets; its patch adds the `aarch64-unknown-linux-gnu` triple to upstream's
 `scripts/package.mjs`. The base skill `vnoc-docs` keeps notes out of source.
 
+`nyc-design.background-video` plays a video (MKV included) behind the UI, with a
+side pane for its controls. It is built and released by
+[VSX-Background-Video](https://github.com/nyc-design/VSX-Background-Video) and
+installed through the `github` key.
+
 ### Xcode Cloud from Linux (swift-dev)
 
 Apple ships no Xcode Cloud CLI for Linux, only the App Store Connect REST API.
