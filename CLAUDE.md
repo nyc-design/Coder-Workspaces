@@ -412,6 +412,14 @@ pre-release (it adds TypeScript) until upstream's stable release catches up.
 V-NOC notes and tours replace the walkthrough, ShowMe, highlight and Codescape
 tools; skills and the no-ID-markers rule: `workspace-images/base-dev/AGENT_TOOLS.md`.
 
+`nyc-design.background-video` plays a video (MKV included) behind the UI, with a
+side pane for its controls. `nyc-design.background-images` shows pictures or short
+looping videos behind the whole window or single parts, shared by every
+workspace. Both are built and released by
+[VSX-Background-Video](https://github.com/nyc-design/VSX-Background-Video), with
+one release tag per extension (`<id>-v<version>`), and installed through the
+`github` key.
+
 ### Xcode Cloud from Linux (swift-dev)
 
 Apple ships no Xcode Cloud CLI for Linux, only the App Store Connect REST API.
