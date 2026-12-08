@@ -410,9 +410,12 @@ targets; its patch adds the `aarch64-unknown-linux-gnu` triple to upstream's
 `scripts/package.mjs`. The base skill `vnoc-docs` keeps notes out of source.
 
 `nyc-design.background-video` plays a video (MKV included) behind the UI, with a
-side pane for its controls. It is built and released by
-[VSX-Background-Video](https://github.com/nyc-design/VSX-Background-Video) and
-installed through the `github` key.
+side pane for its controls. `nyc-design.background-images` shows pictures or short
+looping videos behind the whole window or single parts, shared by every
+workspace. Both are built and released by
+[VSX-Background-Video](https://github.com/nyc-design/VSX-Background-Video), with
+one release tag per extension (`<id>-v<version>`), and installed through the
+`github` key.
 
 ### Xcode Cloud from Linux (swift-dev)
 
