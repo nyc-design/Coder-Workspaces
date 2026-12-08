@@ -370,6 +370,7 @@ the lifecycle:
 | `25-extensions-install.sh` | Install manifest ids into the shared cache if the wanted version is absent. Never uninstalls. For unpinned OpenVSX ids the wanted version is the newest stable release whose `engines.vscode` code-server satisfies. Ids under the manifest key `github` come from GitHub releases instead (see "Extensions from GitHub releases" below). Each install runs under a per-cache `flock` (`<cache>/.install.lock`), so workspaces starting together install a new version once instead of racing on it. |
 | `30-extensions-activate.sh` | Promote UI-installed real dirs into the cache; symlink exactly one active version per id into each editor dir (the pin, else the highest version that editor's VS Code version can run per `engines.vscode`, so editors on different VS Code versions can activate different versions of one id; a `github` id is pinned to the release build that `25-extensions-install.sh` installed); reconcile each per-workspace editor's `extensions.json` / `.obsolete` with those symlinks (the editors trust that registry and do not rescan, so a repointed id otherwise shows as an invalid extension); write this workspace's **lease** at `shared/_leases/<owner>--<workspace>` listing every versioned dir it activated; start a background refresher that re-touches the lease every 6h. |
 | `31-extensions-prune.sh` | Reap versions nobody needs. A versioned dir is deleted only if it is not the newest for its id, not pinned by an image manifest, and not listed in any fresh lease (any workspace's). Leases untouched for `EXTENSIONS_LEASE_STALE_DAYS` (45) are treated as abandoned and removed. |
+| `32-editor-page-scripts.sh` | Run each linked code-server extension's declared page-script installer (`"codeServer": { "installPage": … }` in its `package.json`) with code-server's own Node, before code-server starts, so an extension that injects a script into `workbench.html` works on the first page load without a reload. A failing or slow (`EDITOR_PAGE_SCRIPT_TIMEOUT`, 60s) installer is logged and skipped. |
 
 Leases live *inside* the host-bound cache, so every workspace's pruner sees
 every other workspace's lease — a workspace on an older version is protected
@@ -418,7 +419,9 @@ looping videos behind the whole window or single parts, shared by every
 workspace. Both are built and released by
 [VSX-Background-Video](https://github.com/nyc-design/VSX-Background-Video), with
 one release tag per extension (`<id>-v<version>`), and installed through the
-`github` key.
+`github` key. Each injects a script into code-server's page; `32-editor-page-scripts.sh`
+runs their `dist/install-page.js` before code-server starts, so neither asks for a
+reload (test: `base-dev/tests/test-editor-page-scripts.sh`).
 
 ### Xcode Cloud from Linux (swift-dev)
 

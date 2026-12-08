@@ -33,6 +33,7 @@ jobs:
           bash workspace-images/base-dev/tests/test-code-server-auth-patch.sh
           bash workspace-images/base-dev/tests/test-extensions-install-lock.sh
           bash workspace-images/base-dev/tests/test-extensions-github.sh
+          bash workspace-images/base-dev/tests/test-editor-page-scripts.sh
           bash workspace-images/base-dev/tests/test-init-runner.sh
           bash workspace-images/base-dev/tests/test-global-justfile.sh
       - name: Smoke-test native CLI packages without credentials
