@@ -420,6 +420,11 @@ workspace. Both are built and released by
 one release tag per extension (`<id>-v<version>`), and installed through the
 `github` key.
 
+`nyc-design.tree-outline` shows an indented outline as a folder tree beside the
+editor as you type, like tree.nathanfriend.com. It is released by
+[VSX-Tree-Outline](https://github.com/nyc-design/VSX-Tree-Outline) with
+`nyc-design.tree-outline-v<version>` tags and installed through the `github` key.
+
 ### Xcode Cloud from Linux (swift-dev)
 
 Apple ships no Xcode Cloud CLI for Linux, only the App Store Connect REST API.
