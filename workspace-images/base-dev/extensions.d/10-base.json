@@ -26,13 +26,14 @@
     "d9once.pokechi",
     "octohash.powermode-plus"
   ],
-  "_comment_github": "Installed from the named repository's GitHub releases (see extensions/README.md). Continue, neils-themes and V-NOC are built from extensions/<id> in this repo: Continue carries the code-server clipboard patch, and V-NOC is built from upstream source because upstream ships no linux-arm64 VSIX. background-video plays a video behind the editor UI, and background-images shows pictures or short looping videos behind it; both come from VSX-Background-Video, whose release tags start with the extension id.",
+  "_comment_github": "Installed from the named repository's GitHub releases (see extensions/README.md). Continue, neils-themes and V-NOC are built from extensions/<id> in this repo: Continue carries the code-server clipboard patch, and V-NOC is built from upstream source because upstream ships no linux-arm64 VSIX. background-video plays a video behind the editor UI, and background-images shows pictures or short looping videos behind it; both come from VSX-Background-Video, whose release tags start with the extension id. tree-outline shows an indented outline as a folder tree beside the editor as you type, from VSX-Tree-Outline.",
   "github": {
     "Continue.continue": "nyc-design/Coder-Workspaces",
     "nyc-design.neils-themes": "nyc-design/Coder-Workspaces",
     "vnoc.vnoc": "nyc-design/Coder-Workspaces",
     "nyc-design.background-video": "nyc-design/VSX-Background-Video",
-    "nyc-design.background-images": "nyc-design/VSX-Background-Video"
+    "nyc-design.background-images": "nyc-design/VSX-Background-Video",
+    "nyc-design.tree-outline": "nyc-design/VSX-Tree-Outline"
   },
   "vscode_web_only": [
     "Google.geminicodeassist"
