@@ -37,19 +37,7 @@
     "files.insertFinalNewline": true,
     "git.enableSmartCommit": true,
     "git.confirmSync": false,
-    "git.autofetch": true,
-    "workbench.colorCustomizations": {
-      "[Light 2026]": {
-        "terminal.background": "#00000000"
-      },
-      "[Lunar Dark]": {
-        "terminal.background": "#00000000"
-      },
-      "[Solarized Moon]": {
-        "terminal.background": "#00000000"
-      }
-    },
-    "backgroundVideo.seeThrough": true
+    "git.autofetch": true
   },
   "machine": {
     "git.useIntegratedAskPass": false,
