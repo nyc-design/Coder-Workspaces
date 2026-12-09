@@ -9,18 +9,18 @@ Several agents may work in this workspace at once, each on its own branch and PR
 
 ## 1. Create or reuse your worktree
 
-Run these from the main checkout. The path is `/workspaces/<repo>-<branch>`, with `/` in the branch name replaced by `-`. For example, branch `feat/billing-api` in repo `shop` gets `/workspaces/shop-feat-billing-api`.
+Run these from the main checkout. The path is `/workspaces/worktrees/<branch>/<repo>`, with `/` in the branch name replaced by `-`. For example, branch `feat/billing-api` in repo `shop` gets `/workspaces/worktrees/feat-billing-api/shop`. The editor's Better Worktrees extension creates worktrees at the same path (its `betterWorktrees.worktreePathTemplate` setting), and Scopes Manager relies on that layout, so do not invent another one.
 
 ```bash
 git worktree list                     # a resumed task may already have its worktree
 git fetch origin
 # New branch from the default branch:
-git worktree add -b feat/billing-api /workspaces/shop-feat-billing-api origin/main
+git worktree add -b feat/billing-api /workspaces/worktrees/feat-billing-api/shop origin/main
 # Existing branch or PR branch (git tracks origin/<branch> automatically):
-git worktree add /workspaces/shop-feat-billing-api feat/billing-api
+git worktree add /workspaces/worktrees/feat-billing-api/shop feat/billing-api
 ```
 
-Use the repository's real default branch if it is not `main`. Git refuses to check out a branch that another worktree already has; that means another agent owns the branch, so ask the user.
+Use the repository's real default branch if it is not `main`. Git refuses to check out a branch that another worktree already has; that means another agent owns the branch, so ask the user. A worktree that `git worktree list` shows at an older path, such as `/workspaces/shop-feat-billing-api`, is still yours to reuse; do not move it.
 
 ## 2. Work only inside it
 
@@ -40,8 +40,8 @@ Use the repository's real default branch if it is not `main`. Git refuses to che
 After the PR merges, or when the user abandons the work, remove your worktree from the main checkout, along with the local branch:
 
 ```bash
-git worktree remove /workspaces/shop-feat-billing-api
+git worktree remove /workspaces/worktrees/feat-billing-api/shop
 git branch -d feat/billing-api
 ```
 
-Never remove another agent's worktree. `git worktree prune` only clears entries whose folders are already gone.
+`git worktree remove` leaves the empty `/workspaces/worktrees/feat-billing-api` folder behind; remove it with `rmdir` if nothing else is in it. Never remove another agent's worktree. `git worktree prune` only clears entries whose folders are already gone.
