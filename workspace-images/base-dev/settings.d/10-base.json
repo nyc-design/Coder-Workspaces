@@ -45,6 +45,7 @@
     "continue.enableTabAutocomplete": true,
     "likec4.mcp.enabled": true,
     "remote.autoForwardPortsSource": "process",
+    "betterWorktrees.worktreePathTemplate": "/workspaces/worktrees/${branch}/${repoName}",
     "todoforge.general.tags": ["BUG", "HACK", "FIXME", "TODO", "XXX", "STUB", "OUTLINED", "IMPLEMENTED", "REVIEWED"],
     "todoforge.general.strictTags": ["BUG", "STUB", "OUTLINED", "IMPLEMENTED", "REVIEWED"],
     "todoforge.highlighting.tags": {
