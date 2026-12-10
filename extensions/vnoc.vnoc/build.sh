@@ -22,3 +22,6 @@ mv extension/package.json.new extension/package.json
 
 node scripts/package.mjs --target "$TARGET"
 mv "vnoc-$TARGET.vsix" "$OUT"
+# package.mjs also writes the standalone CLI (vnoc and its drivers) that upstream's install.sh downloads.
+# The base-dev image installs it from our release, because upstream publishes no linux-arm64 archive.
+mv "vnoc-cli-$TARGET.tar.gz" "$(dirname "$OUT")/"
