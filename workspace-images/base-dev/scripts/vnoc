@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Runs the `vnoc` binary that the V-NOC extension (vnoc.vnoc) bundles.
+#
+# The extension is the only place the binary is installed, in a folder whose
+# name carries its version, such as ~/.vscode-server/extensions/vnoc.vnoc-0.5.0+coder.3/bin/vnoc.
+# Agents call plain `vnoc`, as the vnoc skills tell them to, so this wrapper on
+# PATH finds the newest installed copy each time and runs it. Nothing has to be
+# linked again when the extension updates.
+set -euo pipefail
+
+# The editors' extension folders, and the shared cache they link into. Split on ":".
+extension_dirs="${VNOC_EXTENSION_DIRS:-$HOME/.vscode-server/extensions:$HOME/.vscode-extensions/code-server:$HOME/.vscode-extensions/vscode-web-editor:$HOME/.cursor-server/extensions:$HOME/.vscode-extensions/shared}"
+
+newest_binary=""
+IFS=':' read -r -a search_dirs <<< "$extension_dirs"
+
+for search_dir in "${search_dirs[@]}"; do
+  # sort -V orders the folders by version, so the last one is the newest.
+  candidate="$(ls -d "$search_dir"/vnoc.vnoc-*/bin/vnoc 2>/dev/null | sort -V | tail -n 1 || true)"
+
+  if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+    newest_binary="$candidate"
+    break
+  fi
+done
+
+if [ -z "$newest_binary" ]; then
+  echo "vnoc: the V-NOC extension (vnoc.vnoc) is not installed in any editor of this workspace." >&2
+  echo "vnoc: looked in: $extension_dirs" >&2
+  exit 127
+fi
+
+exec "$newest_binary" "$@"

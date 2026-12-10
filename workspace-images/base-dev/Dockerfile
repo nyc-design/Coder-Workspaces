@@ -139,4 +139,8 @@ COPY workspace-images/base-dev/continue.d/ /usr/local/share/workspace-continue.d
 COPY workspace-images/base-dev/scripts/run-workspace-inits /usr/local/bin/run-workspace-inits
 RUN chmod +x /usr/local/bin/run-workspace-inits
 
+# `vnoc` on PATH: the binary ships only inside the V-NOC extension, in a folder named by its version.
+COPY workspace-images/base-dev/scripts/vnoc /usr/local/bin/vnoc
+RUN chmod +x /usr/local/bin/vnoc
+
 USER coder

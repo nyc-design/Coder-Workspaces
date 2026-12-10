@@ -12,4 +12,5 @@ The user has this workspace open in their editor. Each stop appears on their V-N
 3. If the project has no `.vnoc/` folder, run `vnoc init --markers off` before `vnoc tour start`, and tell the user it created `.vnoc/`.
 4. Finish with `vnoc tour finish <id> --no-ids --no-commit`. Do not offer IDs, and do not commit in the user's checkout to pin the tour.
 5. When the user says "this", "here" or "explain that more", run `vnoc tour where` and answer about that step. When they ask to be taken somewhere, use `vnoc tour go`.
-6. The tour stays private (`.vnoc/local/tours/`). Share it only if the user asks: run `vnoc tour share <id>`, which moves it to `.vnoc/tours/<id>.jsonl` in their checkout, and ask which branch to commit it on before committing.
+6. To bring a tour up to date or change the order of its stops, follow "Keeping a shared tour current" in the `vnoc-tour-review` skill, without its commit step.
+7. The tour stays private (`.vnoc/local/tours/`). Share it only if the user asks: run `vnoc tour share <id>`, which moves it to `.vnoc/tours/<id>.jsonl` in their checkout, and ask which branch to commit it on before committing.
