@@ -59,8 +59,10 @@ Usage for Codex, Claude and the Alibaba Token Plan is shown by the host's CodexB
 
 V-NOC (`vnoc.vnoc`, built in `extensions/vnoc.vnoc/`) replaces the Agent Walkthrough, ShowMe, Code Walkthrough and Codescape extensions and the old `walkthrough`, `showme` and `highlight` skills. Upstream's `vnoc` (notes) and `vnoc-tour` (tours) skills are installed from `skills-install.d/10-base.json`, so they change as V-NOC does. Two local wrapper skills say only what differs from `vnoc-tour`:
 
-- `vnoc-tour-review`: the agent builds the tour in its own workspace and worktree, shares it to `.vnoc/tours/`, commits and pushes it, and names the branch for the user to pull and play.
+- `vnoc-tour-review`: the agent builds the tour in its own workspace and worktree, shares it to `.vnoc/tours/`, commits and pushes it, and names the branch for the user to pull and play. It also says how to keep a shared tour current and in reading order by editing it (`--replace` for one stop, `export` and `import --replace` for order and nesting).
 - `vnoc-tour-live`: the user attached their own workspace. The agent runs `vnoc` in the folder the editor has open (the main checkout), follows the reader with `vnoc tour where` and `vnoc tour go`, and keeps the tour private unless asked.
+
+The image installs the `vnoc` command in `/usr/local/bin`, with its `vnoc-driver-*` programs beside it, so agents can call plain `vnoc` as the skills say. The Dockerfile takes `vnoc-cli-<target>.tar.gz` from this repo's newest `vnoc.vnoc` release, which `extensions/vnoc.vnoc/build.sh` publishes beside the VSIX. Upstream's `install.sh` is not used because it has no `linux-arm64` build and expects upstream's release layout. The command is as new as the image, and the extension is as new as the last workspace start, so the two can differ by a release until the weekly image rebuild.
 
 The base prompt picks between them with `CODER_WORKSPACE_MODE` (`self` or `agent`), which `project-workspace` sets from its `workspace_mode` parameter. The same prompt line keeps V-NOC ID markers out of source (`init --markers off`, `doc new --no-marker`, `tour finish --no-ids`). It is in the prompt rather than a skill because V-NOC has no machine-wide setting for this, and an agent can load an upstream skill without reading a wrapper.
 

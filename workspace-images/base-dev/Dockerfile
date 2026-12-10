@@ -94,6 +94,17 @@ RUN JUST_VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://githu
  && install just-lsp -D -t /usr/local/bin/ \
  && rm just-lsp just-lsp.tar.gz
 
+# V-NOC CLI: `vnoc` and the `vnoc-driver-*` programs it looks for beside itself, as upstream's install.sh places them.
+# The archive comes from this repo's newest vnoc.vnoc release (extensions/vnoc.vnoc), because upstream publishes
+# no linux-arm64 build. The tag is read with git, not api.github.com, which is rate limited on runners.
+RUN ARCH=$(uname -m) \
+ && case "$ARCH" in x86_64) VNOC_TARGET=linux-x64 ;; aarch64) VNOC_TARGET=linux-arm64 ;; *) echo "Unsupported architecture for vnoc: $ARCH" >&2; exit 1 ;; esac \
+ && VNOC_TAG=$(git ls-remote --tags --refs https://github.com/nyc-design/Coder-Workspaces.git 'vnoc.vnoc-v*' | sed 's#.*refs/tags/##' | sort -V | tail -n 1) \
+ && test -n "$VNOC_TAG" \
+ && curl -fsSL "https://github.com/nyc-design/Coder-Workspaces/releases/download/${VNOC_TAG}/vnoc-cli-${VNOC_TARGET}.tar.gz" \
+      | tar -xz -C /usr/local/bin --wildcards vnoc 'vnoc-driver-*' \
+ && vnoc --version
+
 # code-server — OpenVSX-based browser editor served on the code-server Coder app.
 # Intentionally unpinned: install.sh resolves the latest stable release at
 # build time so new workspaces track upstream code-server.
