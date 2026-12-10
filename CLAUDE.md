@@ -409,6 +409,8 @@ VSIX. `extensions/vnoc.vnoc/` builds upstream's latest stable tag for both
 targets; its patch adds the `aarch64-unknown-linux-gnu` triple to upstream's
 `scripts/package.mjs`. `"tag": "v0.5.0"` in its `extension.json` builds that
 pre-release (it adds TypeScript) until upstream's stable release catches up.
+Each release also carries upstream's standalone CLI as `vnoc-cli-<target>.tar.gz`,
+and the base-dev Dockerfile installs `vnoc` from the newest one into `/usr/local/bin`.
 V-NOC notes and tours replace the walkthrough, ShowMe, highlight and Codescape
 tools; skills and the no-ID-markers rule: `workspace-images/base-dev/AGENT_TOOLS.md`.
 
