@@ -88,11 +88,13 @@ jobs:
         run: |
           extensions/ci.sh fetch "$ID" "$REF" "$RUNNER_TEMP/source"
           extensions/ci.sh build "$ID" "$TARGET" "$UPSTREAM_VERSION" "$VERSION" "$RUNNER_TEMP/source" "dist/$ASSET"
+          test -f "dist/$ASSET"
 
+      # The whole folder: a build.sh may write more release files beside the VSIX (V-NOC's CLI archive).
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.asset }}
-          path: dist/${{ matrix.asset }}
+          path: dist/
           if-no-files-found: error
 
   release:
@@ -105,15 +107,16 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Each build's files land in dist/<its VSIX name>/.
       - uses: actions/download-artifact@v4
         with:
           path: dist
-          merge-multiple: true
 
       # One release per id: draft, upload, then publish, so a workspace never sees
       # a release without all of its targets. An id with a failed target is skipped.
       # 25-extensions-install.sh finds these through the manifest key "github" and
-      # checks each VSIX against the sha256 digest GitHub records for it.
+      # checks each VSIX against the sha256 digest GitHub records for it. It ignores
+      # the other files a build published, such as vnoc-cli-<target>.tar.gz.
       - name: Publish releases
         env:
           BUILDS: ${{ needs.plan.outputs.builds }}
@@ -125,9 +128,9 @@ jobs:
             id="$(jq -r .id <<< "$release")"
             assets=()
             for asset in $(jq -r --arg tag "$tag" '.[] | select(.tag == $tag) | .asset' <<< "$BUILDS"); do
-              [ -f "dist/$asset" ] && assets+=("dist/$asset")
+              [ -f "dist/$asset/$asset" ] && assets+=("dist/$asset"/*)
             done
-            if [ "${#assets[@]}" -ne "$(jq --arg tag "$tag" 'map(select(.tag == $tag)) | length' <<< "$BUILDS")" ]; then
+            if [ "$(printf '%s\n' "${assets[@]}" | grep -c '\.vsix$')" -ne "$(jq --arg tag "$tag" 'map(select(.tag == $tag)) | length' <<< "$BUILDS")" ]; then
               echo "::error::$tag is missing a target build; not publishing it"
               incomplete=1
               continue
