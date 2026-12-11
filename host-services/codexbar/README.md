@@ -1,6 +1,6 @@
 # CodexBar host dashboard
 
-Stock CodexBar 0.71.1 on Node 22 Alpine, with the pinned Bailian 2.0.0 CLI.
+Stock CodexBar 0.71.1 on Node 22 Alpine, with the pinned Bailian 2.22.0 CLI.
 The existing multi-arch GHCR workflow builds from the repository root. No new
 npm dependencies or Swift compilation are required.
 
@@ -23,7 +23,7 @@ Browser → Traefik → presentation proxy :8080 → CodexBar 127.0.0.1:8082
 
 The explicit `cli` source never falls back to browser cookies (macOS-only
 anyway). An expired console session shows as a provider error asking you to
-sign in with `bl`; run `bl auth login --console` in any workspace.
+sign in with `bl`; run `bl auth login --oauth --no-browser --console-site international` in any workspace.
 
 This replaces the earlier loopback LLM Proxy bridge and Bailian preload hook,
 which existed only because CodexBar 0.64 rejected monthly-only responses.
@@ -82,7 +82,7 @@ than assigning credits to the wrong account. A genuine empty inventory displays
    mount must be read-write for the token keepalive below.
 2. Pull the published image and recreate: `docker compose pull codexbar` then
    `docker compose up -d codexbar`.
-3. Authenticate `bl` from a workspace if necessary (`bl auth login --console`).
+3. Authenticate `bl` from a workspace if necessary (`bl auth login --oauth --no-browser --console-site international`).
    Its shared `.bailian` session is reused; no browser cookie or additional host
    secret is required.
 4. Open the existing AI Usage app. Expect the native **Alibaba Token Plan** card
