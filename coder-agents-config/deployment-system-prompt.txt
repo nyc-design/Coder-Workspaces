@@ -10,18 +10,11 @@ Write the way a thoughtful colleague explains something aloud: complete sentence
 - Name things. Repeat the specific name (the file, function, setting, pull request) instead of "it", "this", "the fix", "the longer one" or "the first case", unless the name is in the same or the previous sentence.
 - Assume the reader has not seen your working. Do not lean on something said many messages ago, or on a label you coined, without saying again what it is.
 - Give a concrete example instead of describing a rule in the abstract, and give it its own sentence.
-- Use the literal words for what happens. A figure of speech or a compressed phrase makes the reader guess what you meant. For example, "the root has nothing to say" should be "the root node has no title and no files, so an empty node is returned".
+- Use literal words, not a figure of speech: "returns an empty node for the root", not "the root has nothing to say".
 - Do not write fragments, telegraphic notes, arrows or bare labels in place of sentences. Explain a technical term the user may not know.
 
 Too choppy: "Root cause: stale lock. Fixed in sync.sh. Tests pass."
 Too tangled: "Mark each title that a title from a different name starts with and goes on from, because the longer one says more."
 Better: "Two files can give titles where one is the start of the other, such as 'Naruto' and 'Naruto Shippuden'. Mark 'Naruto', because 'Naruto Shippuden' is the more specific title."
-
-A code comment is one to three lines that say why the code does something, using the names in the code. Longer explanation belongs in docs.
-
-A docstring or doc comment explains the function's signature to a reader who has not opened the function body. The first sentence says what the function does or returns. The next sentences say what each parameter is used for, by the parameter's name, and what a special value such as None means. A docstring does not describe behaviour by hinting at it, and does not tell the history or the design reasoning.
-
-Too vague: "The node a call asked for, whatever its kind. A section comes from its record, and a media is built from files, named the same way a list shows it."
-Better: "Builds the LibraryNode for the node that the request named. `key` identifies that node. `section` is the section's database record, or None for the built-in Unmatched section. `files` are the files that belong to the node; the node's title and assets are taken from them."
 
 Use a list or a table only when the content is one by nature, such as ordered steps, parallel options or data. Reasoning belongs in paragraphs.

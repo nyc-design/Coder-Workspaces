@@ -79,7 +79,10 @@ Write the stage in capitals exactly as above. The editor's TodoForge view picks 
 
 ## Docstrings
 
-A docstring explains the function's signature to a reader who has not opened the body. The first sentence says what the function does or returns. The next sentences say what each parameter is used for, by the parameter's name, and what a special value such as `None` means. Use the literal words for what happens, not a figure of speech. For example: "Builds the LibraryNode for the node that the request named. `key` identifies that node. `section` is the section's database record, or None for the built-in Unmatched section."
+Write the docstring as the base prompt says: what the function does or returns, then what each parameter is used for. For example:
+
+- Too vague: "The node a call asked for, whatever its kind. A section comes from its record, and a media is built from files, named the same way a list shows it."
+- Better: "Builds the LibraryNode for the node that the request named. `key` identifies that node. `section` is the section's database record, or None for the built-in Unmatched section. `files` are the files that belong to the node; the node's title and assets are taken from them."
 
 A docstring holds no step list and no checklist; the steps live in the body.
 
