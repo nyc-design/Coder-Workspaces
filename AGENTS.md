@@ -1,3 +1,43 @@
+# Coder-Workspaces
+
+This repository builds the Coder workspace images, the workspace templates and their Terraform modules, the editor extensions we patch or write, the host services, and the central config for Coder Agents. This file is the only repo instruction file; `CLAUDE.md` is a symlink to it. Keep it short and put detail in `docs/`.
+
+## Where things are
+
+- `workspace-images/<image>/`: one Docker image per folder. `base-dev` is the parent of every other image.
+- `workspace-templates/` and `workspace-modules/`: the Coder templates and the Terraform modules they share.
+- `extensions/<publisher.name>/`: editor extensions built here and published as GitHub releases.
+- `host-services/`: docker-compose snippets for services on the host VM.
+- `coder-agents-config/`: providers, models, MCP servers, skills and prompts for Coder Agents, synced on merge.
+
+## Read before changing
+
+| Area | Doc |
+|---|---|
+| Images, init scripts, the workspace container, shell setup | [docs/architecture.md](docs/architecture.md) |
+| Agent prompts, skills, MCP servers, RTK, Headroom, central config | [docs/agent-tooling.md](docs/agent-tooling.md), [workspace-images/base-dev/AGENT_TOOLS.md](workspace-images/base-dev/AGENT_TOOLS.md), [coder-agents-config/README.md](coder-agents-config/README.md) |
+| Extension cache and GitHub-release extensions | [docs/extensions.md](docs/extensions.md), [extensions/README.md](extensions/README.md) |
+| modeling-dev, swift-dev, design tools in vite-dev | [docs/image-notes.md](docs/image-notes.md) |
+| Image builds, CI and common tasks | [docs/ci-and-workflows.md](docs/ci-and-workflows.md) |
+| The `project-workspace` template | [workspace-templates/project-workspace/README.md](workspace-templates/project-workspace/README.md) |
+
+## Rules that are easy to break
+
+- An image folder adds its files through `init.d/`, `extensions.d/`, `settings.d/`, `skills.d/`, `skills-install.d/`, `just.d/`, `mcp.d/` and its system prompt file. Put new files there instead of adding `COPY` lines, because `install-workspace-layer` installs the whole folder as one layer.
+- Keep each image under about 60 layers. Sysbox cannot start an image with about 70 or more.
+- Init scripts run in sorted file name order, so the number prefix decides when a script runs. The ranges are in [docs/architecture.md](docs/architecture.md).
+- Image builds must not call `api.github.com` without a token, because runners are rate limited. Resolve versions from a `releases/latest` redirect or `git ls-remote`.
+- Images are built and pushed only from `main`. A pull request does not build an image, so say so when an image change is untested.
+- Workspaces fetch `workspace-modules/` from `main` on every build, including workspaces on old template versions. Change module inputs compatibly.
+- Every commit that touches `extensions/<id>/` publishes a new release of that extension after merge.
+- `base-dev` has no browser on purpose. Browser tools belong in `vite-dev`.
+- The `coder-agents-config` sync only adds and updates. Removing an item from a file does not remove it from Coder.
+- Secrets are never baked into an image or committed.
+
+## Tests
+
+Run the scripts that cover your change: `workspace-images/base-dev/tests/test-*.sh`, `extensions/*/test-*.sh`, and `python3 -m unittest discover -s coder-agents-config/tests` (it skips without `yq` and `envsubst`). `test-agent-tools.yaml` runs the base-dev tests on pull requests.
+
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
