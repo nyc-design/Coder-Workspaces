@@ -60,5 +60,10 @@
     },
     "todoforge.tree.groupBy": "tag",
     "todoforge.scanning.mode": "currentFile"
-  }
+  },
+  "_comment_keybindings": "Written to code-server's User/keybindings.json only when that file does not exist yet, like .user. Code Feedback's default for Add Note, Cmd+Option+N, is taken by Safari, so it moves to Cmd+Shift+W.",
+  "keybindings": [
+    {"key": "cmd+shift+w", "command": "codeFeedback.addNote", "when": "editorTextFocus"},
+    {"key": "cmd+alt+n", "command": "-codeFeedback.addNote", "when": "editorTextFocus"}
+  ]
 }
