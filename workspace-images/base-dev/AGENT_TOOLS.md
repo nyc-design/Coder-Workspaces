@@ -5,7 +5,7 @@
 The base image uses Node 22 (approved upgrade from Node 20) and includes:
 
 - Qwen Code `0.27.2` (`qwen`), via the existing npm-global prefix.
-- Bailian CLI `2.0.0` (`bl`, also `bailian`), the official `modelstudioai/cli` npm package. Its tarball is checksum-verified; lifecycle hooks are disabled to avoid downloading mutable wiki/skills content into root's home during image build. Registry dependency ranges remain upstream-managed.
+- Bailian CLI `2.22.0` (`bl`, also `bailian`), the official `modelstudioai/cli` npm package. Its tarball is checksum-verified; lifecycle hooks are disabled to avoid downloading mutable wiki/skills content into root's home during image build. Registry dependency ranges remain upstream-managed.
 
 No login, usage polling or inference request runs during build/startup. Secrets are not in the image. Qwen is the coding harness; Bailian is a management/usage companion, not its replacement.
 
@@ -34,14 +34,14 @@ Configuration lives in `~/.qwen/settings.json`. For noninteractive setup, follow
 Bailian persists auth/profiles in `~/.bailian/config.json` (`BAILIAN_CONFIG_DIR` can override the directory). For usage access, sign in yourself:
 
 ```sh
-bl auth login --console --console-site international
+bl auth login --oauth --no-browser --console-site international
 bl auth status --output json
 bl usage token-plan --console-region ap-southeast-1 --console-site international --output json
 ```
 
-The pinned Bailian 2.0.0 usage command queries Personal/Solo rolling-window usage only; it does not fetch Team credit pools. Team subscriptions need a console-cookie source configured in the host's CodexBar service (or a separately verified future CLI implementation). Do not treat a successful personal response as Team usage.
+The pinned Bailian usage command queries Personal/Solo rolling-window usage only; it does not fetch Team credit pools. Team subscriptions need a console-cookie source configured in the host's CodexBar service (or a separately verified future CLI implementation). Do not treat a successful personal response as Team usage.
 
-Run browser login from an interactive session and follow the CLI's instructions. Console login may create an ordinary API key if needed; it does not configure your subscription inference endpoint. We do not run it automatically. Qwen's Token Plan inference key and Bailian's console usage session are separate credentials. Missing auth is reported noninteractively by `bl auth status`; successful status alone does not prove Token Plan usage authorization. Avoid `--verbose` for credential-bearing calls.
+OAuth login (Bailian 2.16.0 and later) renews the console session by itself, so the AI Usage dashboard no longer loses Alibaba usage when a console cookie expires. With `--no-browser` the CLI prints an authorization link. Open it on any device, sign in to Alibaba Cloud, then copy the whole callback URL from the address bar, even if the page fails to load, and paste it into the terminal. No port forwarding is needed. OAuth does not create or change a model API key, so it does not configure your subscription inference endpoint. We do not run it automatically. Qwen's Token Plan inference key and Bailian's console usage session are separate credentials. Missing auth is reported noninteractively by `bl auth status`; successful status alone does not prove Token Plan usage authorization. Avoid `--verbose` for credential-bearing calls.
 
 ### Usage dashboard
 
