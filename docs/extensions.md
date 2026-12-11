@@ -66,7 +66,8 @@ tools; skills and the no-ID-markers rule: `workspace-images/base-dev/AGENT_TOOLS
 `nyc-design.background-video` plays a video (MKV included) behind the UI, with a
 side pane for its controls. `nyc-design.background-images` shows pictures or short
 looping videos behind the whole window or single parts, shared by every
-workspace. Both are built and released by
+workspace. `nyc-design.background-particles` draws animated particles behind the
+UI. All three are built and released by
 [VSX-Background-Video](https://github.com/nyc-design/VSX-Background-Video), with
 one release tag per extension (`<id>-v<version>`), and installed through the
 `github` key.
