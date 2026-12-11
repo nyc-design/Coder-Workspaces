@@ -14,7 +14,7 @@ MOCK
 cat > "$tmp/bin/curl" <<'MOCK'
 #!/usr/bin/env bash
 printf 'curl %s\n' "$*" >> "$TEST_LOG"
-[[ "$*" == *'https://registry.npmjs.org/bailian-cli/-/bailian-cli-2.0.0.tgz'* ]]
+[[ "$*" == *'https://registry.npmjs.org/bailian-cli/-/bailian-cli-2.22.0.tgz'* ]]
 while [[ $# -gt 0 ]]; do
   if [[ "$1" == --output ]]; then touch "$2"; break; fi
   shift
@@ -23,7 +23,7 @@ MOCK
 cat > "$tmp/bin/sha256sum" <<'MOCK'
 #!/usr/bin/env bash
 read -r checksum archive
-[[ "$checksum" == d6b236ebb66a6ce4c48f064dd73814256732bbc84fcbca704d1c6d93a7a34912 ]]
+[[ "$checksum" == 3b0c4f599298c1de0e10393ac206136cc5d0a95d6b8f91bc313d28b8725257ae ]]
 [[ -f "$archive" ]]
 printf 'checksum\n' >> "$TEST_LOG"
 exit "$TEST_BAD_CHECKSUM"
