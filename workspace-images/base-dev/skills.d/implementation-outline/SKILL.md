@@ -79,7 +79,9 @@ Write the stage in capitals exactly as above. The editor's TodoForge view picks 
 
 ## Docstrings
 
-A docstring describes what the function does and nothing else. It holds no step list and no checklist; the steps live in the body.
+A docstring explains the function's signature to a reader who has not opened the body. The first sentence says what the function does or returns. The next sentences say what each parameter is used for, by the parameter's name, and what a special value such as `None` means. Use the literal words for what happens, not a figure of speech. For example: "Builds the LibraryNode for the node that the request named. `key` identifies that node. `section` is the section's database record, or None for the built-in Unmatched section."
+
+A docstring holds no step list and no checklist; the steps live in the body.
 
 Do not hard-wrap docstrings or comments. Write each paragraph as one line and let the editor wrap it.
 

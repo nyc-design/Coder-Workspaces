@@ -29,6 +29,7 @@ Read each changed file in full around the change, and find the callers and consu
 - **Security:** injection, unvalidated external input, secrets in code or logs, permissions widened.
 - **Tests:** do tests exist for the changed behaviour, and would they fail if the change were reverted? Run the project's tests and checks for the affected area. Report what you ran and the result.
 - **Conventions:** follows the repository's patterns, naming and `AGENTS.md` rules.
+- **Docstrings and comments:** each new or changed docstring says what the function does or returns and what each parameter is used for, in literal words. Report any that a reader would have to decode, quoting the phrase.
 - **Reinvention:** hand-written code where an existing dependency or an actively maintained library already does the job.
 - **Scope:** unrelated changes, speculative abstractions, or leftover debugging code.
 - **Follow-through:** docs, `AGENTS.md`, architecture models and V-NOC notes updated where the change affects them; implementation-outline step comments kept in the code.
