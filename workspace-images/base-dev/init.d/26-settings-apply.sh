@@ -6,6 +6,9 @@
 # .machine -> ~/.local/share/code-server/Machine/settings.json   (code-server)
 #             -> ~/.vscode-server/data/Machine/settings.json     (vscode-web)
 #             overwritten every boot; this is the template-managed default surface.
+# .keybindings -> ~/.local/share/code-server/User/keybindings.json
+#             arrays joined in manifest order, written ONCE like .user. VS Code has no machine-level
+#             keybindings file, and VS Code Web keeps user keybindings in the browser, so only code-server gets them.
 #
 # Manifests are merged in filename-sort order; later wins on key collisions (so Tier 2 / per-env
 # manifests can override Tier 1 base defaults if they really want to).
@@ -18,6 +21,7 @@ MANIFEST_DIR="${MANIFEST_DIR:-/usr/local/share/workspace-settings.d}"
 USER_FILE="${CODE_SERVER_USER_SETTINGS:-$HOME/.local/share/code-server/User/settings.json}"
 MACHINE_FILE_CS="${CODE_SERVER_MACHINE_SETTINGS:-$HOME/.local/share/code-server/Machine/settings.json}"
 MACHINE_FILE_WEB="${VSCODE_WEB_MACHINE_SETTINGS:-$HOME/.vscode-server/data/Machine/settings.json}"
+KEYBINDINGS_FILE="${CODE_SERVER_USER_KEYBINDINGS:-$HOME/.local/share/code-server/User/keybindings.json}"
 
 if [ ! -d "$MANIFEST_DIR" ]; then
   log "no manifest dir at $MANIFEST_DIR; nothing to apply"
@@ -40,6 +44,7 @@ fi
 USER_MERGED=$(jq -s 'reduce .[] as $m ({}; . * ($m.user // {}))' "${manifests[@]}")
 # Merge .machine across all manifests (later wins).
 MACHINE_MERGED=$(jq -s 'reduce .[] as $m ({}; . * ($m.machine // {}))' "${manifests[@]}")
+KEYBINDINGS_MERGED=$(jq -s 'map(.keybindings // []) | add' "${manifests[@]}")
 
 write_pretty() {
   local target="$1" payload="$2"
@@ -65,6 +70,15 @@ if [ "$MACHINE_MERGED" != "{}" ]; then
   write_pretty "$MACHINE_FILE_WEB" "$MACHINE_MERGED"
 else
   log "no .machine keys in any manifest"
+fi
+
+if [ "$KEYBINDINGS_MERGED" != "[]" ]; then
+  if [ ! -f "$KEYBINDINGS_FILE" ]; then
+    log "writing initial code-server keybindings -> $KEYBINDINGS_FILE"
+    write_pretty "$KEYBINDINGS_FILE" "$KEYBINDINGS_MERGED"
+  else
+    log "code-server keybindings already present at $KEYBINDINGS_FILE; leaving in place"
+  fi
 fi
 
 log "done"

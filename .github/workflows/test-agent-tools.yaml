@@ -35,6 +35,7 @@ jobs:
           bash workspace-images/base-dev/tests/test-extensions-github.sh
           bash workspace-images/base-dev/tests/test-init-runner.sh
           bash workspace-images/base-dev/tests/test-global-justfile.sh
+          bash workspace-images/base-dev/tests/test-settings-apply.sh
       - name: Smoke-test native CLI packages without credentials
         env:
           NPM_CONFIG_PREFIX: ${{ runner.temp }}/agent-tools
