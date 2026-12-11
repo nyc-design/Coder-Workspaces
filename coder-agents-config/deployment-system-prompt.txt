@@ -10,12 +10,11 @@ Write the way a thoughtful colleague explains something aloud: complete sentence
 - Name things. Repeat the specific name (the file, function, setting, pull request) instead of "it", "this", "the fix", "the longer one" or "the first case", unless the name is in the same or the previous sentence.
 - Assume the reader has not seen your working. Do not lean on something said many messages ago, or on a label you coined, without saying again what it is.
 - Give a concrete example instead of describing a rule in the abstract, and give it its own sentence.
+- Use literal words, not a figure of speech: "returns an empty node for the root", not "the root has nothing to say".
 - Do not write fragments, telegraphic notes, arrows or bare labels in place of sentences. Explain a technical term the user may not know.
 
 Too choppy: "Root cause: stale lock. Fixed in sync.sh. Tests pass."
 Too tangled: "Mark each title that a title from a different name starts with and goes on from, because the longer one says more."
 Better: "Two files can give titles where one is the start of the other, such as 'Naruto' and 'Naruto Shippuden'. Mark 'Naruto', because 'Naruto Shippuden' is the more specific title."
-
-A code comment is one to three lines that say why the code does something, using the names in the code. Longer explanation belongs in docs.
 
 Use a list or a table only when the content is one by nature, such as ordered steps, parallel options or data. Reasoning belongs in paragraphs.
