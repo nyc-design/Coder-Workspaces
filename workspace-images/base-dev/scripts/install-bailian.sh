@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install the official Model Studio CLI without login, skills, or user config writes.
-# Upstream: https://github.com/modelstudioai/cli/tree/v2.0.0/packages/cli
-# v2.0.0 has no Linux ARM64 standalone asset; the Node package supports both arches.
+# Upstream: https://github.com/modelstudioai/cli/tree/v2.22.0/packages/cli
+# The npm package runs on both arches and on CodexBar's Alpine image, so it is used instead of the standalone binaries.
 set -euo pipefail
 
 case "$(uname -s)/$(uname -m)" in
@@ -9,8 +9,8 @@ case "$(uname -s)/$(uname -m)" in
   *) echo 'Bailian CLI installer supports Linux amd64 and arm64 only.' >&2; exit 1 ;;
 esac
 
-readonly version='2.0.0'
-readonly sha256='d6b236ebb66a6ce4c48f064dd73814256732bbc84fcbca704d1c6d93a7a34912'
+readonly version='2.22.0'
+readonly sha256='3b0c4f599298c1de0e10393ac206136cc5d0a95d6b8f91bc313d28b8725257ae'
 readonly prefix="${NPM_CONFIG_PREFIX:-/usr/local/share/npm-global}"
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
