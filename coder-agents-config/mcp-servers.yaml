@@ -165,3 +165,21 @@ mcp_servers:
     availability: default_off
     allow_in_plan_mode: true
     forward_coder_headers: true
+
+  # MCPProxy on the Windows desktop, reachable only over the Tailscale tailnet.
+  # It fronts Desktop Commander for native Windows shell, filesystem and process
+  # control. Same X-API-Key authentication and retrieve_tools routing as macdev.
+  # Availability depends on the PC being online and MCPProxy running.
+  - slug: windev
+    display_name: Windows Development
+    description: 'Windows desktop development tools over Tailscale via MCPProxy: Desktop Commander provides terminal (PowerShell), git, filesystem and process control for native Windows builds, tests and debugging. Discover tools with retrieve_tools and invoke the exact returned name/call_with. Requires the PC to be awake, MCPProxy running and on the tailnet.'
+    icon_url: /icon/windows.svg
+    transport: streamable_http
+    url: https://neil-desktop.tail8f5bea.ts.net/mcp
+    auth_type: custom_headers
+    custom_headers:
+      X-API-Key: ${WINDEV_MCP_API_KEY}
+    enabled: true
+    availability: default_off
+    allow_in_plan_mode: true
+    forward_coder_headers: true
