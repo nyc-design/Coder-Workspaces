@@ -152,7 +152,11 @@ models:
       reasoning_effort:
         default: medium
         max: max
-      # Pricing estimates omitted until verified for this model version.
+      cost:
+        input_price_per_million_tokens: "8"
+        output_price_per_million_tokens: "40"
+        cache_read_price_per_million_tokens: "0.4"
+        cache_write_price_per_million_tokens: "10"
       provider_options:
         openai:
           store: false
@@ -172,7 +176,11 @@ models:
       reasoning_effort:
         default: medium
         max: max
-      # Pricing estimates omitted until verified for this model version.
+      cost:
+        input_price_per_million_tokens: "8"
+        output_price_per_million_tokens: "40"
+        cache_read_price_per_million_tokens: "0.4"
+        cache_write_price_per_million_tokens: "10"
       provider_options:
         openai:
           store: false
@@ -407,7 +415,11 @@ models:
       reasoning_effort:
         default: medium
         max: max
-      # Pricing estimates omitted until verified for this model version.
+      cost:
+        input_price_per_million_tokens: "1.5"
+        output_price_per_million_tokens: "4.5"
+        cache_read_price_per_million_tokens: "0.075"
+        cache_write_price_per_million_tokens: "1.875"
       provider_options:
         anthropic:
           send_reasoning: true
@@ -445,7 +457,12 @@ models:
       reasoning_effort:
         default: medium
         max: max
-      # Pricing estimates omitted until verified for this model version.
+      # LiteLLM has no zai/glm-5.4 yet; these are Z.ai's list prices (same as GLM 5.3).
+      cost:
+        input_price_per_million_tokens: "1.4"
+        output_price_per_million_tokens: "4.4"
+        cache_read_price_per_million_tokens: "0.26"
+        cache_write_price_per_million_tokens: "0"
       provider_options:
         anthropic:
           send_reasoning: true
