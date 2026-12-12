@@ -9,15 +9,13 @@
 # pinned Bailian installer shared with base-dev is reused.
 
 # Stage 1: pinned, checksum-verified CodexBar release.
-# Pinned below the latest release on purpose: CodexBar >= 0.72 reads Claude usage
-# with `?cedar_ember=1`, which Anthropic rate limits about half the time even at
-# one request per five minutes; the plain call 0.71.1 makes is not affected.
-# Re-test Claude polling before raising this. Checksums match upstream .sha256.
+# Pin the release and the GitHub release asset SHA-256 digests for both architectures.
+# Claude uses auto (OAuth with CLI fallback); see README for rate-limit caveats.
 FROM debian:bookworm-slim AS fetch
 ARG TARGETARCH
-ARG CODEXBAR_VERSION=0.71.1
-ARG CODEXBAR_SHA256_AMD64=030d17d1b6b59937462067518106970778b02ab74d619e09980c03b9e4a44d9f
-ARG CODEXBAR_SHA256_ARM64=8562a028b9e304bc934b831d194bf84e528d9eb5ee59f700800a837ae5d7d9ed
+ARG CODEXBAR_VERSION=0.86.0
+ARG CODEXBAR_SHA256_AMD64=dffdca77ede419e787eaad54dd867da28f99d2a08ce22a4dc672a3bd5bfea21c
+ARG CODEXBAR_SHA256_ARM64=9043c36859a99e1cfc9093e77b968e57500c59cbc2814e2de62efdabf3300727
 RUN set -eu; \
     apt-get update; \
     apt-get install -y --no-install-recommends curl ca-certificates; \
