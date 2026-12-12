@@ -146,7 +146,7 @@ in the UI) are not removed. To remove an item, delete it manually. See
 Skills exist at four levels: Coder Agents central (`coder-agents-config/skills/`,
 available with or without a workspace), base workspace image, runtime-specific
 image (both via `skills.d/` + `skills-install.d/`), and repo (`.agents/skills/`).
-The `workspace-creation` and `mac-development` skills are central. Coder Agents uses Coder's built-in project memory; the old agentmemory skills are in `coder-agents-config/archived-skills/` (the host still runs agentmemory for other clients).
+The `workspace-creation`, `mac-development`, and `windows-development` skills are central. Coder Agents uses Coder's built-in project memory; the old agentmemory skills are in `coder-agents-config/archived-skills/` (the host still runs agentmemory for other clients).
 See "Skill levels" in `coder-agents-config/README.md`.
 
 The central prompts are intentionally minimal and split by scope, like the
