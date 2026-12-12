@@ -1,6 +1,6 @@
 # CodexBar host dashboard
 
-Stock CodexBar 0.71.1 on Node 22 Alpine, with the pinned Bailian 2.22.0 CLI.
+Stock CodexBar 0.86.0 on Node 22 Alpine, with the pinned Bailian 2.22.0 CLI.
 The existing multi-arch GHCR workflow builds from the repository root. No new
 npm dependencies or Swift compilation are required.
 
@@ -11,9 +11,11 @@ Personal subscriptions, including monthly-only quotas (upstream v0.66.0+). It is
 configured in `config.json` as `alibabatokenplan` with `source: cli` and
 `region: intl-personal`, so CodexBar runs
 `bl console call --api zeldaHttp.apikeyMgr./tokenplan/personal/api/v2/usage`
-with the shared `.bailian` console session. A monthly-only plan uses the primary
+with the shared `.bailian` console session. The upstream provider selector now accepts
+both `alibabatokenplan` and `alibaba-token-plan`, so per-provider dashboard requests
+no longer need a translation proxy. A monthly-only plan uses the primary
 usage bar with its real reset time. See upstream
-[alibaba-token-plan.md](https://github.com/steipete/CodexBar/blob/v0.71.1/docs/alibaba-token-plan.md).
+[alibaba-token-plan.md](https://github.com/steipete/CodexBar/blob/v0.86.0/docs/alibaba-token-plan.md).
 
 ```text
 Browser → Traefik → presentation proxy :8080 → CodexBar 127.0.0.1:8082
@@ -32,7 +34,7 @@ which existed only because CodexBar 0.64 rejected monthly-only responses.
 
 A Node HTTP proxy listens publicly on 8080; stock CodexBar listens only on
 127.0.0.1:8082. The proxy enforces the existing dashboard bearer token for data
-routes (loopback CodexBar bypasses its own auth gate). Static assets and health
+routes (CodexBar also authenticates dashboard snapshots on loopback). Static assets and health
 remain accessible as before.
 
 Only successful `/dashboard/v1/snapshot` responses are adapted, and only with
@@ -98,22 +100,38 @@ CodexBar process group; a forced shutdown follows after three seconds if necessa
 tests for auth, routing, branding, colours, reset credits, the Claude
 rate-limit fallback and the Claude keepalive. Existing agent-tools CI runs these
 on AMD64 and ARM64; the publishing workflow runs them before its build too.
+Agent-tools CI also downloads the pinned native CodexBar archive, checks its
+SHA-256, validates the service config and exercises authenticated config-only
+snapshot requests using both Alibaba provider spellings. No provider credentials
+or inference calls are needed. The full container image is built only on main.
 
 ## Claude usage rate limits
 
-The image pins CodexBar 0.71.1. CodexBar
-0.72+ reads Claude usage with the reset-credit inventory flag
-(`/api/oauth/usage?cedar_ember=1`), and Anthropic rate limits that variant far
-harder than the plain call: sent seconds apart once a minute, the flagged call
-got 429 on 3 of 7 while the plain call succeeded on all 7, and 0.84 was still
-rate limited every other fetch at a five-minute interval. CodexBar has no
-setting to drop the flag. Re-run that comparison before raising the pin in
-`Dockerfile`.
+The image pins CodexBar 0.86.0. The earlier 0.71.1 pin avoided Anthropic's
+rate limiting of the reset-credit inventory flag (`/api/oauth/usage?cedar_ember=1`).
+Previous tests saw 429 on 3 of 7 flagged calls versus none on the plain endpoint;
+0.84 still hit limits at a five-minute interval. Version 0.86.0 still requests
+that flag and backs off on 429; its optional-query retry is for 400/403, not 429.
 
-As a second line, `claude-fallback.mjs` keeps the last good Claude card
+Claude now uses `source: auto` with `cookieSource: off`. On Linux the upstream
+planner can use the mounted OAuth credentials first and the installed Claude
+Code CLI as a fallback (including OAuth rate limits); browser cookies are
+explicitly disabled. Codex and Alibaba sources remain unchanged. The existing
+Claude keepalive remains enabled. A successful CLI fallback is preferable to
+stale usage, but neither fallback nor the upgrade guarantees that Anthropic's
+rate limits disappear.
+
+As an additional safeguard, `claude-fallback.mjs` keeps the last good Claude card
 in memory and serves it while the rate-limit error is present, with a `rate limited · showing Nm
 old data` status chip. Readings older than 30 minutes, and every other error
 (expired login included), are passed through unchanged.
+
+After deploying, verify that the authenticated dashboard returns a non-error
+Claude card (OAuth or CLI), Codex usage/reset credits, and Alibaba monthly usage.
+Observe Claude over multiple normal refresh intervals before declaring the 429
+issue resolved. No authenticated provider calls were made by PR CI. If a
+regression occurs, roll back to the previously working image and investigate the
+provider error without exposing credentials.
 
 ## Claude token keepalive
 
