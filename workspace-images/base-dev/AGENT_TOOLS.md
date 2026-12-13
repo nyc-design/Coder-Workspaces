@@ -7,6 +7,8 @@ The base image uses Node 22 (approved upgrade from Node 20) and includes:
 - Qwen Code `0.27.2` (`qwen`), via the existing npm-global prefix.
 - Bailian CLI `2.22.0` (`bl`, also `bailian`), the official `modelstudioai/cli` npm package. Its tarball is checksum-verified; lifecycle hooks are disabled to avoid downloading mutable wiki/skills content into root's home during image build. Registry dependency ranges remain upstream-managed.
 
+- CodexBar CLI `0.86.0` (`codexbar`), checksum-verified static-musl Linux amd64/arm64 release. Its executable, resource bundle and VERSION stay together under `/usr/local/lib/codexbar`.
+
 No login, usage polling or inference request runs during build/startup. Secrets are not in the image. Qwen is the coding harness; Bailian is a management/usage companion, not its replacement.
 
 ## Persistence and first login
@@ -43,9 +45,18 @@ The pinned Bailian usage command queries Personal/Solo rolling-window usage only
 
 OAuth login (Bailian 2.16.0 and later) renews the console session by itself, so the AI Usage dashboard no longer loses Alibaba usage when a console cookie expires. With `--no-browser` the CLI prints an authorization link. Open it on any device, sign in to Alibaba Cloud, then copy the whole callback URL from the address bar, even if the page fails to load, and paste it into the terminal. No port forwarding is needed. OAuth does not create or change a model API key, so it does not configure your subscription inference endpoint. We do not run it automatically. Qwen's Token Plan inference key and Bailian's console usage session are separate credentials. Missing auth is reported noninteractively by `bl auth status`; successful status alone does not prove Token Plan usage authorization. Avoid `--verbose` for credential-bearing calls.
 
-### Usage dashboard
+### CodexBar CLI and usage dashboard
 
-Usage for Codex, Claude and the Alibaba Token Plan is shown by the host's CodexBar service (`host-services/codexbar/`), linked as the "AI Usage" workspace app. Workspaces do not ship the `codexbar` CLI. The host reads the Alibaba plan through the same shared `bl` login, so `bl auth login --console` from any workspace is what keeps it signed in. Qwen Cloud is a separate provider; do not select it merely because the coding harness is Qwen Code.
+Usage for Codex, Claude and the Alibaba Token Plan is shown by the host's CodexBar service (`host-services/codexbar/`), linked as the "AI Usage" workspace app. The host and workspace CLI are independently installed; the dashboard is unchanged. The host reads the Alibaba plan through the same shared `bl` login, so the OAuth login command above from any workspace keeps it signed in. Qwen Cloud is a separate provider; do not select it merely because the coding harness is Qwen Code.
+
+For deliberate usage checks from a workspace, use the existing shared Codex/Claude login credentials (no dashboard bearer token required):
+
+```sh
+codexbar usage --provider codex --source oauth --json | jq
+codexbar usage --provider claude --source oauth --json | jq
+```
+
+For Alibaba, configure the local CodexBar provider for the appropriate region and console session (the Personal plan uses `intl-personal` with `source: cli`). Local CodexBar configuration lives in `~/.config/codexbar/config.json`; existing files are preserved, and nothing polls usage automatically at startup. Avoid repeated provider calls, particularly Claude, which can be rate limited. Do not print or log login credentials.
 
 ## Diagram skills
 
@@ -75,6 +86,7 @@ Coder Agents discovers the canonical catalog through the existing `CODER_AGENT_E
 ```sh
 bash workspace-images/base-dev/tests/test-agent-tools-init.sh
 bash workspace-images/base-dev/tests/test-bailian-install.sh
+bash workspace-images/base-dev/tests/test-codexbar-install.sh
 ```
 
 Installer tests mock downloads/platforms and test checksum rejection, not real cross-architecture execution. Native ARM64 Qwen/Bailian version checks and an Archify showcase delivery passed in scratch environments; full base/child image builds, AMD64 execution and authenticated provider calls were not run locally. The agent-tools CI workflow runs native architecture smoke tests without publishing images or using provider secrets.
@@ -85,5 +97,7 @@ Merge/build base-dev and inherited images; deploy the updated project-workspace 
 
 - https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/
 - https://github.com/modelstudioai/cli
+- https://github.com/steipete/CodexBar/blob/v0.86.0/docs/configuration.md
+- https://github.com/steipete/CodexBar/blob/v0.86.0/docs/alibaba-token-plan.md
 - https://github.com/likec4/likec4/tree/main/skills/likec4-dsl
 - https://github.com/tt-a1i/archify/tree/main/archify

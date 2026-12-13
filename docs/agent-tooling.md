@@ -193,7 +193,7 @@ cache persistence, test commands, and deployment validation limits.
 
 ## Base agent tools and diagram skills
 
-Base-dev now uses Node 22 and includes Qwen Code and Bailian (`bl`).
+Base-dev now uses Node 22 and includes Qwen Code, Bailian (`bl`) and CodexBar CLI (`codexbar`).
 Qwen/Bailian state is host-shared via `.qwen`/`.bailian` runtime mounts; credentials
 are user-provisioned, never baked in. Qwen receives the canonical prompt and skills.
 The base skill manifest adds upstream LikeC4 DSL and Archify (explanatory HTML,
@@ -212,8 +212,8 @@ path, which Scopes Manager needs. See
 host-directory prerequisites, validation and rollout.
 `host-services/codexbar/` runs `codexbar serve` on the host VM against the same
 read-only credential dirs; `usage.tapiavala.com` is the "AI Usage" workspace app
-(`workspace-apps` `ai_usage_url`), replacing the per-vendor usage links and the
-in-workspace `codexbar` CLI, which base-dev no longer installs.
+(`workspace-apps` `ai_usage_url`), replacing the per-vendor usage links.
+The in-workspace `codexbar` CLI is available for deliberate usage checks using existing credentials. The host service is installed independently.
 
 Repo instruction files: `AGENTS.md` is canonical (short, links to detailed docs);
 the base prompt tells agents never to create a separate `CLAUDE.md`. In this repo
