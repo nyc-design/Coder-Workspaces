@@ -56,7 +56,9 @@ codexbar usage --provider codex --source oauth --json | jq
 codexbar usage --provider claude --source oauth --json | jq
 ```
 
-For Alibaba, configure the local CodexBar provider for the appropriate region and console session (the Personal plan uses `intl-personal` with `source: cli`). Local CodexBar configuration lives in `~/.config/codexbar/config.json`; existing files are preserved, and nothing polls usage automatically at startup. Avoid repeated provider calls, particularly Claude, which can be rate limited. Do not print or log login credentials.
+The image sets `CODEXBAR_CONFIG=/etc/codexbar/config.json`, a copy of the host's `host-services/codexbar/config.json`, so workspace checks use the same provider sources, including the Alibaba `intl-personal` region with `source: cli`. Without that region, the Alibaba check fails with "unsupported Token Plan usage response". Changing the host config rebuilds base-dev. Nothing polls usage automatically at startup. Avoid repeated provider calls, particularly Claude, which can be rate limited. Do not print or log login credentials.
+
+The local `subscription-usage` skill (`skills.d/`) tells agents to map their model to a CodexBar provider by its Coder model prefix, check usage regularly with a `jq` filter, and pace their work to the remaining usage. Coder does not expose a chat's model to the workspace: the agent token cannot read `/api/v2/chats/{id}`.
 
 ## Diagram skills
 

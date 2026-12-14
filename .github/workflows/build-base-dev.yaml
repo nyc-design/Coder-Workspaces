@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "workspace-images/base-dev/**"
+      - "host-services/codexbar/config.json"
       - ".github/workflows/build-base-dev.yaml"
   workflow_dispatch:
   # Weekly fresh rebuild so the image does not age when nothing is pushed. The

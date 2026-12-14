@@ -213,7 +213,7 @@ host-directory prerequisites, validation and rollout.
 `host-services/codexbar/` runs `codexbar serve` on the host VM against the same
 read-only credential dirs; `usage.tapiavala.com` is the "AI Usage" workspace app
 (`workspace-apps` `ai_usage_url`), replacing the per-vendor usage links.
-The in-workspace `codexbar` CLI is available for deliberate usage checks using existing credentials. The host service is installed independently.
+The in-workspace `codexbar` CLI is available for deliberate usage checks using existing credentials, with the host's provider config (`CODEXBAR_CONFIG`); the `subscription-usage` skill tells agents when and how to check. The host service is installed independently.
 
 Repo instruction files: `AGENTS.md` is canonical (short, links to detailed docs);
 the base prompt tells agents never to create a separate `CLAUDE.md`. In this repo
