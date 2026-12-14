@@ -50,13 +50,15 @@ RUN npm install -g pnpm @openai/codex @qwen-code/qwen-code@0.27.2 @anthropic-ai/
  && chown -R coder:coder /usr/local/share/npm-global
 
 # Subscription tooling: no credentials or user state in image layers.
-COPY workspace-images/base-dev/scripts/install-bailian.sh /tmp/install-bailian.sh
-COPY workspace-images/base-dev/scripts/install-codexbar.sh /tmp/install-codexbar.sh
-RUN bash /tmp/install-bailian.sh && bash /tmp/install-codexbar.sh \
+# The CodexBar provider config is the host dashboard's; Alibaba needs its region.
+COPY workspace-images/base-dev/scripts/install-bailian.sh workspace-images/base-dev/scripts/install-codexbar.sh host-services/codexbar/config.json /tmp/subscription-tooling/
+RUN bash /tmp/subscription-tooling/install-bailian.sh && bash /tmp/subscription-tooling/install-codexbar.sh \
+ && install -D -m 0644 /tmp/subscription-tooling/config.json /etc/codexbar/config.json \
  && qwen --version \
  && chown -R coder:coder /usr/local/share/npm-global \
- && rm /tmp/install-bailian.sh /tmp/install-codexbar.sh
-ENV ARCHIFY_UPDATE_CHECK_DISABLED=1
+ && rm -r /tmp/subscription-tooling
+ENV ARCHIFY_UPDATE_CHECK_DISABLED=1 \
+    CODEXBAR_CONFIG=/etc/codexbar/config.json
 
 # RTK (Reducer ToolKit) — LLM context optimizer via command output reduction
 # Install to /usr/local/bin for system-wide availability across all agents
