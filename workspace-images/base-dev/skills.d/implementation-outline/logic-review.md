@@ -14,6 +14,8 @@ Edit the returned Markdown body. Preserve the heading and front matter. Version 
 
 ## Make the flow scannable
 
+Start the note below its heading with one short **Purpose:** paragraph in plain English. Explain what the user wants, the main business checks and what happens next. Distinguish what the request returns from work that finishes later. Leave field names and method links to the checklist. Keep the paragraph in sync when the flow changes.
+
 State that checks approve logic, not implementation. Trace the application's execution, not just its business rules. Write one short `- [ ]` row per operation or closely related pair. Name the input, where the code reads or writes data, and how the result drives the next step. For example, say “Load the user's arcade by `arcade_id`, then check its Redis channel for a subscriber,” not “Require an online arcade.”
 
 Follow the outline's order. Show branches, side effects, recovery and the returned result where relevant. Do not invent calls or data sources. List unresolved decisions separately below the flow.
