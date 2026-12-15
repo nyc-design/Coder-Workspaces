@@ -7,9 +7,10 @@ readonly fixture_root="$(mktemp -d)"
 trap 'rm -rf "$fixture_root"' EXIT
 
 mkdir -p "$fixture_root/prompts" "$fixture_root/image-skills/bundled"
-printf 'Base prompt\n' > "$fixture_root/prompts/00-base.txt"
+cp "$repo_root/workspace-images/base-dev/system_prompt.txt" "$fixture_root/prompts/00-base.txt"
 printf 'Image prompt\n' > "$fixture_root/prompts/20-image.txt"
-printf 'Base prompt\n\nImage prompt\n' > "$fixture_root/expected-prompt"
+cp "$fixture_root/prompts/00-base.txt" "$fixture_root/expected-prompt"
+printf '\nImage prompt\n' >> "$fixture_root/expected-prompt"
 printf 'Bundled skill\n' > "$fixture_root/image-skills/bundled/SKILL.md"
 
 readonly outline="$repo_root/workspace-images/base-dev/skills.d/implementation-outline"
@@ -44,6 +45,11 @@ for scenario in fresh preserved legacy; do
       cat "$fixture_root/skills.log"; exit 1;
     }
     cmp "$fixture_root/expected-prompt" "$home/.coder/AGENTS.md"
+    for command in 'vnoc init --markers off' 'vnoc doc read'; do
+      [[ $(grep -Fo "$command" "$home/.coder/AGENTS.md" | wc -l) -eq 1 ]] || {
+        printf 'FAIL: expected one occurrence of %s in the published prompt\n' "$command"; exit 1;
+      }
+    done
     cmp "$fixture_root/image-skills/bundled/SKILL.md" "$home/.agents/skills/bundled/SKILL.md"
     for file in SKILL.md logic-review.md examples.md; do
       cmp "$outline/$file" "$home/.coder/skills/implementation-outline/$file"

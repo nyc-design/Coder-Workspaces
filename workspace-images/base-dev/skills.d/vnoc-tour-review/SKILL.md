@@ -11,8 +11,8 @@ For pre-implementation logic approval, use `implementation-outline` and its Tree
 
 1. Read the `vnoc-tour` skill and follow it, with the changes below. Skip its "It is on the V-NOC canvas" line, and do not use `vnoc tour where` or `vnoc tour go`, because nobody is reading the tour here.
 2. Work in your own worktree (`git-worktrees` skill). A tour of a change you made goes on that change's branch. A tour of existing code gets its own branch from the default branch, named `tour/<slug of the title>`, for example `tour/how-an-order-is-created`.
-3. If the project has no `.vnoc/` folder, run `vnoc init --markers off` before `vnoc tour start`, and commit `.vnoc/vnoc.toml` and `.vnoc/.gitignore` with the tour.
-4. Finish with `vnoc tour finish <id> --no-ids`. Do not offer IDs, and do not pass on the "ask the user" line about IDs that `finish`, `import` or `pin` may print: the base prompt forbids ID markers in source. If `finish` says the tour is not pinned because files of the tour are not committed, commit them on your branch and run `vnoc tour pin <id>`.
+3. If you created `.vnoc/`, commit `.vnoc/vnoc.toml` and `.vnoc/.gitignore` with the tour.
+4. Finish with `vnoc tour finish <id> --no-ids`. If `finish` says the tour is not pinned because files of the tour are not committed, commit them on your branch and run `vnoc tour pin <id>`.
 5. Run `vnoc tour share <id>`, which moves the tour to `.vnoc/tours/<id>.jsonl`. Commit that file and push the branch.
 6. End with the tour's title, its number of stops and the branch. Tell the user to pull that branch in their workspace, open that checkout as the editor's folder, and run "V-NOC: Open Tour…" from the command palette.
 
