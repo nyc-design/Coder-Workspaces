@@ -68,7 +68,11 @@ The local `subscription-usage` skill (`skills.d/`) tells agents to map their mod
 - `implementation-outline`: our outline-first process for non-trivial functions (step comments in the body, agreed with the user before the code is written). Local skill in `skills.d/`, referenced from the base prompt. Its stage markers (`STUB`, `OUTLINED`, `IMPLEMENTED`, `REVIEWED`) are registered as TodoForge tags in the machine block of `settings.d/10-base.json`; keep the two lists the same.
 - `archify`: diagrams and one-page explainers as self-contained HTML. Upstream makes explainer pages unasked by default; the base prompt carries upstream's `[archify explainer: on-demand]` rules line, so it is used only when the user invokes it. It does not replace maintained LikeC4 architecture models.
 
-## Review skills: V-NOC tours and code review
+## Review skills: Logic Review, V-NOC tours and code review
+
+During outlining, `implementation-outline` attaches a marker-free Markdown checklist to the entry point. Open the note's `.md` file with **Tree Outline: Open Board Preview to the Side** and lock the board group. Tree Outline edits the source checkboxes, so use **File: Save All** before sharing approvals. The board honors `#L` links, unlike V-NOC's document viewer. The agent refreshes those links when definitions move.
+
+The base machine setting `markdown.preview.frontMatter` hides metadata in all Markdown previews in both editors. Set it to `table` in workspace settings to show it again. Keep the note after implementation so a requested tour can compare code with approved logic.
 
 V-NOC (`vnoc.vnoc`, built in `extensions/vnoc.vnoc/`) replaces the Agent Walkthrough, ShowMe, Code Walkthrough and Codescape extensions and the old `walkthrough`, `showme` and `highlight` skills. Upstream's `vnoc` (notes) and `vnoc-tour` (tours) skills are installed from `skills-install.d/10-base.json`, so they change as V-NOC does. Two local wrapper skills say only what differs from `vnoc-tour`:
 

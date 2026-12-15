@@ -30,3 +30,11 @@ run_apply
 [ "$(head -1 "$scratch/user/keybindings.json")" = "// my own" ] || { echo "FAIL: existing keybindings.json was overwritten"; exit 1; }
 
 echo "PASS: settings-apply writes keybindings once"
+
+# The board reads the Markdown preview setting from the editor hosting it.
+cp "$(dirname "$script")/../settings.d/10-base.json" "$scratch/manifests/10-base.json"
+run_apply
+for editor in machine-cs machine-web; do
+  jq -e '.["markdown.preview.frontMatter"] == "hide"' "$scratch/$editor/settings.json" >/dev/null
+done
+echo "PASS: both editors hide V-NOC metadata in Markdown previews"

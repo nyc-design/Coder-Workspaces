@@ -1,6 +1,6 @@
 ---
 name: implementation-outline
-description: Outline a non-trivial function or endpoint as step comments in its body and agree that outline with the user before writing the code. Use before implementing or substantially rewriting a function, endpoint, or handler, and when the user asks for an outline, steps, or a procedure first.
+description: Prepare detailed step comments and a concise, linked Logic Review checklist for user approval before coding. Use before implementing or substantially rewriting a non-trivial function, endpoint or handler, and when the user asks for an outline, logic checklist, steps or a procedure first.
 ---
 
 # Implementation outline
@@ -17,13 +17,48 @@ Skip it for trivial code: single-expression helpers, accessors, pass-through wra
 
 1. Find the steps. If the project has a LikeC4 sequence detail view covering this function, take the steps from it (see the likec4-modeling skill). Otherwise derive them from the requirements and the surrounding code.
 2. Write the outline in place: the signature, the docstring, and the steps as comment lines in the body. Write no implementation yet, beyond whatever placeholder the language needs for the file to parse.
-3. Show the outline to the user and settle it with them. Do not write the implementation until they agree. Once they agree, set the stage marker to `OUTLINED`.
-4. Implement each step directly under its comment. Leave the comment where it is. When the code is written and its checks pass, set the stage marker to `IMPLEMENTED`.
-5. Report what was implemented against the agreed outline, including any step that changed along the way.
+3. Stub any missing helpers and outline the related functions together. Prepare one Logic Review per request flow as part of outlining, not a separate checklist per helper. Present the checklist first and link to the detailed comments.
+4. Keep the proposed outline at `STUB` until the user agrees. Resolve open decisions and get approval for the whole flow before implementing it. Then move the agreed functions to `OUTLINED` unless the project reserves that change for the user.
+5. Implement each step directly under its comment. Leave the comment where it is. Refresh the review links and run the project's checks before marking the code `IMPLEMENTED`.
+6. Report differences from the approved logic. Keep the checklist for later implementation review. A tour is not required to read or approve the proposal.
 
-When several functions belong to one task, outline all of them and settle them together rather than one round per function.
+If the run is unattended and nobody can answer (for example a task dispatched from a GitHub issue), include the outline and linked checklist in the PR for review after implementation. Never mark unapproved items as approved or invent answers to blocking questions.
 
-If the run is unattended and nobody can answer (for example a task dispatched from a GitHub issue), write the outline, implement it, and include the outline in the PR description so it can be reviewed there.
+## Logic Review
+
+Read the `vnoc` skill. In the task worktree, run `vnoc status` and verify the root. For this workflow, initialize a missing store with `vnoc init --markers off` when authorized by the project or user. Otherwise ask first and present the checklist in chat in the meantime. Never add source IDs.
+
+Use `vnoc show <path>::<qualified-name>` to find the entry point and its notes. Reuse its review rather than creating a duplicate. For a new review, run a command like:
+
+```sh
+vnoc doc new app/api/session_route.py::start_session --no-marker --title "Start session logic review" --author Coder
+```
+
+Edit the Markdown body at the returned path. Preserve the generated front matter and heading. Keep the note and its V-NOC metadata in version control with the outline, not in `.vnoc/local/`. Do not hand-create node directories. If V-NOC cannot resolve the entry point, explain the limitation and offer a file-level attachment instead of inventing a symbol.
+
+Write one short decision per row in request order. Group related comments by behavior, not by function count. Cover ownership, important branches, side effects, failure recovery and the result where relevant. Leave implementation mechanics in the code. Separate unresolved questions from the checkboxes. For example, this excerpt uses Markdown reference links so the paths stay out of the review text:
+
+```markdown
+A check approves the proposed logic, not its implementation. [Read the detailed outline][start_session].
+
+- [ ] Require an arcade the user owns with an online agent. [find_online_arcades()]
+- [ ] Select an emulator version with a compatible package. [find_release()] · [find_package()]
+
+**Open decision:** Should joining the network be a startup stage?
+
+[start_session]: ../../../../app/api/session_route.py#L48
+[find_online_arcades()]: ../../../../app/services/arcade_status.py#L7
+[find_release()]: ../../../../app/services/release_lookup.py#L11
+[find_package()]: ../../../../app/services/release_lookup.py#L21
+```
+
+Link the entry point and every named helper, including stubs. Resolve each with `vnoc --json find <name>` and match the exact path and qualified name, not the first search hit. Use distinct labels for ambiguous names. Resolve paths relative to the actual note and encode spaces. Check the definition inside the returned `lines` range because a decorator may come first. Comments are not calls, so a generated call tree can miss proposed helpers.
+
+Give the user the branch and note path. In a separate workspace, make the proposed stubs and note available together on the authorized feature branch before waiting for review. Tell the user to open the Markdown file, run **Tree Outline: Open Board Preview to the Side**, then **View: Lock Editor Group** in the board group. Follow links from the board, not V-NOC's rendered docs, which drop `#L` fragments. Use **File: Save All** after checking items. If the board is unavailable, use a locked Markdown preview and edit the boxes in source.
+
+Only the user approves logic. Record explicit chat approvals in the corresponding boxes. For changes made in another checkout, ask the user to share the saved revision or confirm approval in chat. Re-read the latest note before editing and reconcile concurrent changes. A partial review is not permission to implement. A checked row never means `IMPLEMENTED` or `REVIEWED`.
+
+After edits, resolve the links again and verify each target against the actual definition. Update only the reference definitions for line shifts. Run `vnoc check` as well, but do not rely on it to validate Markdown destinations. Keep the approved note after implementation.
 
 ## Outline format
 
@@ -71,7 +106,7 @@ The stages, in order:
 - `IMPLEMENTED`: the code is written under every step and its checks pass. The user has not reviewed it yet.
 - `REVIEWED`: the user has reviewed the implementation.
 
-Keep exactly one marker per function and move it forward by changing the stage word. Do not stack a line per stage, and do not use checkboxes.
+Keep exactly one marker per function and move it forward by changing the stage word. Do not stack a line per stage. Checkboxes belong only in the Logic Review document, never in source.
 
 Only the user moves a function to `REVIEWED`. Set it yourself only when they tell you they have reviewed that function. If you later change the code of a `REVIEWED` function, set it back to `IMPLEMENTED` and say so.
 
@@ -92,7 +127,7 @@ Do not hard-wrap docstrings or comments. Write each paragraph as one line and le
 
 Once the user has agreed an outline, its wording is theirs. Do not reword a step without saying so.
 
-If the implementation shows that a step is wrong, missing, or in the wrong order, say what needs to change and why, then change it. The same applies later when editing a function that already has an outline: keep its step comments, and name any step you add, remove, or reword.
+If a decision changes, explain why, update the outline and reopen only affected checklist rows. Preserve unrelated approvals and wait for renewed agreement before implementing the changed logic. The same applies later when editing a function that already has an outline: keep its step comments, and name any step you add, remove, or reword.
 
 ## Example
 
