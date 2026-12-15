@@ -19,9 +19,11 @@ async def start_session(body: StartSessionRequest, user_id: UserId) -> SessionDe
     ...
 ```
 
-The checklist shows why the Library call precedes the emulator check. Resolve the example links against the actual definitions.
+The purpose covers the whole request. The checklist excerpt shows why the Library call precedes the emulator check. Resolve the example links against the actual definitions.
 
 ```markdown
+**Purpose:** When a player presses Play, we check that their chosen arcade is online and that the emulator can use their games, save slot and settings. We reserve the save slot so another session can’t use it at the same time. We then queue the startup tasks and notify the Arcade Agent to fetch them. The player sees “starting” while the agent gets the game ready.
+
 A check approves the proposed logic, not implementation. [Read the outline][start_session].
 
 - [ ] Load the arcade from the database by `body.arcade_id` and `user_id`, then check its Redis channel for a subscriber. [find_online_arcades()]
