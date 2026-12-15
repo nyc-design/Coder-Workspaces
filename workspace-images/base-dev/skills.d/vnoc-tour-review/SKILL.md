@@ -7,6 +7,8 @@ description: Build a V-NOC tour in this agent workspace, commit it and push it, 
 
 The user is not watching this workspace. They will pull your branch and play the tour on the V-NOC canvas in their own workspace.
 
+For pre-implementation logic approval, use `implementation-outline` and its Tree Outline board instead of a tour. For a requested implementation review, read the entry point's Logic Review note if present. Compare the code with the approved rows and point out differences and unchecked decisions. Do not change approvals during a tour.
+
 1. Read the `vnoc-tour` skill and follow it, with the changes below. Skip its "It is on the V-NOC canvas" line, and do not use `vnoc tour where` or `vnoc tour go`, because nobody is reading the tour here.
 2. Work in your own worktree (`git-worktrees` skill). A tour of a change you made goes on that change's branch. A tour of existing code gets its own branch from the default branch, named `tour/<slug of the title>`, for example `tour/how-an-order-is-created`.
 3. If the project has no `.vnoc/` folder, run `vnoc init --markers off` before `vnoc tour start`, and commit `.vnoc/vnoc.toml` and `.vnoc/.gitignore` with the tour.
