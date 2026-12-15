@@ -1,6 +1,6 @@
 # Example: starting a session
 
-The proposed outline stays at `STUB` while the user reviews the flow.
+This excerpt stays at `STUB` while the user reviews the flow.
 
 ```python
 # STUB: start_session
@@ -8,27 +8,28 @@ The proposed outline stays at `STUB` while the user reviews the flow.
 async def start_session(body: StartSessionRequest, user_id: UserId) -> SessionDetails:
     """Starts a session using the choices in `body` on an arcade owned by `user_id`."""
 
-    # Find the requested arcade among the user's arcades and return 404 if the user does not own it.
+    # Query the database for the arcade matching `body.arcade_id` and `user_id`, and return 404 if none matches.
 
-    # Ask `find_online_arcades` whether the agent is online and return 409 if it cannot receive the start command.
+    # Ask `find_online_arcades` whether the agent subscribes to the arcade's Redis channel and return 409 if not, or 503 if Redis is unavailable.
 
-    # Select the requested emulator version or its default with `find_release` and return 422 if `find_package` finds no build for the arcade.
+    # Call the Library API with `get_games` for `user_id` and `body.game_ids`, return 404 for missing games and 422 for mixed platforms, and use the shared platform for the session.
+
+    # Load the emulator by `body.emulator_id` from the database, return 404 if missing and 422 if disabled or `find_platform_support` finds no support for the session platform.
 
     ...
 ```
 
-The corresponding note groups the first two checks. The line numbers illustrate the link format, not fixed targets.
+The checklist shows why the Library call precedes the emulator check. Resolve the example links against the actual definitions.
 
 ```markdown
 A check approves the proposed logic, not implementation. [Read the outline][start_session].
 
-- [ ] Require an arcade the user owns with an online agent. [find_online_arcades()]
-- [ ] Choose a compatible emulator release. [find_release()] · [find_package()]
-
-**Open decision:** Should the saved state's version take precedence over the default?
+- [ ] Load the arcade from the database by `body.arcade_id` and `user_id`, then check its Redis channel for a subscriber. [find_online_arcades()]
+- [ ] Fetch the user's games from the Library API by `body.game_ids` and use their shared platform for the session. [get_games()]
+- [ ] Load the emulator from the database by `body.emulator_id`. If enabled, find its `PlatformSupport` entry for the games' platform. [find_platform_support()]
 
 [start_session]: ../../../../app/api/session_route.py#L48
 [find_online_arcades()]: ../../../../app/services/arcade_status.py#L7
-[find_release()]: ../../../../app/services/release_lookup.py#L11
-[find_package()]: ../../../../app/services/release_lookup.py#L21
+[get_games()]: ../../../../app/services/library_client.py#L22
+[find_platform_support()]: ../../../../app/services/emulator_support.py#L9
 ```

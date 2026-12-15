@@ -14,7 +14,9 @@ Edit the returned Markdown body. Preserve the heading and front matter. Version 
 
 ## Make the flow scannable
 
-State that checks approve logic, not implementation. Write one short `- [ ]` decision per row in request order. Group related comments by behavior. Cover ownership, branches, side effects, recovery and the result where relevant. Put open decisions separately below the list.
+State that checks approve logic, not implementation. Trace the application's execution, not just its business rules. Write one short `- [ ]` row per operation or closely related pair. Name the input, where the code reads or writes data, and how the result drives the next step. For example, say “Load the user's arcade by `arcade_id`, then check its Redis channel for a subscriber,” not “Require an online arcade.”
+
+Follow the outline's order. Show branches, side effects, recovery and the returned result where relevant. Do not invent calls or data sources. List unresolved decisions separately below the flow.
 
 Link the detailed outline and named helpers, including stubs. Use Markdown reference links such as `[find_package()]` with definitions like `[find_package()]: ../../../../app/releases.py#L21` at the bottom. Give ambiguous methods distinct labels.
 
