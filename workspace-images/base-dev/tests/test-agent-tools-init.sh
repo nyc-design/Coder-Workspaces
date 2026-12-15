@@ -12,6 +12,9 @@ printf 'Image prompt\n' > "$fixture_root/prompts/20-image.txt"
 printf 'Base prompt\n\nImage prompt\n' > "$fixture_root/expected-prompt"
 printf 'Bundled skill\n' > "$fixture_root/image-skills/bundled/SKILL.md"
 
+readonly outline="$repo_root/workspace-images/base-dev/skills.d/implementation-outline"
+cp -R "$outline" "$fixture_root/image-skills/"
+
 # Rewrite baked-in inputs in scratch copies, never in the source or live paths.
 sed "s|/usr/local/share/workspace-prompts|$fixture_root/prompts|g" \
   "$repo_root/workspace-images/base-dev/init.d/11-agent-prompts.sh" \
@@ -42,6 +45,9 @@ for scenario in fresh preserved legacy; do
     }
     cmp "$fixture_root/expected-prompt" "$home/.coder/AGENTS.md"
     cmp "$fixture_root/image-skills/bundled/SKILL.md" "$home/.agents/skills/bundled/SKILL.md"
+    for file in SKILL.md logic-review.md examples.md; do
+      cmp "$outline/$file" "$home/.coder/skills/implementation-outline/$file"
+    done
     for provider in .claude/CLAUDE.md .codex/AGENTS.md .gemini/GEMINI.md .qwen/QWEN.md; do
       if [[ "$scenario" == preserved && "$provider" == .qwen/QWEN.md ]]; then
         [[ ! -L "$home/$provider" ]]
