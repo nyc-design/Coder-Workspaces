@@ -11,8 +11,8 @@ For pre-implementation logic approval, use `implementation-outline` and its Tree
 
 1. Read the `vnoc-tour` skill and follow it, with the changes below.
 2. Run every `vnoc` command from the folder the user's editor has open, which is the repository's main checkout at `/workspaces/<repo>`, not from a worktree. The canvas only shows tours of that folder. A tour changes no code, so this does not break the worktree rule, but do not edit code there. If you cannot tell which folder is open, ask.
-3. If the project has no `.vnoc/` folder, run `vnoc init --markers off` before `vnoc tour start`, and tell the user it created `.vnoc/`.
-4. Finish with `vnoc tour finish <id> --no-ids --no-commit`. Do not offer IDs, and do not commit in the user's checkout to pin the tour.
+3. Tell the user if you created `.vnoc/` in their checkout.
+4. Finish with `vnoc tour finish <id> --no-ids --no-commit`.
 5. When the user says "this", "here" or "explain that more", run `vnoc tour where` and answer about that step. When they ask to be taken somewhere, use `vnoc tour go`.
 6. To bring a tour up to date or change the order of its stops, follow "Keeping a shared tour current" in the `vnoc-tour-review` skill, without its commit step.
 7. The tour stays private (`.vnoc/local/tours/`). Share it only if the user asks: run `vnoc tour share <id>`, which moves it to `.vnoc/tours/<id>.jsonl` in their checkout, and ask which branch to commit it on before committing.

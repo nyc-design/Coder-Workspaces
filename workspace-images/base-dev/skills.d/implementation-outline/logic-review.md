@@ -2,7 +2,7 @@
 
 ## Attach one Markdown note to the entry point
 
-Read the `vnoc` skill. Run `vnoc status` in the task worktree and verify the root. If the store is missing, use `vnoc init --markers off` only when authorized. Otherwise ask first and show the checklist in chat meanwhile.
+Run `vnoc status` in the task worktree and verify the root before creating the review.
 
 Find the entry point and existing notes with `vnoc show <path>::<qualified-name>`. Reuse its Logic Review. If the symbol is unavailable, offer a file attachment instead. For a new review:
 
@@ -10,7 +10,7 @@ Find the entry point and existing notes with `vnoc show <path>::<qualified-name>
 vnoc doc new app/api/session_route.py::start_session --no-marker --title "Start session logic review" --author Coder
 ```
 
-Edit the returned Markdown body. Preserve the heading and front matter. Version the note and generated metadata with the outline, never under `.vnoc/local/`. Do not create node directories by hand or add source IDs.
+Edit the returned Markdown body. Preserve the heading and front matter. Version the note and generated metadata with the outline, never under `.vnoc/local/`. Do not create node directories by hand.
 
 ## Make the flow scannable
 
