@@ -33,6 +33,7 @@ This repository builds the Coder workspace images, the workspace templates and t
 - `base-dev` has no browser on purpose. Browser tools belong in `vite-dev`.
 - The `coder-agents-config` sync only adds and updates. Removing an item from a file does not remove it from Coder.
 - Secrets are never baked into an image or committed.
+- Keep Logic Review instructions in the local `implementation-outline` skill. The upstream V-NOC skills refresh on install, so put tour-specific guidance in the local wrappers.
 
 ## Tests
 
