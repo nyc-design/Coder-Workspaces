@@ -1,6 +1,6 @@
 ---
 name: coder-subagents
-description: Rules for spawning child agents with spawn_agent in Coder Agents. A chat may have at most two subagents unless the user approves more, and every subagent runs on the model the user named, if they named one. Read before the first spawn_agent call in a chat, and whenever the user names a model for subagents.
+description: Rules for spawning child agents with spawn_agent in Coder Agents. A chat may have at most two subagents unless the user approves more, and every subagent runs on the default model unless the user named another; ask the user before choosing any other model yourself. Read before the first spawn_agent call in a chat, and whenever the user names a model for subagents.
 ---
 
 # Using subagents in Coder Agents
@@ -17,7 +17,11 @@ A chat may have at most two subagents in total. Subagents you have finished with
 
 If the task would really benefit from more than two, ask the user before spawning the third. Say how many subagents you want, what each would do, and why two are not enough. For example: "I'd like a third subagent to run the Safari probe while the other two finish the API and the tests. May I?" Wait for the answer. The user's approval raises the limit to the number they approved, for this chat only.
 
-## 3. Use the model the user named
+## 3. Use the default model unless the user named one
+
+On every `spawn_agent` call, leave out `model_config_id` and `reasoning_effort` so the configured default applies, unless the user named a model or an effort. Your own preference does not count as the user naming a model. Neither does a model you saw in a project memory, another chat or an earlier task.
+
+If you think a different model would serve the task better, ask the user before spawning, and name the model and the reason. For example: "The subagent default is GPT-6.2 Sol. May I run this long cross-file review on Claude Opus 5 instead?" Wait for the answer, and use the default if the user declines.
 
 When the user names a model for subagents, every `spawn_agent` call in the chat must pass that model, including calls made long after the instruction. Examples of such instructions are "use Sonnet for subagents" or "run the subagents on GPT-6.2 Sol at low effort".
 
@@ -26,7 +30,7 @@ When the user names a model for subagents, every `spawn_agent` call in the chat 
 3. If several entries match, ask which one. For example, "GPT-6.2" matches both "GPT-6.2 Astra" and "GPT-6.2 Sol".
 4. If nothing matches, tell the user and list the closest entries. Never fall back to the default model without saying so.
 
-Keep using that model until the user names another one. When the user has not named a model, leave out `model_config_id` so the configured default applies.
+Keep using that model until the user names another one.
 
 A message from a parent agent counts as the user's instruction for the subagents of that chat. A subagent cannot spawn its own subagents.
 
