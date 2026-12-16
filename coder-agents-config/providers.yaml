@@ -29,7 +29,7 @@ providers:
   # and anthropic/ through the Anthropic API key.
   - name: anthropic
     type: anthropic
-    display_name: OmniRoute Anthropic Gateway
+    display_name: Claude Subscription (OmniRoute)
     base_url: https://llm.tapiavala.com
     api_keys:
       - ${LLM_GATEWAY_API_KEY}
@@ -38,7 +38,7 @@ providers:
   # Keep metered models separate from the subscription in Coder's model picker.
   - name: anthropic-api-credits
     type: anthropic
-    display_name: Anthropic API Credits
+    display_name: Claude AI Credits (OmniRoute)
     base_url: https://llm.tapiavala.com
     api_keys:
       - ${LLM_GATEWAY_API_KEY}
@@ -48,7 +48,7 @@ providers:
   # end-to-end through Headroom and OmniRoute.
   - name: openai
     type: openai
-    display_name: OmniRoute OpenAI Gateway
+    display_name: ChatGPT Subscription (OmniRoute)
     base_url: https://llm.tapiavala.com/v1
     api_keys:
       - ${LLM_GATEWAY_API_KEY}
