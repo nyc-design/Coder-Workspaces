@@ -579,7 +579,7 @@ class SyncOrganizationSystemPromptTests(SyncTestCase):
         # Organization-scoped resources (MCP servers, skills) are described only in the organization prompt.
         deployment = (SYNC.parent / "deployment-system-prompt.txt").read_text()
         organization = (SYNC.parent / "organization-system-prompt.txt").read_text()
-        for reference in ("project memory", "headroom__headroom_retrieve", "workspace-creation"):
+        for reference in ("project memory", "mcp__headroom__headroom_retrieve", "workspace-creation"):
             self.assertNotIn(reference, deployment)
             self.assertIn(reference, organization)
 

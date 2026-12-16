@@ -10,7 +10,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
+from mcp.client.streamable_http import create_mcp_http_client, streamable_http_client
 
 
 captured = []
@@ -19,9 +19,14 @@ captured = []
 class Upstream(BaseHTTPRequestHandler):
     def do_POST(self):
         captured.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
-        response = {"id": "resp_test", "object": "response", "status": "completed",
-                    "output": [], "usage": {"input_tokens": 1, "output_tokens": 1,
-                                             "total_tokens": 2}}
+        if self.path.endswith("/messages"):
+            response = {"id": "msg_test", "type": "message", "role": "assistant", "model": "claude",
+                        "content": [{"type": "text", "text": "ok"}], "stop_reason": "end_turn",
+                        "usage": {"input_tokens": 1, "output_tokens": 1}}
+        else:
+            response = {"id": "resp_test", "object": "response", "status": "completed",
+                        "output": [], "usage": {"input_tokens": 1, "output_tokens": 1,
+                                                 "total_tokens": 2}}
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
@@ -31,10 +36,28 @@ class Upstream(BaseHTTPRequestHandler):
         pass
 
 
-def post(body):
+def assert_data_preserved(sent, original, label):
+    """Assert an excluded tool's output kept all its data and has no retrieval marker.
+
+    Headroom 0.46 still applies lossless folds to excluded tools, such as JSON
+    whitespace minification, so equality is checked on parsed JSON when possible.
+    """
+    assert "<<ccr:" not in sent and "hash=" not in sent, label
+    try:
+        assert json.loads(sent) == json.loads(original), label
+    except json.JSONDecodeError:
+        assert sent == original, label
+
+
+# Coder registers the bridge under MCP slug "mcp", so chatd advertises this name.
+RETRIEVE_TOOL = "mcp__headroom__headroom_retrieve"
+
+
+def post(body, path="/v1/responses", headers=None):
     request = urllib.request.Request(
-        "http://127.0.0.1:18788/v1/responses", data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json", "Authorization": "Bearer test-only"})
+        "http://127.0.0.1:18788" + path, data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json",
+                 **(headers or {"Authorization": "Bearer test-only"})})
     with urllib.request.urlopen(request, timeout=30) as response:
         response.read()
     return captured[-1]
@@ -46,36 +69,49 @@ def payload(name, content, kind="function_call", stream=False):
     return {"model": "gpt-4.1", "stream": stream,
             "input": [{"role": "user", "content": "Summarize the tool results"}, call,
                       {"type": kind + "_output", "call_id": "call_test", "output": content}],
-            "tools": [{"type": "function", "name": "headroom__headroom_retrieve",
+            "tools": [{"type": "function", "name": RETRIEVE_TOOL,
                        "parameters": {"type": "object", "properties": {"hash": {"type": "string"}}}}]}
 
 
+def anthropic_payload(name, content):
+    """Return a Messages request shaped like Coder's fantasy client sends it."""
+    return {"model": "claude-sonnet-4-5", "max_tokens": 100,
+            "messages": [{"role": "user", "content": [{"type": "text", "text": "Summarize the tool results"}]},
+                         {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_test", "name": name, "input": {}}]},
+                         {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_test",
+                                                       "content": [{"type": "text", "text": content}]}]}],
+            "tools": [{"name": name, "input_schema": {"type": "object"}},
+                      {"name": RETRIEVE_TOOL, "input_schema": {"type": "object", "properties": {"hash": {"type": "string"}}}}]}
+
+
 async def retrieve(hash_key):
-    async with streamablehttp_client("http://127.0.0.1:8788/mcp", headers={"Authorization": "Bearer " + os.environ["HEADROOM_MCP_SECRET"]}) as (read, write, _):
+    http_client = create_mcp_http_client(headers={"Authorization": "Bearer " + os.environ["HEADROOM_MCP_SECRET"]})
+    async with http_client, streamable_http_client("http://127.0.0.1:8788/mcp", http_client=http_client) as (read, write, *_):
         async with ClientSession(read, write) as session:
             await session.initialize()
             tools = await session.list_tools()
-            assert "headroom_retrieve" in {tool.name for tool in tools.tools}
-            assert tools.tools[0].annotations.readOnlyHint
-            missing = await session.call_tool("headroom_retrieve", {"hash": "000000000000"})
-            assert missing.isError, missing
-            rejected = await session.call_tool("headroom_retrieve", {})
-            assert rejected.isError, rejected
-            queried = await session.call_tool("headroom_retrieve", {"hash": hash_key, "query": "Build"})
-            assert not queried.isError, queried
-            result = await session.call_tool("headroom_retrieve", {"hash": hash_key})
-            assert not result.isError, result
+            assert [tool.name for tool in tools.tools] == ["headroom__headroom_retrieve"]
+            assert tools.tools[0].annotations.read_only_hint
+            missing = await session.call_tool("headroom__headroom_retrieve", {"hash": "000000000000"})
+            assert missing.is_error, missing
+            rejected = await session.call_tool("headroom__headroom_retrieve", {})
+            assert rejected.is_error, rejected
+            queried = await session.call_tool("headroom__headroom_retrieve", {"hash": hash_key, "query": "Build"})
+            assert not queried.is_error, queried
+            result = await session.call_tool("headroom__headroom_retrieve", {"hash": hash_key})
+            assert not result.is_error, result
             return json.loads(result.content[0].text)
 
 
 def main():
     mock = HTTPServer(("127.0.0.1", 18789), Upstream)
     threading.Thread(target=mock.serve_forever, daemon=True).start()
-    env = dict(os.environ, OPENAI_TARGET_API_URL="http://127.0.0.1:18789")
+    env = dict(os.environ, OPENAI_TARGET_API_URL="http://127.0.0.1:18789",
+               ANTHROPIC_TARGET_API_URL="http://127.0.0.1:18789")
     with open("/tmp/headroom-integration.log", "w") as log:
         proxy = subprocess.Popen([
             "python", "/opt/headroom/docker-entrypoint.py", "--host", "127.0.0.1", "--port", "18788",
-            "--no-ccr-inject-tool", "--disable-kompress", "--no-rate-limit"],
+            "--disable-kompress", "--no-rate-limit"],
             env=dict(env, HEADROOM_PROXY_URL="http://127.0.0.1:18788"), stdout=log, stderr=log)
         try:
             for _ in range(120):
@@ -119,14 +155,15 @@ def main():
                 for kind in ("function_call",):
                     body = payload(name, report, kind)
                     forwarded = post(body)
-                    assert forwarded["input"] == body["input"], (name, kind)
+                    assert forwarded["input"][:-1] == body["input"][:-1], (name, kind)
+                    assert_data_preserved(forwarded["input"][-1]["output"], report, (name, kind))
                     assert forwarded["tools"] == body["tools"], "Phantom tool injected"
-            print(f"PASS: {len(exclusions)} excluded tools preserved in native Coder function-call format", flush=True)
+            print(f"PASS: {len(exclusions)} excluded tools kept their data with no retrieval marker", flush=True)
 
             for size in (408, 16384):
                 for stream in (False, True):
                     body = payload("wait_agent", (report * 3)[:size], stream=stream)
-                    assert post(body)["input"] == body["input"]
+                    assert_data_preserved(post(body)["input"][-1]["output"], (report * 3)[:size], (size, stream))
             print("PASS: streaming and nonstreaming agent reports preserved", flush=True)
 
             original = json.dumps([{"id": i, "status": "ok", "details": "Build evidence. " * 50}
@@ -147,10 +184,26 @@ def main():
             content = recovered.get("original_content", recovered.get("content"))
             assert content, recovered
             assert json.loads(content) == json.loads(original), "Retrieved original differs"
-            body = payload("headroom__headroom_retrieve", json.dumps(recovered))
-            assert post(body)["input"] == body["input"]
+            body = payload(RETRIEVE_TOOL, json.dumps(recovered))
+            assert_data_preserved(post(body)["input"][-1]["output"], json.dumps(recovered), "retrieve")
             print(f"PASS: ordinary output compressed {len(original)} -> {len(compressed)} bytes; "
                   "MCP recovered proxy content and its result stayed intact", flush=True)
+
+            # Coder's Anthropic client always sends tool_result content as a list of
+            # text blocks; 0.27.0 skipped that shape, so Claude got no compression.
+            anthropic_headers = {"x-api-key": "test-only", "anthropic-version": "2023-06-01"}
+            for name, should_compress in (("execute", True), ("read_memory", False)):
+                body = anthropic_payload(name, original)
+                forwarded = post(body, "/v1/messages", anthropic_headers)
+                sent = forwarded["messages"][-1]["content"][0]["content"]
+                sent_text = sent if isinstance(sent, str) else "".join(b.get("text", "") for b in sent)
+                if should_compress:
+                    assert "<<ccr:" in sent_text and len(sent_text) < len(original), (name, len(sent_text))
+                else:
+                    assert_data_preserved(sent_text, original, name)
+                assert sorted(t["name"] for t in forwarded["tools"]) == sorted(t["name"] for t in body["tools"]), \
+                    "Phantom tool injected on the Anthropic route"
+            print("PASS: Anthropic list-form tool results compressed, read_memory excluded, no phantom tool", flush=True)
         finally:
             proxy.terminate()
             proxy.wait(timeout=15)
