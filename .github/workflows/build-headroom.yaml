@@ -12,7 +12,8 @@ on:
       - "host-services/headroom/**"
       - ".github/workflows/build-headroom.yaml"
   workflow_dispatch:
-  # Pick up upstream :latest updates even when this thin adapter is unchanged.
+  # Rebuild weekly for base-image security updates; check-upstream-releases.yaml
+  # bumps the pinned PyPI release and dispatches this workflow.
   schedule:
     - cron: "23 5 * * 1"
 

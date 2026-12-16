@@ -3,22 +3,22 @@ import os
 import secrets
 import uvicorn
 import httpx
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from starlette.responses import JSONResponse
 
-mcp = FastMCP(
-    "headroom", host="0.0.0.0", port=8788,
-    stateless_http=True, json_response=True,
-    instructions="Use headroom_retrieve to recover original content from Headroom compression markers. Pass only the hash, not the entire marker. Delegation reports are preserved by the proxy.",
-    transport_security=TransportSecuritySettings(
-        allowed_hosts=["llm.tapiavala.com", "headroom:8788", "localhost:8788", "127.0.0.1:8788"],
-        allowed_origins=["https://llm.tapiavala.com"],
-    ),
+# Coder names MCP tools "<slug>__<tool>". With slug "mcp" this tool becomes
+# mcp__headroom__headroom_retrieve, a name the proxy recognises as the client's
+# retrieval tool, so it does not inject a second, phantom headroom_retrieve.
+TOOL_NAME = "headroom__headroom_retrieve"
+
+mcp = MCPServer(
+    "headroom",
+    instructions="Use the retrieve tool to recover original content from Headroom compression markers. Pass only the hash, not the entire marker. Delegation reports are preserved by the proxy.",
 )
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False))
+@mcp.tool(name=TOOL_NAME, annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False))
 async def headroom_retrieve(hash: str, query: str | None = None) -> dict:
     """Recover the original behind <<ccr:HASH,...>> or hash=HASH. Optionally search with query."""
     payload = {"hash": hash}
@@ -62,5 +62,11 @@ class BearerAuth:
 secret = os.environ.get("HEADROOM_MCP_SECRET", "")
 if not secret.strip():
     raise SystemExit("HEADROOM_MCP_SECRET is required")
-uvicorn.run(BearerAuth(mcp.streamable_http_app(), secret), host="0.0.0.0", port=8788,
-            proxy_headers=False)
+app = mcp.streamable_http_app(
+    stateless_http=True, json_response=True, host="0.0.0.0",
+    transport_security=TransportSecuritySettings(
+        allowed_hosts=["llm.tapiavala.com", "headroom:8788", "localhost:8788", "127.0.0.1:8788"],
+        allowed_origins=["https://llm.tapiavala.com"],
+    ),
+)
+uvicorn.run(BearerAuth(app, secret), host="0.0.0.0", port=8788, proxy_headers=False)
