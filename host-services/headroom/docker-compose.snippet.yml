@@ -17,7 +17,7 @@ services:
       CLOUDCODE_TARGET_API_URL: http://omniroute:20128
       HEADROOM_SMART_CRUSHER_COMPACTION: 'false'
       HEADROOM_CCR_SQLITE_PATH: /data/ccr_store.db
-      HEADROOM_EXCLUDE_TOOLS: spawn_agent,wait_agent,message_agent,interrupt_agent,list_agents,list_subagent_models,close_agent,headroom_retrieve,headroom__headroom_retrieve,mcp__headroom__headroom_retrieve
+      HEADROOM_EXCLUDE_TOOLS: spawn_agent,wait_agent,message_agent,interrupt_agent,list_agents,list_subagent_models,close_agent,read_memory,read_skill,read_skill_file,headroom_retrieve,headroom__headroom_retrieve,mcp__headroom__headroom_retrieve
       HEADROOM_MCP_SECRET: ${HEADROOM_MCP_SECRET:?HEADROOM_MCP_SECRET is required}
       HEADROOM_PROXY_URL: http://127.0.0.1:8787
     volumes:

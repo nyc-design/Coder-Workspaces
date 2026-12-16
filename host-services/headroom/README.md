@@ -57,6 +57,12 @@ These names come from Coder's `coderd/x/chatd/subagent.go` and
 `subagent_catalog.go`; chatd uses named function tools, which the upstream
 Headroom exclusion path already supports.
 
+The list also protects chatd's read tools `read_memory`, `read_skill` and
+`read_skill_file`. The model calls them to get exactly that text, so a
+compressed result only forces a `headroom__headroom_retrieve` turn. For example,
+without the exclusion a memory's `body` field reached Codex models as a bare
+`<<ccr:...>>` marker, and the model retrieved it every time.
+
 `HEADROOM_SMART_CRUSHER_COMPACTION=false` disables the 0.27.0 document compactor.
 That path emits opaque string references whose originals are absent from its CCR
 store. SmartCrusher sampling still compresses output and stores originals under
@@ -153,7 +159,7 @@ image from an explicitly pulled upstream digest and tests the packaged superviso
 and adapter with a mock
 model endpoint. No real model API calls are made. Set `HEADROOM_SKIP_BUILD=1`
 and optionally `HEADROOM_TEST_IMAGE=<tag>` to retest an already built image.
-Tests cover all ten native tool exclusions, streaming/nonstreaming reports,
+Tests cover every tool named in `HEADROOM_EXCLUDE_TOOLS`, streaming/nonstreaming reports,
 ordinary `execute` compression, HTTP MCP retrieval/query/missing-hash errors,
 invalid arguments, and preservation of retrieved results on the next request.
 Container tests exercise the real image PID 1 and healthcheck: SIGTERM, SIGINT,
