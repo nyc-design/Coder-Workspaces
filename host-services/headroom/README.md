@@ -10,15 +10,22 @@ image: it does not build images or mount source code.
 **`ghcr.io/nyc-design/headroom:latest`** follows agentmemory's packaging pattern:
 one derived image, one container, a proxy and a authenticated HTTP MCP bridge. The
 Dockerfile extends `ghcr.io/chopratejas/headroom:latest` and copies three small
-runtime files. It does not fork, patch, reinstall, or vendor upstream Headroom.
-The validated upstream baseline is Headroom 0.27.0, whose retrieval MCP server
-has no native HTTP transport; `mcp-http-bridge.py` adapts its installed FastMCP
-SDK to Streamable HTTP and delegates retrieval to the proxy.
+runtime files. Upstream stopped publishing images after 0.27.0 while PyPI kept
+releasing, so the Dockerfile also installs the pinned `headroom-ai` release
+(`ARG HEADROOM_VERSION`, currently 0.46.0) with upstream's own image extras. It
+does not fork, patch, or vendor Headroom code. `check-upstream-releases.yaml`
+bumps the pin daily from PyPI and dispatches this image's build.
+`mcp-http-bridge.py` adapts the installed MCP SDK 2.x `MCPServer` to Streamable
+HTTP and delegates retrieval to the proxy.
+
+Version 0.27.0 skipped Anthropic `tool_result` content sent as a list of text
+blocks. Coder's Anthropic client always sends that shape, so Claude and Alibaba
+models got no compression at all; 0.46.0 compresses it.
 
 `.github/workflows/build-headroom.yaml` builds and tests on native AMD64 and
 ARM64 runners, publishes per-architecture digests, and merges GHCR `latest` and
 `sha-<7-char-commit>` tags. It runs on relevant main-branch changes, manual
-dispatch, and weekly (Monday 05:23 UTC) to pick up upstream changes. Pull requests and feature-branch manual dispatches run tests
+dispatch, and weekly (Monday 05:23 UTC) to pick up base-image updates. Pull requests and feature-branch manual dispatches run tests
 without publishing; registry login, image pushes, and manifest/retention jobs are
 restricted to `main`. Each native
 job pulls upstream, tests the built image, and pins its publication build to the
@@ -59,11 +66,11 @@ Headroom exclusion path already supports.
 
 The list also protects chatd's read tools `read_memory`, `read_skill` and
 `read_skill_file`. The model calls them to get exactly that text, so a
-compressed result only forces a `headroom__headroom_retrieve` turn. For example,
+compressed result only forces a `mcp__headroom__headroom_retrieve` turn. For example,
 without the exclusion a memory's `body` field reached Codex models as a bare
 `<<ccr:...>>` marker, and the model retrieved it every time.
 
-`HEADROOM_SMART_CRUSHER_COMPACTION=false` disables the 0.27.0 document compactor.
+`HEADROOM_SMART_CRUSHER_COMPACTION=false` disables the document compactor.
 That path emits opaque string references whose originals are absent from its CCR
 store. SmartCrusher sampling still compresses output and stores originals under
 working retrieval hashes. Other compression strategies remain enabled.
@@ -75,22 +82,29 @@ settings: the installed proxy CLI does not read them.
 
 ## Actual retrieval in Coder Agents
 
-The packaged MCP bridge exposes only `headroom_retrieve` over
+The packaged MCP bridge exposes only `headroom__headroom_retrieve` over
 Streamable HTTP at `https://llm.tapiavala.com/mcp`. It forwards retrieval to
 `http://127.0.0.1:8787/v1/retrieve`, so it reads the same cache used by compression.
 It has no local compression store and no access to workspace files.
 
-The central MCP entry uses slug `headroom`, `enabled: true`, and
-`availability: force_on`. Coder prefixes the tool as
-`headroom__headroom_retrieve`. Proxy-side synthetic tool injection is disabled
-with `--no-ccr-inject-tool`; only Coder's registered tool is advertised.
+The central MCP entry uses slug `mcp`, `enabled: true`, and
+`availability: force_on`. Coder names tools `<slug>__<tool>`, so chatd exposes
+`mcp__headroom__headroom_retrieve`. Headroom 0.46.0 removed
+`--no-ccr-inject-tool` and injects its own `headroom_retrieve` unless the request
+already carries a tool it recognises. That name is one of its recognised
+aliases, so only Coder's tool is advertised. The old `headroom` slug stays in
+`mcp-servers.yaml` with `enabled: false`, because the sync never deletes servers.
 
 For `<<ccr:abc123,string,408B>>`, call the tool with `{"hash":"abc123"}`.
 An optional `query` searches the original. Missing/expired hashes return a tool
 error. The proxy cache is stored at `/data/ccr_store.db` on `headroom-data`; entries
 retain the upstream default 30-minute TTL.
 
-Neither port is published directly on the host. Traefik routes `/mcp` and its
+Neither port is published directly on the host. Headroom 0.46.0 refuses to bind
+`0.0.0.0` without `HEADROOM_PROXY_TOKEN`, a header Coder's providers cannot send,
+so the image sets `HEADROOM_ALLOW_UNAUTHENTICATED_BIND=1`. That keeps the 0.27.0
+exposure: Traefik is the public boundary and OmniRoute validates API keys.
+Traefik routes `/mcp` and its
 subpaths to port 8788 with explicit priority 100 and service `headroom-mcp`.
 The model-path allowlist router explicitly selects service `headroom` (8787),
 priority 10; its provider credential forwarding/authentication is unchanged.
@@ -171,6 +185,10 @@ the other architecture's native tests; GHCR publication, host networking,
 Watchtower, and a real Coder chat still require deployment validation.
 
 ### Recorded local result
+
+On December 16, 2026, the native ARM64 image passed the full suite with
+Headroom 0.46.0 and MCP SDK 2.3.0, including the Anthropic list-form
+compression and no-phantom-tool checks.
 
 On September 10, 2026, the native ARM64 derived image passed the full suite with
 Headroom 0.27.0 and MCP SDK 1.28.0. Ordinary output shrank from 84,290 to 2,569

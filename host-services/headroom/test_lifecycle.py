@@ -20,9 +20,10 @@ def wait_exit(name, expected):
 def run_case(case):
     name = "headroom-test-" + uuid.uuid4().hex[:10]
     try:
+        # The sigterm case also passes the flag 0.46 removed, as old host Compose files do.
         docker("run", "-d", "--name", name, "--health-interval=1s", "--health-start-period=1s",
                "--health-retries=1", "-e", "HEADROOM_MCP_SECRET=headroom-integration-test-only", image, "--host", "0.0.0.0", "--port", "8787",
-               "--no-ccr-inject-tool", "--disable-kompress", "--no-rate-limit")
+               "--disable-kompress", "--no-rate-limit", *(["--no-ccr-inject-tool"] if case == "sigterm" else []))
         for _ in range(120):
             state = json.loads(docker("inspect", "--format", "{{json .State}}", name).stdout)
             assert state["Running"], docker("logs", name).stdout

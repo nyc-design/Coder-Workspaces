@@ -19,10 +19,14 @@ def main():
     global stopping
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, request_stop)
+    # Headroom 0.46 removed --no-ccr-inject-tool and exits on unknown flags. Host
+    # Compose files written for 0.27 still pass it, and Watchtower can roll the
+    # image out before they are edited, so drop it instead of crash-looping.
+    proxy_args = [arg for arg in sys.argv[1:] if arg != "--no-ccr-inject-tool"]
     result = 0
     try:
         for command in (
-            ["headroom", "proxy", *sys.argv[1:]],
+            ["headroom", "proxy", *proxy_args],
             [sys.executable, "/opt/headroom/mcp-http-bridge.py"],
         ):
             if stopping:
