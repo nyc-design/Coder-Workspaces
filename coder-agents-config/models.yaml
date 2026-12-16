@@ -185,54 +185,6 @@ models:
           reasoning_summary: auto
 
   - provider: openai
-    model: cliproxy-codex/gpt-6.2-astra
-    display_name: GPT-6.2 Astra — CLIProxyAPI Codex
-    enabled: true
-    is_default: false
-    context_limit: 400000
-    compression_threshold: 80
-    model_config:
-      openai_config:
-        use_responses_api: true
-      reasoning_effort:
-        default: medium
-        max: max
-      cost:
-        input_price_per_million_tokens: "8"
-        output_price_per_million_tokens: "40"
-        cache_read_price_per_million_tokens: "0.4"
-        cache_write_price_per_million_tokens: "10"
-      provider_options:
-        openai:
-          store: false
-          web_search_enabled: true
-          reasoning_summary: auto
-
-  - provider: openai
-    model: cliproxy-codex/gpt-6.1-sol
-    display_name: GPT-6.1 Sol — CLIProxyAPI Codex
-    enabled: true
-    is_default: false
-    context_limit: 400000
-    compression_threshold: 60
-    model_config:
-      openai_config:
-        use_responses_api: true
-      reasoning_effort:
-        default: high
-        max: max
-      cost:
-        input_price_per_million_tokens: "2"
-        output_price_per_million_tokens: "10"
-        cache_read_price_per_million_tokens: "0.1"
-        cache_write_price_per_million_tokens: "2.5"
-      provider_options:
-        openai:
-          store: false
-          web_search_enabled: true
-          reasoning_summary: auto
-
-  - provider: openai
     model: cliproxy-codex/gpt-6.1-terra
     display_name: GPT-6.1 Terra — CLIProxyAPI Codex
     enabled: true
@@ -250,29 +202,6 @@ models:
         output_price_per_million_tokens: "5"
         cache_read_price_per_million_tokens: "0.05"
         cache_write_price_per_million_tokens: "1.25"
-      provider_options:
-        openai:
-          store: false
-          web_search_enabled: true
-          reasoning_summary: auto
-
-  - provider: openai
-    model: cliproxy-codex/gpt-5.6-luna
-    display_name: GPT-5.6 Luna — CLIProxyAPI Codex
-    enabled: true
-    is_default: false
-    context_limit: 256000
-    compression_threshold: 80
-    model_config:
-      openai_config:
-        use_responses_api: true
-      reasoning_effort:
-        default: medium
-        max: max
-      cost:
-        input_price_per_million_tokens: "1"
-        output_price_per_million_tokens: "6"
-        cache_read_price_per_million_tokens: "0.1"
       provider_options:
         openai:
           store: false
