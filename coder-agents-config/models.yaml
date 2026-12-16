@@ -114,7 +114,7 @@ models:
 
   # ── Anthropic API credits (manual selection) ─────────────────────────────
 
-  - provider: anthropic
+  - provider: anthropic-api-credits
     model: anthropic/claude-fable-5-2
     display_name: Claude Fable 5.2 — Anthropic API
     enabled: true
@@ -135,7 +135,7 @@ models:
           send_reasoning: true
           web_search_enabled: true
 
-  - provider: anthropic
+  - provider: anthropic-api-credits
     model: anthropic/claude-opus-5-5
     display_name: Claude Opus 5.5 — Anthropic API
     enabled: true
@@ -151,29 +151,6 @@ models:
         output_price_per_million_tokens: "20"
         cache_read_price_per_million_tokens: "0.2"
         cache_write_price_per_million_tokens: "5"
-      provider_options:
-        anthropic:
-          send_reasoning: true
-          web_search_enabled: true
-
-  # ── Kiro (OmniRoute Anthropic-Compatible) ───────────────────────────────
-
-  - provider: anthropic
-    model: kiro/claude-sonnet-4.5
-    display_name: Kiro — Claude Sonnet 4.5 (Free)
-    enabled: true
-    is_default: false
-    context_limit: 200000
-    compression_threshold: 30
-    model_config:
-      reasoning_effort:
-        default: high
-        max: max
-      cost:
-        input_price_per_million_tokens: "0"
-        output_price_per_million_tokens: "0"
-        cache_read_price_per_million_tokens: "0"
-        cache_write_price_per_million_tokens: "0"
       provider_options:
         anthropic:
           send_reasoning: true
@@ -349,61 +326,6 @@ models:
   # ── Free / bundled OpenAI-compatible routes (Chat Completions API) ─────────
 
   - provider: openai-compat
-    model: free-tier
-    display_name: OmniRoute Combo - Free Tier
-    enabled: true
-    is_default: false
-    context_limit: 200000
-    compression_threshold: 30
-    model_config:
-      reasoning_effort:
-        default: medium
-        max: max
-      cost:
-        input_price_per_million_tokens: "0"
-        output_price_per_million_tokens: "0"
-        cache_read_price_per_million_tokens: "0"
-      provider_options:
-        openai-compat:
-          reasoning_summary: auto
-
-  - provider: openai-compat
-    model: groq/qwen/qwen3-32b
-    display_name: Groq — Qwen3 32B
-    enabled: true
-    is_default: false
-    context_limit: 131072
-    compression_threshold: 30
-    model_config:
-      reasoning_effort:
-        default: medium
-        max: max
-      cost:
-        input_price_per_million_tokens: "0.29"
-        output_price_per_million_tokens: "0.59"
-      provider_options:
-        openai-compat:
-          reasoning_summary: auto
-
-  - provider: openai-compat
-    model: cerebras/zai-glm-4.7
-    display_name: Cerebras — GPT-OSS 120B
-    enabled: true
-    is_default: false
-    context_limit: 131072
-    compression_threshold: 30
-    model_config:
-      reasoning_effort:
-        default: medium
-        max: max
-      cost:
-        input_price_per_million_tokens: "0.35"
-        output_price_per_million_tokens: "0.75"
-      provider_options:
-        openai-compat:
-          reasoning_summary: auto
-
-  - provider: openai-compat
     model: codestral/codestral-latest
     display_name: Codestral — Latest
     enabled: true
@@ -417,26 +339,6 @@ models:
       cost:
         input_price_per_million_tokens: "0"
         output_price_per_million_tokens: "0"
-      provider_options:
-        openai-compat:
-          reasoning_summary: auto
-
-  - provider: openai-compat
-    model: opencode-zen/minimax-m2.5-free
-    display_name: OpenCode Zen — MiniMax M2.5 Free
-    enabled: true
-    is_default: false
-    context_limit: 204800
-    compression_threshold: 30
-    model_config:
-      reasoning_effort:
-        default: medium
-        max: max
-      cost:
-        input_price_per_million_tokens: "0.3"
-        output_price_per_million_tokens: "1.2"
-        cache_read_price_per_million_tokens: "0.03"
-        cache_write_price_per_million_tokens: "0.375"
       provider_options:
         openai-compat:
           reasoning_summary: auto

@@ -35,6 +35,15 @@ providers:
       - ${LLM_GATEWAY_API_KEY}
     enabled: true
 
+  # Keep metered models separate from the subscription in Coder's model picker.
+  - name: anthropic-api-credits
+    type: anthropic
+    display_name: Anthropic API Credits
+    base_url: https://llm.tapiavala.com
+    api_keys:
+      - ${LLM_GATEWAY_API_KEY}
+    enabled: true
+
   # Canonical OpenAI Responses-API entrypoint. Codex models use `/v1/responses`
   # end-to-end through Headroom and OmniRoute.
   - name: openai
@@ -47,9 +56,7 @@ providers:
 
   # Chat-Completions-only entrypoint. Fantasy `openai-compat` does NOT call
   # WithUseResponsesAPI(), so this provider talks `/v1/chat/completions` end-to-end.
-  # Used for upstreams that only speak Chat Completions: Cerebras, Groq, Codestral,
-  # OpenCode Zen, and any other non-Responses OpenAI-shaped provider routed through
-  # OmniRoute combos.
+  # Codestral uses this provider.
   - name: openai-compat
     type: openai-compat
     display_name: OmniRoute OpenAI-Compatible Gateway
