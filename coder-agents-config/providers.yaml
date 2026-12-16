@@ -38,7 +38,7 @@ providers:
   # Keep metered models separate from the subscription in Coder's model picker.
   - name: anthropic-api-credits
     type: anthropic
-    display_name: Claude AI Credits (OmniRoute)
+    display_name: Claude API Credits (OmniRoute)
     base_url: https://llm.tapiavala.com
     api_keys:
       - ${LLM_GATEWAY_API_KEY}
