@@ -112,6 +112,50 @@ models:
           send_reasoning: true
           web_search_enabled: true
 
+  # ── Anthropic API credits (manual selection) ─────────────────────────────
+
+  - provider: anthropic
+    model: anthropic/claude-fable-5-2
+    display_name: Claude Fable 5.2 — Anthropic API
+    enabled: true
+    is_default: false
+    context_limit: 1000000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "8"
+        output_price_per_million_tokens: "40"
+        cache_read_price_per_million_tokens: "0.2"
+        cache_write_price_per_million_tokens: "10"
+      provider_options:
+        anthropic:
+          send_reasoning: true
+          web_search_enabled: true
+
+  - provider: anthropic
+    model: anthropic/claude-opus-5-5
+    display_name: Claude Opus 5.5 — Anthropic API
+    enabled: true
+    is_default: false
+    context_limit: 1000000
+    compression_threshold: 30
+    model_config:
+      reasoning_effort:
+        default: high
+        max: max
+      cost:
+        input_price_per_million_tokens: "4"
+        output_price_per_million_tokens: "20"
+        cache_read_price_per_million_tokens: "0.2"
+        cache_write_price_per_million_tokens: "5"
+      provider_options:
+        anthropic:
+          send_reasoning: true
+          web_search_enabled: true
+
   # ── Kiro (OmniRoute Anthropic-Compatible) ───────────────────────────────
 
   - provider: anthropic

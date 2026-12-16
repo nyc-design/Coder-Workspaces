@@ -25,11 +25,8 @@
 # workflow from GitHub repo secrets / GCP Secret Manager).
 
 providers:
-  # Canonical Anthropic-compatible entrypoint. Every claude-* model below is
-  # routed by OmniRoute combos to one of:
-  #   - Claude Code direct OAuth in OmniRoute
-  #   - Meridian (Claude Code SDK / Pro-Max OAuth)
-  #   - CLIProxyAPI Claude Code OAuth fallback
+  # OmniRoute routes cliproxy-claude/ through the Claude Code subscription
+  # and anthropic/ through the Anthropic API key.
   - name: anthropic
     type: anthropic
     display_name: OmniRoute Anthropic Gateway
