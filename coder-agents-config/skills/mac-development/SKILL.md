@@ -38,6 +38,31 @@ Call `macdev__retrieve_tools` and `macdev__describe_tool` directly. Only names
 that `retrieve_tools` returned go through `call_tool_*`; do not guess upstream
 tool names.
 
+## Keep the Mac awake while you work
+
+The user often closes the lid while agents work. Hold an Amphetamine session for
+the whole time you use the Mac, so it stays awake with the lid closed and the
+user sees the session in the menu bar. Do not use `caffeinate`: it shows nothing
+in the menu bar, and it cannot stop lid-close sleep on battery.
+
+Run these through Desktop Commander's `start_process`:
+
+- Check first: `osascript -e 'tell application "Amphetamine" to session is active'`.
+  If it returns `true` before you started anything, the session belongs to the
+  user or another agent. Leave it running and never end it.
+- Start: `osascript -e 'tell application "Amphetamine" to start new session with options {duration:2, interval:hours, displaySleepAllowed:true}'`.
+  The two-hour limit lets the Mac sleep again if your chat dies. Keep
+  `displaySleepAllowed:true` unless the task needs the screen awake.
+- Renew during long work: `session time remaining` returns seconds. When it
+  drops below 15 minutes, run the start command again; it replaces the session.
+- End when your Mac work is finished, including after a failure:
+  `osascript -e 'tell application "Amphetamine" to end session'`. End only a
+  session you started, so the Mac goes back to sleeping normally.
+
+Do not change Amphetamine's preferences, such as closed-display mode or
+Triggers. The user's defaults already keep the Mac awake with the lid closed and
+end the session below 10% battery.
+
 ## Before building
 
 XcodeBuildMCP builds what is on the Mac's disk, not what is in the Linux
