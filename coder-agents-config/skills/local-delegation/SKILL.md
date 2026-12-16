@@ -10,13 +10,15 @@ Keep coordination in Coder. For a known command such as running a test suite, us
 ## Prepare each assignment
 
 1. Read `mac-development` before using `macdev` or `windows-development` before using `windev`. Follow that skill's discovery, availability and machine safety rules. Discover Desktop Commander's process launch, output and status tools through the selected proxy.
-2. Confirm the user authorized local delegation and the target machine. Honor the requested CLI. If both are available and the choice of provider is unclear, ask. Count local sessions toward the `coder-subagents` two-agent limit, including finished sessions. Use the CLI's default model and effort unless the user specifies otherwise. Ask for approval before choosing a different model. Do not use a local CLI to bypass a limit.
+2. Confirm the user authorized local delegation and the target machine. Honor the requested CLI. If both are available and the choice of provider is unclear, ask. Count local sessions toward the `coder-subagents` two-agent limit, including finished sessions. Do not use a local CLI to bypass a limit.
 3. Check the CLI version and help in Desktop Commander's shell. Use the machine's existing sign-in. If the CLI is missing, needs login or requires permission, report the blocker. Never copy credentials, install tools or disable approvals to make a run unattended.
 4. Verify the remote repository, working tree status and exact commit. Workspace edits are not visible on the machine. Fetch an authorized published revision or report what is missing. Never switch the user's checkout. From the repository, create a separate worktree for each assignment. For example, run `git worktree add --detach ../gamer-mac-test VERIFIED_SHA` for testing. For authorized edits use a unique branch with `git worktree add -b feat/windows-audio ../gamer-win-audio VERIFIED_SHA`. Verify `git rev-parse HEAD` in the new directory and follow the platform skill's build preparation there.
 
 ## Start and monitor
 
 Give each agent a bounded task, its directory and commit, allowed files and commands, relevant project rules, prohibited actions and the evidence to return. For example: “Run the native audio tests. Diagnose the first failure without editing source. Return the command, exit status and relevant log lines. Do not delegate, publish or change machine settings.”
+
+On launch and resume, pass only user-requested or approved overrides: `--model MODEL` for either CLI, `--effort LEVEL` for Claude or `-c 'model_reasoning_effort="LEVEL"'` for Codex. Otherwise keep the CLI defaults. If a choice is unavailable, stop and ask before substituting.
 
 Launch one noninteractive process per assignment in its worktree. Use a short initial wait so independent Mac and Windows jobs can run concurrently. Keep build outputs separate and serialize access to shared devices. Do not duplicate an active assignment in Coder.
 
