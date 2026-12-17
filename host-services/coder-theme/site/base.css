@@ -11,12 +11,14 @@ html[data-coder-font] .font-sans {
 
 /*
  * The iPhone status bar in the installed app. Coder adds an invisible strip,
- * .ios-status-bar-band, so iOS fills the status bar with one solid colour.
- * Hiding it under our themes lets iOS draw its frosted blur of the page there
- * instead. "Coder default" keeps Coder's solid bar.
+ * .ios-status-bar-band, whose colour iOS uses to fill the status bar. A theme
+ * sets --coder-status-bar to a solid colour, and starts its background wash in
+ * that colour, so the status bar runs on into the page without an edge.
+ * Hiding the strip instead makes iOS draw a frosted blur that also covers the
+ * chat title, so the strip stays.
  */
-html[data-coder-theme]:not([data-coder-theme="coder"]) .ios-status-bar-band {
-  display: none !important;
+html[data-coder-theme] .ios-status-bar-band {
+  background-color: var(--coder-status-bar, hsl(var(--surface-primary))) !important;
 }
 
 /*
