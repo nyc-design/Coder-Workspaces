@@ -1,0 +1,48 @@
+# coder-theme — Iris Glass Night look and Nunito font for the Coder dashboard
+# and Coder Agents, plus the iPhone focus-zoom fix.
+#
+# Traefik rewrites Coder's HTML page loads in two places:
+#   1. It appends ", maximum-scale=1" to the viewport tag, so iOS stops zooming
+#      into text fields under 16px. Pinch-zoom still works on iOS.
+#   2. It adds <link rel="stylesheet" href="/coder-theme/theme.css"> before
+#      </head>. This container serves that file and the font from Coder's own
+#      origin, because Coder's Content-Security-Policy only allows 'self' fonts.
+#
+# The labels live on this container, so stopping it restores stock Coder.
+#
+# Requires two static arguments on the traefik service (they cannot be labels):
+#   --experimental.plugins.rewritebody.modulename=github.com/traefik/plugin-rewritebody
+#   --experimental.plugins.rewritebody.version=v0.3.1
+
+services:
+  coder-theme:
+    image: ghcr.io/nyc-design/coder-theme:latest
+    container_name: coder-theme
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "com.centurylinklabs.watchtower.enable=true"
+
+      # Theme files under coder.tapiavala.com/coder-theme/.
+      - "traefik.http.routers.coder-theme.rule=Host(`coder.tapiavala.com`) && PathPrefix(`/coder-theme/`)"
+      - "traefik.http.routers.coder-theme.priority=2000"
+      - "traefik.http.routers.coder-theme.entrypoints=websecure"
+      - "traefik.http.routers.coder-theme.tls.certresolver=le"
+      - "traefik.http.routers.coder-theme.service=coder-theme"
+      - "traefik.http.services.coder-theme.loadbalancer.server.port=80"
+
+      # Coder page loads only. The plugin buffers whole responses and skips
+      # compressed ones, so API calls, streams, WebSockets, workspace apps (/@)
+      # and binary downloads (/bin) never match, and Coder is asked for an
+      # uncompressed page.
+      - "traefik.http.routers.coder-pages.rule=Host(`coder.tapiavala.com`) && Method(`GET`) && HeadersRegexp(`Accept`, `text/html`) && !PathPrefix(`/api`) && !PathPrefix(`/@`) && !PathPrefix(`/bin`) && !PathPrefix(`/coder-theme/`)"
+      - "traefik.http.routers.coder-pages.priority=1000"
+      - "traefik.http.routers.coder-pages.entrypoints=websecure"
+      - "traefik.http.routers.coder-pages.tls.certresolver=le"
+      - "traefik.http.routers.coder-pages.service=coder@docker"
+      - "traefik.http.routers.coder-pages.middlewares=coder-identity-encoding,coder-page-rewrite"
+      - "traefik.http.middlewares.coder-identity-encoding.headers.customrequestheaders.Accept-Encoding=identity"
+      - "traefik.http.middlewares.coder-page-rewrite.plugin.rewritebody.rewrites[0].regex=(<meta name=\"viewport\" content=\"[^\"]*)\""
+      - "traefik.http.middlewares.coder-page-rewrite.plugin.rewritebody.rewrites[0].replacement=$${1}, maximum-scale=1\""
+      - "traefik.http.middlewares.coder-page-rewrite.plugin.rewritebody.rewrites[1].regex=</head>"
+      - "traefik.http.middlewares.coder-page-rewrite.plugin.rewritebody.rewrites[1].replacement=<link rel=\"stylesheet\" href=\"/coder-theme/theme.css\"></head>"
