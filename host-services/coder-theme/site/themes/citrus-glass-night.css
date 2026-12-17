@@ -51,7 +51,7 @@ html[data-coder-theme="citrus-glass-night"].dark body::before {
   position: fixed;
   /* Larger than the screen, so the slow drift in base.css never shows an edge. */
   inset: -25%;
-  animation-duration: 40s;
+  animation-duration: 20s;
   z-index: -1;
   pointer-events: none;
   background:

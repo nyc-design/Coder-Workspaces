@@ -2,8 +2,10 @@
  * Coder theme switcher. Traefik adds this script to the <head> of every Coder
  * page, so the saved theme is applied before Coder renders and never flashes.
  * It then adds a floating button that can be dragged anywhere and opens a ring
- * of theme swatches, in the style of Hadar Weiss's "Pure CSS Circle Menu".
- * The last circle in the ring, "Aa", swaps the ring for a list of fonts.
+ * of circles, in the style of Hadar Weiss's "Pure CSS Circle Menu". The main
+ * ring holds Themes, Fonts, and links to Coder's workspaces and Agents pages.
+ * Themes and Fonts each swap the ring for a ring of their options, with a back
+ * circle, and put their own icon on the centre button.
  *
  * To add a theme, add site/themes/<id>.css with every rule scoped to
  * html[data-coder-theme="<id>"], then add an entry to THEMES below.
@@ -48,16 +50,9 @@
   const MAX_ARC_DEGREES = 200;
   const ARC_SAMPLE_DEGREES = 3;
   const SWATCH_SIZE = 40;
-  const FONT_PANEL_GAP = 10;
   const EDGE_GAP = 8;
   // A press that moves further than this many pixels is a drag, not a tap.
   const DRAG_THRESHOLD = 6;
-
-  const PALETTE_ICON =
-    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2Z"/>' +
-    '<circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/>' +
-    '<circle cx="14.5" cy="7" r="1.2" fill="currentColor"/><circle cx="17" cy="11" r="1.2" fill="currentColor"/></svg>';
 
   /** Returns the stored value for key, or null when storage is unavailable. */
   function readStorage(key) {
@@ -139,7 +134,29 @@
   applyTheme(savedThemeId());
   applyFont(savedFont());
 
-  /** Adds the floating button and its swatches to the page, once. */
+
+  const PALETTE_ICON =
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2Z"/>' +
+    '<circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/>' +
+    '<circle cx="14.5" cy="7" r="1.2" fill="currentColor"/><circle cx="17" cy="11" r="1.2" fill="currentColor"/></svg>';
+  const MENU_ICON =
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' +
+    '<circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/>' +
+    '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>';
+  const WORKSPACES_ICON =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/>' +
+    '<path d="M7 7.5h.01M7 16.5h.01"/></svg>';
+  const AGENTS_ICON =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8Z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></svg>';
+  const BACK_ICON =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M15 5l-7 7 7 7"/></svg>';
+  const FONT_GLYPH = "Aa";
+
+  /** Adds the floating button and its menus to the page, once. */
   function buildSwitcher() {
     if (document.getElementById("coder-theme-switcher")) return;
 
@@ -149,67 +166,84 @@
     const toggle = document.createElement("button");
     toggle.type = "button";
     toggle.className = "coder-theme-toggle";
-    toggle.title = "Theme";
-    toggle.setAttribute("aria-label", "Choose a theme");
+    toggle.title = "Menu";
+    toggle.setAttribute("aria-label", "Open the theme menu");
     toggle.setAttribute("aria-expanded", "false");
-    toggle.innerHTML = PALETTE_ICON;
+
+    /**
+     * Returns a circle for the menu named menu. tag is "button", or "a" for a
+     * link. label is the tooltip and screen-reader name. content is HTML for
+     * the circle's face, such as an icon. extraClass adds a CSS class.
+     */
+    function makeCircle(menu, tag, label, content, extraClass = "coder-theme-node") {
+      const circle = document.createElement(tag);
+      if (tag === "button") circle.type = "button";
+      circle.className = `coder-theme-swatch coder-theme-ring ${extraClass}`;
+      circle.dataset.menu = menu;
+      circle.title = label;
+      circle.tabIndex = -1;
+      circle.setAttribute("aria-label", label);
+      circle.innerHTML = content;
+      return circle;
+    }
+
+    // The main menu: Themes and Fonts open their own ring, and the two links
+    // go to Coder's workspaces list and Agents page.
+    const themesNode = makeCircle("main", "button", "Themes", PALETTE_ICON);
+    const fontsNode = makeCircle("main", "button", "Fonts", FONT_GLYPH);
+    const workspacesLink = makeCircle("main", "a", "Workspaces", WORKSPACES_ICON);
+    workspacesLink.href = "/workspaces";
+    const agentsLink = makeCircle("main", "a", "Agents", AGENTS_ICON);
+    agentsLink.href = "/agents";
+    themesNode.addEventListener("click", () => setMenu("themes"));
+    fontsNode.addEventListener("click", () => setMenu("fonts"));
 
     const swatches = THEMES.map((theme) => {
-      const swatch = document.createElement("button");
-      swatch.type = "button";
-      swatch.className = "coder-theme-swatch coder-theme-ring";
-      swatch.title = theme.name;
-      swatch.tabIndex = -1;
-      swatch.setAttribute("aria-label", theme.name);
+      const swatch = makeCircle("themes", "button", theme.name, "", "coder-theme-option");
       swatch.style.background = `conic-gradient(${theme.colors.join(", ")})`;
       swatch.addEventListener("click", () => {
         writeStorage(THEME_KEY, theme.id);
         applyTheme(theme.id);
-        markSelectedSwatch();
+        markSelected();
       });
       return swatch;
     });
 
-    const fontNode = document.createElement("button");
-    fontNode.type = "button";
-    fontNode.className = "coder-theme-swatch coder-theme-ring coder-theme-font-node";
-    fontNode.title = "Font";
-    fontNode.tabIndex = -1;
-    fontNode.setAttribute("aria-label", "Choose a font");
-    fontNode.setAttribute("aria-expanded", "false");
-    fontNode.textContent = "Aa";
-    fontNode.addEventListener("click", () => setFontsOpen(true));
-
-    const fontPanel = document.createElement("div");
-    fontPanel.className = "coder-theme-font-panel";
-    fontPanel.setAttribute("aria-label", "Fonts");
-    const fontHeading = document.createElement("div");
-    fontHeading.className = "coder-theme-font-heading";
-    fontHeading.textContent = "Font";
-    // Each option shows its name in its own font, so the list doubles as a preview.
+    // Each font circle shows "Aa" in that font, so the ring doubles as a preview.
     const fontOptions = FONTS.map((font) => {
-      const option = document.createElement("button");
-      option.type = "button";
-      option.className = "coder-theme-font-option";
-      option.tabIndex = -1;
-      option.textContent = font.name;
+      const option = makeCircle("fonts", "button", font.name, FONT_GLYPH, "coder-theme-node coder-theme-option");
       option.style.fontFamily = font.family;
       option.addEventListener("click", () => {
         writeStorage(FONT_KEY, font.id);
         applyFont(font);
-        markSelectedSwatch();
+        markSelected();
       });
       return option;
     });
-    fontPanel.append(fontHeading, ...fontOptions);
 
-    // "Aa" comes first, so it is always on the inner ring next to the button.
-    const ringItems = [fontNode, ...swatches];
-    switcher.append(...ringItems, fontPanel, toggle);
+    // The back circle comes first in each sub-menu, so it sits on the inner
+    // ring nearest the button.
+    const makeBackCircle = (menu) => {
+      const back = makeCircle(menu, "button", "Back", BACK_ICON, "coder-theme-node coder-theme-back");
+      back.addEventListener("click", () => setMenu("main"));
+      return back;
+    };
+
+    // Each menu's circles, and the face the centre button shows while it is open.
+    const menus = {
+      main: { items: [themesNode, fontsNode, workspacesLink, agentsLink], face: MENU_ICON, opener: null },
+      themes: { items: [makeBackCircle("themes"), ...swatches], face: PALETTE_ICON, opener: themesNode },
+      fonts: { items: [makeBackCircle("fonts"), ...fontOptions], face: FONT_GLYPH, opener: fontsNode },
+    };
+    const allCircles = Object.values(menus).flatMap((menu) => menu.items);
+
+    switcher.dataset.menu = "main";
+    toggle.innerHTML = MENU_ICON;
+    switcher.append(...allCircles, toggle);
     document.body.append(switcher);
 
-    /** Sets aria-pressed on the swatch of the current theme and the option of the current font only. */
-    function markSelectedSwatch() {
+    /** Sets aria-pressed on the current theme's swatch and the current font's circle only, and shows the current font on the Fonts circle. */
+    function markSelected() {
       const { coderTheme, coderFont } = document.documentElement.dataset;
       swatches.forEach((swatch, index) => {
         swatch.setAttribute("aria-pressed", String(THEMES[index].id === coderTheme));
@@ -217,9 +251,8 @@
       fontOptions.forEach((option, index) => {
         option.setAttribute("aria-pressed", String(FONTS[index].id === coderFont));
       });
+      fontsNode.style.fontFamily = savedFont().family;
     }
-
-
 
     /** Moves the button so its top-left corner is at left and top, kept inside the viewport. */
     function placeButton(left, top) {
@@ -248,14 +281,14 @@
     }
 
     /**
-     * Places the circles on rings around the button. Each ring is an arc that
-     * faces the middle of the screen and only covers the part of the ring that
-     * is on screen. The inner ring is filled first, with the circles
+     * Places the circles in items on rings around the button. Each ring is an
+     * arc that faces the middle of the screen and only covers the part of the
+     * ring that is on screen. The inner ring is filled first, with the circles
      * CIRCLE_SPACING pixels apart, and the rest go to the next ring out. For
      * example, with the button on the right edge, the inner ring holds four
-     * circles and a seventh theme starts a second ring.
+     * circles and a fifth circle starts a second ring.
      */
-    function layOutSwatches() {
+    function layOutCircles(items) {
       const rect = switcher.getBoundingClientRect();
       const centerX = rect.left + BUTTON_SIZE / 2;
       const centerY = rect.top + BUTTON_SIZE / 2;
@@ -290,7 +323,7 @@
       }
 
       let placed = 0;
-      for (let ring = 0; placed < ringItems.length && ring < MAX_RINGS; ring++) {
+      for (let ring = 0; placed < items.length && ring < MAX_RINGS; ring++) {
         const radius = RING_RADIUS + ring * RING_GAP;
         const arc = visibleArc(radius);
         if (!arc) continue;
@@ -298,13 +331,13 @@
         const angleApart = CIRCLE_SPACING / radius;
         const capacity = Math.floor((end - start) / angleApart) + 1;
         // The last ring that is allowed takes everything left, even if crowded.
-        const count = ring === MAX_RINGS - 1 ? ringItems.length - placed : Math.min(capacity, ringItems.length - placed);
+        const count = ring === MAX_RINGS - 1 ? items.length - placed : Math.min(capacity, items.length - placed);
         const spread = (count - 1) * angleApart;
         // Centre the circles on towardCenter, slid along the arc so none leave it.
         const middle = Math.min(Math.max(towardCenter, start + spread / 2), end - spread / 2);
         for (let index = 0; index < count; index++) {
           const angle = middle - spread / 2 + index * angleApart;
-          const item = ringItems[placed + index];
+          const item = items[placed + index];
           item.style.setProperty("--offset-x", `${Math.cos(angle) * radius}px`);
           item.style.setProperty("--offset-y", `${Math.sin(angle) * radius}px`);
         }
@@ -313,51 +346,34 @@
     }
 
     /**
-     * Places the font list beside the button, on the side facing the middle of
-     * the screen, and keeps it fully on screen.
+     * Shows the ring of the menu named menuName ("main", "themes" or "fonts")
+     * and puts that menu's face on the centre button. The previous ring folds
+     * back behind the button while the new one springs out.
      */
-    function layOutFontPanel() {
-      const rect = switcher.getBoundingClientRect();
-      const width = fontPanel.offsetWidth;
-      const height = fontPanel.offsetHeight;
-      const opensRight = rect.left + BUTTON_SIZE / 2 < window.innerWidth / 2;
-      const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
-      const left = clamp(opensRight ? rect.right + FONT_PANEL_GAP : rect.left - FONT_PANEL_GAP - width, EDGE_GAP, window.innerWidth - EDGE_GAP - width);
-      const top = clamp(rect.top + BUTTON_SIZE / 2 - height / 2, EDGE_GAP, window.innerHeight - EDGE_GAP - height);
-      fontPanel.style.left = `${left - rect.left}px`;
-      fontPanel.style.top = `${top - rect.top}px`;
-      fontPanel.style.transformOrigin = `${rect.left + BUTTON_SIZE / 2 - left}px ${rect.top + BUTTON_SIZE / 2 - top}px`;
+    function setMenu(menuName) {
+      const menu = menus[menuName];
+      layOutCircles(menu.items);
+      markSelected();
+      switcher.dataset.menu = menuName;
+      toggle.innerHTML = menu.face;
+      toggle.title = menuName === "main" ? "Close" : "Back";
+      const isOpen = switcher.hasAttribute("data-open");
+      allCircles.forEach((circle) => {
+        circle.tabIndex = isOpen && circle.dataset.menu === menuName ? 0 : -1;
+        circle.style.transitionDelay = "0ms";
+      });
+      // Stagger the pop-out of the new ring.
+      menu.items.forEach((circle, index) => {
+        circle.style.transitionDelay = `${index * 45}ms`;
+      });
     }
 
-    /** Swaps the ring for the font list when open is true, and back otherwise. */
-    function setFontsOpen(open) {
-      if (open) layOutFontPanel();
-      switcher.toggleAttribute("data-fonts-open", open);
-      fontNode.setAttribute("aria-expanded", String(open));
-      fontOptions.forEach((option) => {
-        option.tabIndex = open ? 0 : -1;
-      });
-      ringItems.forEach((item) => {
-        item.tabIndex = open || !switcher.hasAttribute("data-open") ? -1 : 0;
-      });
-      if (open) fontOptions.find((option) => option.getAttribute("aria-pressed") === "true")?.focus({ preventScroll: true });
-    }
-
-    /** Opens the ring when open is true and closes it otherwise. */
+    /** Opens the main ring when open is true, and closes the menu otherwise. */
     function setOpen(open) {
-      if (open) {
-        layOutSwatches();
-        markSelectedSwatch();
-      } else {
-        setFontsOpen(false);
-      }
       switcher.toggleAttribute("data-open", open);
       toggle.setAttribute("aria-expanded", String(open));
-      ringItems.forEach((item, index) => {
-        item.tabIndex = open ? 0 : -1;
-        // Stagger the pop-out, and close all circles together.
-        item.style.transitionDelay = open ? `${index * 45}ms` : "0ms";
-      });
+      setMenu("main");
+      if (!open) toggle.title = "Menu";
     }
 
     let press = null;
@@ -390,13 +406,27 @@
     toggle.addEventListener("pointerup", endPress);
     toggle.addEventListener("pointercancel", endPress);
 
-    // A tap or the keyboard opens the ring. The click that ends a drag does not.
+    /** Goes back one level: from a sub-menu to the main ring, and from the main ring to closed. */
+    function goBack() {
+      const opener = menus[switcher.dataset.menu].opener;
+      if (opener) {
+        setMenu("main");
+        opener.focus({ preventScroll: true });
+      } else {
+        setOpen(false);
+        toggle.focus({ preventScroll: true });
+      }
+    }
+
+    // A tap or the keyboard opens the menu, or goes back one level when it is
+    // open. The click that ends a drag does neither.
     toggle.addEventListener("click", () => {
       if (suppressNextClick) {
         suppressNextClick = false;
         return;
       }
-      setOpen(!switcher.hasAttribute("data-open"));
+      if (switcher.hasAttribute("data-open")) goBack();
+      else setOpen(true);
     });
 
     document.addEventListener(
@@ -407,19 +437,12 @@
       true,
     );
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      if (switcher.hasAttribute("data-fonts-open")) {
-        setFontsOpen(false);
-        fontNode.focus();
-      } else if (switcher.hasAttribute("data-open")) {
-        setOpen(false);
-        toggle.focus();
-      }
+      if (event.key === "Escape" && switcher.hasAttribute("data-open")) goBack();
     });
     window.addEventListener("resize", restorePosition);
 
     restorePosition();
-    markSelectedSwatch();
+    markSelected();
   }
 
   if (document.body) buildSwitcher();

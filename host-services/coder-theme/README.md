@@ -7,12 +7,17 @@ image serves them and the fonts from `coder.tapiavala.com/coder-theme/`. See
 `docker-compose.snippet.yml` for the routers and why they only match page loads.
 
 `theme.js` applies the theme saved in the browser's `localStorage` before Coder
-renders, then adds a floating palette button. Drag the button anywhere, and tap
-it to fan out rings of theme swatches around it. Each ring faces the middle of
-the screen and only uses the part that is on screen, and when the inner ring is
-full the next themes go on a ring further out. The first circle, "Aa", swaps the
-ring for a small list of fonts, each named in its own font, so the font is
-chosen separately from the theme. The choices and the button position are saved per browser. The default
+renders, then adds a floating menu button. Drag the button anywhere, and tap
+it to fan out a ring of four circles: Themes, Fonts, and links to Coder's
+workspaces list (`/workspaces`) and Agents page (`/agents`). Tapping Themes or
+Fonts puts that circle's icon on the centre button and swaps the ring for a
+ring of its options, led by a back circle. Each font option shows "Aa" in that
+font. Tapping the centre button or pressing Escape goes back one level. Each
+ring faces the middle of the screen and only uses the part that is on screen,
+and when the inner ring is full the next circles go on a ring further out. The
+choices and the button position are saved per browser. The glass themes'
+background slowly wanders behind the glass, and stays still when the device
+asks for reduced motion. The default
 theme is Iris Glass Night, the look from Omni-App. Citrus Glass Night is the
 same look in mint, lemon and pale aqua. Mist Glass Day is a light theme of
 frosted white glass over a steel-blue sky, and Circuit Glass Night is charcoal

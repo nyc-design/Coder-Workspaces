@@ -52,7 +52,7 @@ html[data-coder-theme="mist-glass-day"] body::before {
   position: fixed;
   /* Larger than the screen, so the slow drift in base.css never shows an edge. */
   inset: -25%;
-  animation-duration: 60s;
+  animation-duration: 26s;
   z-index: -1;
   pointer-events: none;
   background:
