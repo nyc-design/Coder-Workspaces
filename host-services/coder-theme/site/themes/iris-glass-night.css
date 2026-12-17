@@ -27,12 +27,12 @@
 
 /* Coder hard-codes "Geist Variable" on .font-sans, so the class is overridden
    directly. Monospace (code, terminals, diffs) keeps Coder's fonts. */
-html body,
-html .font-sans {
+html[data-coder-theme="iris-glass-night"] body,
+html[data-coder-theme="iris-glass-night"] .font-sans {
   font-family: "Nunito Variable", system-ui, sans-serif !important;
 }
 
-html.dark {
+html[data-coder-theme="iris-glass-night"].dark {
   /* Surfaces: a faint indigo veil over the background wash, then white glass. */
   --surface-primary: 244 51% 8% / 0.1;
   --surface-secondary: 0 0% 100% / 0.07;
@@ -65,10 +65,10 @@ html.dark {
 
 /* The background wash: violet at the top, periwinkle on the right, teal at the
    bottom. A fixed layer instead of background-attachment, which iOS ignores. */
-html.dark body {
+html[data-coder-theme="iris-glass-night"].dark body {
   background: transparent;
 }
-html.dark body::before {
+html[data-coder-theme="iris-glass-night"].dark body::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -83,14 +83,14 @@ html.dark body::before {
 
 /* Menus, popovers and dialogs sit over moving content, so they get a near-solid
    tinted glass with blur instead of the see-through page surfaces. */
-html.dark :is([role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"], [data-radix-popper-content-wrapper] > *) {
+html[data-coder-theme="iris-glass-night"].dark :is([role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"], [data-radix-popper-content-wrapper] > *) {
   background-color: hsl(246 40% 13% / 0.94);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   backdrop-filter: blur(20px) saturate(140%);
 }
 
 /* The chat input: a puffy rounded glass pane. */
-html.dark .relative.z-10.rounded-2xl.bg-surface-secondary {
+html[data-coder-theme="iris-glass-night"].dark .relative.z-10.rounded-2xl.bg-surface-secondary {
   border-radius: 26px;
   background-color: rgb(255 255 255 / 0.1);
   border: 1px solid rgb(255 255 255 / 0.16);
@@ -100,7 +100,7 @@ html.dark .relative.z-10.rounded-2xl.bg-surface-secondary {
 }
 
 /* User messages: Omni's teal-tinted bubble. */
-html.dark [data-testid^="chat-message-"] .rounded-lg.border.bg-surface-secondary {
+html[data-coder-theme="iris-glass-night"].dark [data-testid^="chat-message-"] .rounded-lg.border.bg-surface-secondary {
   border-radius: 20px;
   background-color: rgb(45 212 191 / 0.18);
   border-color: rgb(45 212 191 / 0.4);

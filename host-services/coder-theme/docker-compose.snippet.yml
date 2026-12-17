@@ -4,9 +4,10 @@
 # Traefik rewrites Coder's HTML page loads in two places:
 #   1. It appends ", maximum-scale=1" to the viewport tag, so iOS stops zooming
 #      into text fields under 16px. Pinch-zoom still works on iOS.
-#   2. It adds <link rel="stylesheet" href="/coder-theme/theme.css"> before
-#      </head>. This container serves that file and the font from Coder's own
-#      origin, because Coder's Content-Security-Policy only allows 'self' fonts.
+#   2. It adds theme.css and theme.js before </head>. theme.js applies the
+#      theme saved in the browser and adds a floating, draggable theme switcher.
+#      This container serves both files and the font from Coder's own origin,
+#      because Coder's Content-Security-Policy only allows 'self' scripts and fonts.
 #
 # The labels live on this container, so stopping it restores stock Coder.
 #
@@ -45,4 +46,4 @@ services:
       - "traefik.http.middlewares.coder-page-rewrite.plugin.rewritebody.rewrites[0].regex=(<meta name=\"viewport\" content=\"[^\"]*)\""
       - "traefik.http.middlewares.coder-page-rewrite.plugin.rewritebody.rewrites[0].replacement=$${1}, maximum-scale=1\""
       - "traefik.http.middlewares.coder-page-rewrite.plugin.rewritebody.rewrites[1].regex=</head>"
-      - "traefik.http.middlewares.coder-page-rewrite.plugin.rewritebody.rewrites[1].replacement=<link rel=\"stylesheet\" href=\"/coder-theme/theme.css\"></head>"
+      - "traefik.http.middlewares.coder-page-rewrite.plugin.rewritebody.rewrites[1].replacement=<link rel=\"stylesheet\" href=\"/coder-theme/theme.css\"><script src=\"/coder-theme/theme.js\"></script></head>"
