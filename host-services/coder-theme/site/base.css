@@ -63,8 +63,72 @@ html:where([data-coder-theme]:not([data-coder-theme="coder"])) body::after {
   background: linear-gradient(to bottom, var(--coder-status-bar) 0, transparent 140px);
 }
 
+/*
+ * The moving glows: three soft orbs in #coder-theme-backdrop (added by
+ * theme.js) that travel across the whole screen, each on its own loop and
+ * speed, swelling and shrinking as they go. They cross the screen in about
+ * five seconds, so the movement shows within a second or two. The layer
+ * sits above the wash on body::before and below the page and body::after.
+ * Each theme sets the colours (--coder-orb-1 to -3) and may set
+ * --coder-orb-opacity. Only transform is animated, so the GPU moves the
+ * orbs without repainting the page.
+ */
+#coder-theme-backdrop {
+  display: none;
+}
+html:where([data-coder-theme]:not([data-coder-theme="coder"])) #coder-theme-backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+#coder-theme-backdrop .coder-theme-orb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 110vmin;
+  height: 110vmin;
+  margin: -55vmin 0 0 -55vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--coder-orb-1), transparent);
+  opacity: var(--coder-orb-opacity, 0.5);
+  animation: coder-theme-orb-1 21s linear infinite;
+  will-change: transform;
+}
+#coder-theme-backdrop .coder-theme-orb:nth-child(2) {
+  background: radial-gradient(circle closest-side, var(--coder-orb-2), transparent);
+  animation: coder-theme-orb-2 26s linear infinite;
+}
+#coder-theme-backdrop .coder-theme-orb:nth-child(3) {
+  background: radial-gradient(circle closest-side, var(--coder-orb-3), transparent);
+  animation: coder-theme-orb-3 31s linear infinite;
+}
+/* Each keyframe is where the orb's centre is, in screen widths and heights. */
+@keyframes coder-theme-orb-1 {
+  0%, 100% { transform: translate3d(15vw, 12vh, 0) scale(1); }
+  25% { transform: translate3d(88vw, 30vh, 0) scale(1.35); }
+  50% { transform: translate3d(60vw, 88vh, 0) scale(0.8); }
+  75% { transform: translate3d(5vw, 60vh, 0) scale(1.2); }
+}
+@keyframes coder-theme-orb-2 {
+  0%, 100% { transform: translate3d(90vw, 85vh, 0) scale(1.1); }
+  25% { transform: translate3d(20vw, 75vh, 0) scale(0.75); }
+  50% { transform: translate3d(35vw, 10vh, 0) scale(1.4); }
+  75% { transform: translate3d(95vw, 35vh, 0) scale(0.9); }
+}
+@keyframes coder-theme-orb-3 {
+  0%, 100% { transform: translate3d(50vw, 50vh, 0) scale(0.9); }
+  20% { transform: translate3d(0vw, 20vh, 0) scale(1.3); }
+  45% { transform: translate3d(70vw, 0vh, 0) scale(0.8); }
+  70% { transform: translate3d(100vw, 70vh, 0) scale(1.25); }
+  85% { transform: translate3d(25vw, 100vh, 0) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html[data-coder-theme] body::before {
+  html[data-coder-theme] body::before,
+  #coder-theme-backdrop .coder-theme-orb {
     animation: none !important;
   }
 }

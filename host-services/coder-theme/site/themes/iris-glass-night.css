@@ -38,6 +38,11 @@ html[data-coder-theme="iris-glass-night"].dark {
   /* The status bar colour, also the top of the background wash (see base.css). */
   --coder-status-bar: hsl(258 48% 19%);
 
+  /* The three glows that drift across the screen (see base.css). */
+  --coder-orb-1: hsl(266 85% 60%);
+  --coder-orb-2: hsl(173 72% 50%);
+  --coder-orb-3: hsl(232 80% 60%);
+
   background-color: #0b0a1f;
 }
 

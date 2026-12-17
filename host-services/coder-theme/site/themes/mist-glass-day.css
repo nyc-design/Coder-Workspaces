@@ -38,6 +38,12 @@ html[data-coder-theme="mist-glass-day"] {
   /* The status bar colour, also the top of the background wash (see base.css). */
   --coder-status-bar: #7da0b5;
 
+  /* The three glows that drift across the screen (see base.css). */
+  --coder-orb-1: #ffffff;
+  --coder-orb-2: hsl(204 45% 62%);
+  --coder-orb-3: hsl(228 50% 80%);
+  --coder-orb-opacity: 0.75;
+
   background-color: #eef0f4;
 }
 
