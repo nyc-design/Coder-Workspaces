@@ -46,6 +46,10 @@
   const RING_GAP = 52;
   const CIRCLE_SPACING = 50;
   const MAX_RINGS = 4;
+  // A single ring may grow to this radius, in SINGLE_RING_STEP pixel steps,
+  // before the circles are split over several rings.
+  const SINGLE_RING_MAX_RADIUS = RING_RADIUS + 2 * RING_GAP;
+  const SINGLE_RING_STEP = 4;
   // A ring never spreads wider than this, so it still fans out from the button.
   const MAX_ARC_DEGREES = 200;
   const ARC_SAMPLE_DEGREES = 3;
@@ -283,10 +287,11 @@
     /**
      * Places the circles in items on rings around the button. Each ring is an
      * arc that faces the middle of the screen and only covers the part of the
-     * ring that is on screen. The inner ring is filled first, with the circles
-     * CIRCLE_SPACING pixels apart, and the rest go to the next ring out. For
-     * example, with the button on the right edge, the inner ring holds four
-     * circles and a fifth circle starts a second ring.
+     * ring that is on screen. The circles sit CIRCLE_SPACING pixels apart.
+     * One ring is preferred: the ring grows, up to SINGLE_RING_MAX_RADIUS,
+     * until every circle fits on it. For example, six circles beside the
+     * right edge fit on one ring of radius 80. Only when no single ring fits
+     * is the inner ring filled first and the rest put on the next ring out.
      */
     function layOutCircles(items) {
       const rect = switcher.getBoundingClientRect();
@@ -322,25 +327,37 @@
         return [start, end];
       }
 
+      /** Returns how many circles fit on arc, the [start, end] angles of a ring at radius. */
+      const capacityOf = ([start, end], radius) => Math.floor((end - start) / (CIRCLE_SPACING / radius)) + 1;
+
+      /** Places ringItems on arc at radius, centred on towardCenter and slid along the arc so none leave it. */
+      function placeOnRing(ringItems, [start, end], radius) {
+        const angleApart = CIRCLE_SPACING / radius;
+        const spread = (ringItems.length - 1) * angleApart;
+        const middle = Math.min(Math.max(towardCenter, start + spread / 2), end - spread / 2);
+        ringItems.forEach((item, index) => {
+          const angle = middle - spread / 2 + index * angleApart;
+          item.style.setProperty("--offset-x", `${Math.cos(angle) * radius}px`);
+          item.style.setProperty("--offset-y", `${Math.sin(angle) * radius}px`);
+        });
+      }
+
+      for (let radius = RING_RADIUS; radius <= SINGLE_RING_MAX_RADIUS; radius += SINGLE_RING_STEP) {
+        const arc = visibleArc(radius);
+        if (arc && capacityOf(arc, radius) >= items.length) {
+          placeOnRing(items, arc, radius);
+          return;
+        }
+      }
+
       let placed = 0;
       for (let ring = 0; placed < items.length && ring < MAX_RINGS; ring++) {
         const radius = RING_RADIUS + ring * RING_GAP;
         const arc = visibleArc(radius);
         if (!arc) continue;
-        const [start, end] = arc;
-        const angleApart = CIRCLE_SPACING / radius;
-        const capacity = Math.floor((end - start) / angleApart) + 1;
         // The last ring that is allowed takes everything left, even if crowded.
-        const count = ring === MAX_RINGS - 1 ? items.length - placed : Math.min(capacity, items.length - placed);
-        const spread = (count - 1) * angleApart;
-        // Centre the circles on towardCenter, slid along the arc so none leave it.
-        const middle = Math.min(Math.max(towardCenter, start + spread / 2), end - spread / 2);
-        for (let index = 0; index < count; index++) {
-          const angle = middle - spread / 2 + index * angleApart;
-          const item = items[placed + index];
-          item.style.setProperty("--offset-x", `${Math.cos(angle) * radius}px`);
-          item.style.setProperty("--offset-y", `${Math.sin(angle) * radius}px`);
-        }
+        const count = ring === MAX_RINGS - 1 ? items.length - placed : Math.min(capacityOf(arc, radius), items.length - placed);
+        placeOnRing(items.slice(placed, placed + count), arc, radius);
         placed += count;
       }
     }
@@ -445,6 +462,24 @@
     markSelected();
   }
 
-  if (document.body) buildSwitcher();
-  else document.addEventListener("DOMContentLoaded", buildSwitcher);
+  /**
+   * Adds the moving glows behind the page, once: a fixed layer holding three
+   * orbs that base.css sends drifting across the screen. Each theme colours
+   * the orbs with --coder-orb-1 to --coder-orb-3.
+   */
+  function buildBackdrop() {
+    if (document.getElementById("coder-theme-backdrop")) return;
+    const backdrop = document.createElement("div");
+    backdrop.id = "coder-theme-backdrop";
+    backdrop.setAttribute("aria-hidden", "true");
+    backdrop.innerHTML = '<i class="coder-theme-orb"></i><i class="coder-theme-orb"></i><i class="coder-theme-orb"></i>';
+    document.body.prepend(backdrop);
+  }
+
+  const buildPage = () => {
+    buildBackdrop();
+    buildSwitcher();
+  };
+  if (document.body) buildPage();
+  else document.addEventListener("DOMContentLoaded", buildPage);
 })();

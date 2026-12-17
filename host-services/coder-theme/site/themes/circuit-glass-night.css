@@ -36,6 +36,12 @@ html[data-coder-theme="circuit-glass-night"] {
   /* The status bar colour, also the top of the canvas (see base.css). */
   --coder-status-bar: #050605;
 
+  /* The three glows that drift across the screen (see base.css). */
+  --coder-orb-1: hsl(129 75% 50%);
+  --coder-orb-2: hsl(150 90% 42%);
+  --coder-orb-3: hsl(110 70% 45%);
+  --coder-orb-opacity: 0.38;
+
   background-color: #050605;
 }
 
