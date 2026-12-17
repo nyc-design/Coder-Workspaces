@@ -24,16 +24,24 @@ html[data-coder-theme] .ios-status-bar-band {
 /*
  * Background motion. Each glass theme paints its background wash on
  * body::before, larger than the screen, and sets animation-duration there.
- * The wash drifts, turns and swells a little, then drifts back, so the glows
- * move slowly behind the glass. Only transform is animated, which the GPU
- * composites without repainting the page.
+ * The wash wanders along a loop, turning and swelling as it goes, so the
+ * glows visibly move behind the glass. The wash is 150% of the screen, and
+ * the largest shift (8% of the wash plus the 2deg turn on a tall phone) stays
+ * inside that margin, so no edge shows. Only transform is animated, which the
+ * GPU composites without repainting the page.
  */
 @keyframes coder-theme-drift {
-  from {
-    transform: translate3d(-3%, -2%, 0) rotate(-3deg) scale(1);
+  0% {
+    transform: translate3d(-8%, -5%, 0) rotate(-2deg) scale(1);
   }
-  to {
-    transform: translate3d(3%, 2%, 0) rotate(4deg) scale(1.08);
+  33% {
+    transform: translate3d(7%, -2%, 0) rotate(1deg) scale(1.12);
+  }
+  66% {
+    transform: translate3d(2%, 6%, 0) rotate(2deg) scale(1.05);
+  }
+  100% {
+    transform: translate3d(-6%, 3%, 0) rotate(-1deg) scale(1.15);
   }
 }
 html:where([data-coder-theme]:not([data-coder-theme="coder"])) body::before {
@@ -103,8 +111,16 @@ html:where([data-coder-theme]:not([data-coder-theme="coder"])) body::after {
   opacity: 1;
 }
 
-#coder-theme-switcher[data-open] .coder-theme-toggle {
+#coder-theme-switcher[data-open][data-menu="main"] .coder-theme-toggle {
   transform: rotate(90deg);
+}
+
+/* While a sub-menu is open, the centre button shows that menu's icon in
+   its own colour. */
+#coder-theme-switcher[data-open]:not([data-menu="main"]) .coder-theme-toggle {
+  border-color: rgb(45 212 191 / 0.7);
+  font-size: 16px;
+  font-weight: 600;
 }
 
 #coder-theme-switcher[data-dragging] .coder-theme-toggle {
@@ -131,13 +147,22 @@ html:where([data-coder-theme]:not([data-coder-theme="coder"])) body::after {
   transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.25s;
 }
 
-#coder-theme-switcher[data-open]:not([data-fonts-open]) .coder-theme-ring {
+#coder-theme-switcher .coder-theme-swatch {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+/* Only the circles of the menu named in data-menu come out. */
+#coder-theme-switcher[data-open][data-menu="main"] .coder-theme-ring[data-menu="main"],
+#coder-theme-switcher[data-open][data-menu="themes"] .coder-theme-ring[data-menu="themes"],
+#coder-theme-switcher[data-open][data-menu="fonts"] .coder-theme-ring[data-menu="fonts"] {
   opacity: 1;
   pointer-events: auto;
   transform: translate(var(--offset-x), var(--offset-y)) scale(1) rotate(0deg);
 }
 
-#coder-theme-switcher .coder-theme-font-node {
+/* Icon and "Aa" circles: dark glass with light text. */
+#coder-theme-switcher .coder-theme-node {
   display: grid;
   place-items: center;
   border-color: rgb(255 255 255 / 0.5);
@@ -150,81 +175,13 @@ html:where([data-coder-theme]:not([data-coder-theme="coder"])) body::after {
   backdrop-filter: blur(14px);
 }
 
-/* The font list replaces the ring: a small glass card beside the button. */
-#coder-theme-switcher .coder-theme-font-panel {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  width: max-content;
-  padding: 6px;
-  border-radius: 18px;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  background: rgb(22 20 44 / 0.9);
-  box-shadow: 0 14px 36px rgb(0 0 0 / 0.45);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  backdrop-filter: blur(20px) saturate(140%);
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(0.6);
-  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.2s, visibility 0s 0.35s;
-}
-
-#coder-theme-switcher[data-fonts-open] .coder-theme-font-panel {
-  opacity: 1;
-  visibility: visible;
-  transform: scale(1);
-  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.2s;
-}
-
-#coder-theme-switcher .coder-theme-font-heading {
-  padding: 4px 12px 6px;
-  color: rgb(241 239 255 / 0.55);
-  font: 600 11px/1.2 system-ui, sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-#coder-theme-switcher .coder-theme-font-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: #f1efff;
-  font-size: 16px;
-  line-height: 1.2;
-  text-align: left;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-#coder-theme-switcher .coder-theme-font-option:hover,
-#coder-theme-switcher .coder-theme-font-option:focus-visible {
-  background: rgb(255 255 255 / 0.08);
-  outline: none;
-}
-
-#coder-theme-switcher .coder-theme-font-option[aria-pressed="true"] {
-  background: rgb(45 212 191 / 0.16);
-}
-
-#coder-theme-switcher .coder-theme-font-option[aria-pressed="true"]::after {
-  content: "\2713";
-  color: #2dd4bf;
-  font: 700 15px/1 system-ui, sans-serif;
-}
-
 #coder-theme-switcher .coder-theme-swatch[aria-pressed="true"] {
   box-shadow: 0 0 0 3px #2dd4bf, 0 6px 18px rgb(0 0 0 / 0.4);
 }
 
 @media (prefers-reduced-motion: reduce) {
   #coder-theme-switcher .coder-theme-toggle,
-  #coder-theme-switcher .coder-theme-swatch,
-  #coder-theme-switcher .coder-theme-font-panel {
+  #coder-theme-switcher .coder-theme-swatch {
     transition: none;
   }
 }
