@@ -1,0 +1,92 @@
+/*
+ * The floating theme switcher from theme.js. These rules apply under every
+ * theme, including "Coder default", so the switcher uses its own colours
+ * instead of Coder's variables.
+ */
+#coder-theme-switcher {
+  position: fixed;
+  z-index: 2147483000;
+  width: 44px;
+  height: 44px;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#coder-theme-switcher .coder-theme-toggle {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  background: rgb(22 20 44 / 0.72);
+  color: #f1efff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  cursor: grab;
+  opacity: 0.7;
+  transition: opacity 0.2s, transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+#coder-theme-switcher:hover .coder-theme-toggle,
+#coder-theme-switcher[data-open] .coder-theme-toggle,
+#coder-theme-switcher .coder-theme-toggle:focus-visible {
+  opacity: 1;
+}
+
+#coder-theme-switcher[data-open] .coder-theme-toggle {
+  transform: rotate(90deg);
+}
+
+#coder-theme-switcher[data-dragging] .coder-theme-toggle {
+  cursor: grabbing;
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Swatches wait behind the button, then spring out to --offset-x/--offset-y. */
+#coder-theme-switcher .coder-theme-swatch {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.85);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.4);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(0, 0) scale(0.3) rotate(-90deg);
+  transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.25s;
+}
+
+#coder-theme-switcher[data-open] .coder-theme-swatch {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(var(--offset-x), var(--offset-y)) scale(1) rotate(0deg);
+}
+
+#coder-theme-switcher .coder-theme-swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px #2dd4bf, 0 6px 18px rgb(0 0 0 / 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #coder-theme-switcher .coder-theme-toggle,
+  #coder-theme-switcher .coder-theme-swatch {
+    transition: none;
+  }
+}
+
+@media print {
+  #coder-theme-switcher {
+    display: none;
+  }
+}

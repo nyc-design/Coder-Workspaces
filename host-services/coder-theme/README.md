@@ -1,0 +1,43 @@
+# coder-theme
+
+Adds switchable themes to the Coder dashboard and Coder Agents, and stops the
+iPhone PWA from zooming into the chat box. Coder itself is unmodified. Traefik
+rewrites each Coder page load to add `theme.css` and `theme.js`, and this nginx
+image serves them and the fonts from `coder.tapiavala.com/coder-theme/`. See
+`docker-compose.snippet.yml` for the routers and why they only match page loads.
+
+`theme.js` applies the theme saved in the browser's `localStorage` before Coder
+renders, then adds a floating palette button. Drag the button anywhere, and tap
+it to fan out a ring of theme swatches. The choice and the button position are
+saved per browser. The default theme is Iris Glass Night, the look from
+Omni-App with the Nunito font, and "Coder default" restores Coder's own look.
+
+## Adding or editing a theme
+
+1. Add `site/themes/<id>.css` with every rule scoped to
+   `html[data-coder-theme="<id>"]`. See `iris-glass-night.css` for an example.
+2. Add an entry with the same `id`, a `name` and swatch `colors` to `THEMES`
+   in `site/theme.js`. `test.sh` fails when the two do not match.
+
+The image build concatenates `site/base.css` and every theme into one
+`theme.css`, so switching themes is instant. A theme overrides Coder's colour
+variables, such as `--surface-primary`, usually inside `.dark`. Coder reads each
+variable as `hsl(var(--name))`, so a value can carry an alpha channel, for
+example `0 0% 100% / 0.07`. A merge to `main` builds the image, Watchtower pulls
+it, and the next page reload shows the change.
+
+To try a change before merging, inject the CSS into a logged-in page as an
+inline `<style>` with the fonts as `data:` URLs, which Coder's
+Content-Security-Policy allows. Inline scripts are blocked, so run `theme.js`
+through the browser's developer tools or Playwright's `page.evaluate`.
+
+## Maintenance
+
+A Coder update can rename a colour variable or a class that `theme.css`
+targets, such as the chat input's `.relative.z-10.rounded-2xl.bg-surface-secondary`.
+The affected parts then fall back to Coder's own look. If Traefik cannot
+download the rewrite plugin at startup, it drops the `coder-pages` router and
+serves stock Coder pages.
+
+The font is Nunito from `@fontsource-variable/nunito`, under the SIL Open Font
+License (`site/fonts/OFL.txt`).
