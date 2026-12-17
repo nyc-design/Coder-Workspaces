@@ -8,9 +8,11 @@ image serves them and the fonts from `coder.tapiavala.com/coder-theme/`. See
 
 `theme.js` applies the theme saved in the browser's `localStorage` before Coder
 renders, then adds a floating palette button. Drag the button anywhere, and tap
-it to fan out a ring of theme swatches. The choice and the button position are
-saved per browser. The default theme is Iris Glass Night, the look from
-Omni-App with the Nunito font, and "Coder default" restores Coder's own look.
+it to fan out a ring of theme swatches. The last circle in the ring, "Aa",
+branches out into font circles, so the font is chosen separately from the
+theme. The choices and the button position are saved per browser. The default
+theme is Iris Glass Night, the look from Omni-App, and "Coder default" restores
+Coder's own colours. The default font is Nunito, and "Geist" is Coder's own.
 
 ## Adding or editing a theme
 
@@ -19,7 +21,15 @@ Omni-App with the Nunito font, and "Coder default" restores Coder's own look.
 2. Add an entry with the same `id`, a `name` and swatch `colors` to `THEMES`
    in `site/theme.js`. `test.sh` fails when the two do not match.
 
-The image build concatenates `site/base.css` and every theme into one
+## Adding a font
+
+1. Copy the variable woff2 files from `@fontsource-variable/<id>` into
+   `site/fonts/`, and add the font's copyright line to `site/fonts/OFL.txt`.
+2. Add `site/fonts/<id>.css` with the `@font-face` rules. See `nunito.css`.
+3. Add an entry with the same `id`, a `name` and the CSS `family` to `FONTS`
+   in `site/theme.js`.
+
+The image build concatenates `site/base.css`, every theme and every font into one
 `theme.css`, so switching themes is instant. A theme overrides Coder's colour
 variables, such as `--surface-primary`, usually inside `.dark`. Coder reads each
 variable as `hsl(var(--name))`, so a value can carry an alpha channel, for
@@ -39,5 +49,5 @@ The affected parts then fall back to Coder's own look. If Traefik cannot
 download the rewrite plugin at startup, it drops the `coder-pages` router and
 serves stock Coder pages.
 
-The font is Nunito from `@fontsource-variable/nunito`, under the SIL Open Font
-License (`site/fonts/OFL.txt`).
+The Nunito, Quicksand and Lexend fonts come from `@fontsource-variable`, under
+the SIL Open Font License (`site/fonts/OFL.txt`).

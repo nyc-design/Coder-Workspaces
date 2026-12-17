@@ -1,4 +1,15 @@
 /*
+ * The font chosen in the switcher, set by theme.js as --coder-font-family.
+ * Coder hard-codes "Geist Variable" on .font-sans, so the class is overridden
+ * directly. Monospace (code, terminals, diffs) keeps Coder's fonts. Fonts are
+ * same-origin because Coder's Content-Security-Policy only allows 'self'.
+ */
+html[data-coder-font] body,
+html[data-coder-font] .font-sans {
+  font-family: var(--coder-font-family) !important;
+}
+
+/*
  * The floating theme switcher from theme.js. These rules apply under every
  * theme, including "Coder default", so the switcher uses its own colours
  * instead of Coder's variables.
@@ -68,10 +79,41 @@
   transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.25s;
 }
 
-#coder-theme-switcher[data-open] .coder-theme-swatch {
+#coder-theme-switcher[data-open] .coder-theme-ring,
+#coder-theme-switcher[data-fonts-open] .coder-theme-branch {
   opacity: 1;
   pointer-events: auto;
   transform: translate(var(--offset-x), var(--offset-y)) scale(1) rotate(0deg);
+}
+
+/* Font circles wait behind the "Aa" circle instead of the button. */
+#coder-theme-switcher .coder-theme-branch {
+  transform: translate(var(--origin-x, 0), var(--origin-y, 0)) scale(0.3) rotate(-90deg);
+}
+
+/* While the fonts are out, the theme swatches step back. */
+#coder-theme-switcher[data-fonts-open] .coder-theme-ring:not(.coder-theme-font-node) {
+  opacity: 0.35;
+}
+
+#coder-theme-switcher .coder-theme-text {
+  display: grid;
+  place-items: center;
+  background: rgb(22 20 44 / 0.88);
+  color: #f1efff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+#coder-theme-switcher .coder-theme-font-node {
+  border-color: rgb(255 255 255 / 0.5);
+}
+
+#coder-theme-switcher[data-fonts-open] .coder-theme-font-node {
+  background: linear-gradient(135deg, #7c5cf0, #14b8a6);
 }
 
 #coder-theme-switcher .coder-theme-swatch[aria-pressed="true"] {
