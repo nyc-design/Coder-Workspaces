@@ -286,10 +286,8 @@ html:where([data-coder-theme]:not([data-coder-theme="coder"])) #coder-theme-back
   text-decoration: none;
 }
 
-/* Only the circles of the menu named in data-menu come out. */
-#coder-theme-switcher[data-open][data-menu="main"] .coder-theme-ring[data-menu="main"],
-#coder-theme-switcher[data-open][data-menu="themes"] .coder-theme-ring[data-menu="themes"],
-#coder-theme-switcher[data-open][data-menu="fonts"] .coder-theme-ring[data-menu="fonts"] {
+/* Only the circles of the open menu, which theme.js marks data-current, come out. */
+#coder-theme-switcher[data-open] .coder-theme-ring[data-current] {
   opacity: 1;
   pointer-events: auto;
   transform: translate(var(--offset-x), var(--offset-y)) scale(1) rotate(0deg);
