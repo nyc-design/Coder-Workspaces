@@ -15,9 +15,11 @@ ring of its options, led by a back circle. Each font option shows "Aa" in that
 font. Tapping the centre button or pressing Escape goes back one level. Each
 ring faces the middle of the screen and only uses the part that is on screen,
 and when the inner ring is full the next circles go on a ring further out. The
-choices and the button position are saved per browser. The glass themes'
-background slowly wanders behind the glass, and stays still when the device
-asks for reduced motion. The default
+choices and the button position are saved per browser. Each glass theme has
+three soft glows in its own colours that keep travelling across the screen
+behind the glass, each on its own path. They stay still when the device asks
+for reduced motion. A sub-menu keeps its options on one ring, made larger if
+needed, and only uses a second ring when one ring cannot fit on screen. The default
 theme is Iris Glass Night, the look from Omni-App. Citrus Glass Night is the
 same look in mint, lemon and pale aqua. Mist Glass Day is a light theme of
 frosted white glass over a steel-blue sky, and Circuit Glass Night is charcoal
