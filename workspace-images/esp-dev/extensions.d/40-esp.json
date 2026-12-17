@@ -1,0 +1,7 @@
+{
+  "_comment": "Tier 2 extensions manifest (esp-dev). Layers on top of cpp-dev's 30-cpp.json. esp-idf-extension finds ESP-IDF through the IDF_* environment set in the Dockerfile. esp-idf-web flashes and monitors a board plugged into the user's computer through Web Serial; it needs Chrome or Edge, and when the editor runs in a browser (vscode.env.uiKind is Web, as in code-server), the ESP-IDF extension's flash and monitor commands call esp-idf-web's commands.",
+  "shared": [
+    "espressif.esp-idf-extension",
+    "espressif.esp-idf-web"
+  ]
+}

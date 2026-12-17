@@ -18,7 +18,7 @@ This repository builds the Coder workspace images, the workspace templates and t
 | Images, init scripts, the workspace container, shell setup | [docs/architecture.md](docs/architecture.md) |
 | Agent prompts, skills, MCP servers, RTK, Headroom, central config | [docs/agent-tooling.md](docs/agent-tooling.md), [workspace-images/base-dev/AGENT_TOOLS.md](workspace-images/base-dev/AGENT_TOOLS.md), [coder-agents-config/README.md](coder-agents-config/README.md) |
 | Extension cache and GitHub-release extensions | [docs/extensions.md](docs/extensions.md), [extensions/README.md](extensions/README.md) |
-| modeling-dev, swift-dev, design tools in vite-dev | [docs/image-notes.md](docs/image-notes.md) |
+| modeling-dev, swift-dev, esp-dev, design tools in vite-dev | [docs/image-notes.md](docs/image-notes.md) |
 | Image builds, CI and common tasks | [docs/ci-and-workflows.md](docs/ci-and-workflows.md) |
 | The `project-workspace` template | [workspace-templates/project-workspace/README.md](workspace-templates/project-workspace/README.md) |
 
