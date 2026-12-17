@@ -549,6 +549,8 @@
       toggle.title = menuName === "main" ? "Close" : "Back";
       const isOpen = switcher.hasAttribute("data-open");
       allCircles.forEach((circle) => {
+        // base.css brings out only the circles marked data-current.
+        circle.toggleAttribute("data-current", circle.dataset.menu === menuName);
         circle.tabIndex = isOpen && circle.dataset.menu === menuName ? 0 : -1;
         circle.style.transitionDelay = "0ms";
       });
