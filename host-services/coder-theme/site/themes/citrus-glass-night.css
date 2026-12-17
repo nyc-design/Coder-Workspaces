@@ -98,3 +98,14 @@ html[data-coder-theme="citrus-glass-night"].dark .relative.z-10.rounded-2xl butt
   opacity: 0.4;
   box-shadow: none;
 }
+
+/* Code, tool input and output, and diffs: tinted pine glass instead of
+   Coder's solid #18181b. They render in @pierre/diffs' shadow DOM, which reads
+   --diffs-dark-bg from :host, and page styles override :host. The lines are
+   transparent so the glass is painted once, on the container. */
+html[data-coder-theme="citrus-glass-night"].dark diffs-container {
+  --diffs-dark-bg: transparent;
+  background-color: rgb(3 22 18 / 0.42);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
