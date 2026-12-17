@@ -8,17 +8,23 @@ image serves them and the fonts from `coder.tapiavala.com/coder-theme/`. See
 
 `theme.js` applies the theme saved in the browser's `localStorage` before Coder
 renders, then adds a floating menu button. Drag the button anywhere, and tap
-it to fan out a ring of four circles: Themes, Fonts, and links to Coder's
-workspaces list (`/workspaces`) and Agents page (`/agents`). Tapping Themes or
-Fonts puts that circle's icon on the centre button and swaps the ring for a
-ring of its options, led by a back circle. Each font option shows "Aa" in that
+it to fan out a ring of five circles: Themes, Fonts, Motion, and links to
+Coder's workspaces list (`/workspaces`) and Agents page (`/agents`). Tapping
+Themes, Fonts or Motion puts that circle's icon on the centre button and swaps
+the ring for a ring of its options, led by a back circle. Each font option shows "Aa" in that
 font. Tapping the centre button or pressing Escape goes back one level. Each
 ring faces the middle of the screen and only uses the part that is on screen,
 and when the inner ring is full the next circles go on a ring further out. The
-choices and the button position are saved per browser. Each glass theme has
-three soft glows in its own colours that keep travelling across the screen
-behind the glass, each on its own path. They stay still when the device asks
-for reduced motion. A sub-menu keeps its options on one ring, made larger if
+choices and the button position are saved per browser.
+
+Motion picks the moving background behind the glass themes, in each theme's
+own colours (`MOTIONS` in `theme.js`, animations in `base.css`). Glows, the
+default, sends three soft glows across the screen. Glass bubbles, Bokeh and
+Colour shift are adapted from the CodePens
+[Glassmorphism Animated](https://codepen.io/jspilka95/pen/vYXXWOE),
+[Bokeh effect (CSS)](https://codepen.io/Mamboleoo/pen/BxMQYQ) and
+[4 pixel gradient](https://codepen.io/desandro/pen/BzJZQv). Still turns the
+motion off. Every motion stays still when the device asks for reduced motion. A sub-menu keeps its options on one ring, made larger if
 needed, and only uses a second ring when one ring cannot fit on screen. The default
 theme is Iris Glass Night, the look from Omni-App. Citrus Glass Night is the
 same look in mint, lemon and pale aqua. Mist Glass Day is a light theme of

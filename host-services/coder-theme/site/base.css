@@ -64,17 +64,18 @@ html:where([data-coder-theme]:not([data-coder-theme="coder"])) body::after {
 }
 
 /*
- * The moving glows: three soft orbs in #coder-theme-backdrop (added by
- * theme.js) that travel across the whole screen, each on its own loop and
- * speed, swelling and shrinking as they go. They cross the screen in about
- * five seconds, so the movement shows within a second or two. The layer
- * sits above the wash on body::before and below the page and body::after.
- * Each theme sets the colours (--coder-orb-1 to -3) and may set
- * --coder-orb-opacity. Only transform is animated, so the GPU moves the
- * orbs without repainting the page.
+ * The moving background, chosen in the switcher's Motion menu and named by
+ * data-coder-motion on <html>. theme.js puts only the chosen motion's shapes
+ * in #coder-theme-backdrop, which sits above the wash on body::before and
+ * below the page and body::after. Each theme sets the colours
+ * (--coder-orb-1 to -3) and may set --coder-orb-opacity. Glows and Bokeh
+ * animate only transform, so the GPU moves them without repainting the page.
  */
 #coder-theme-backdrop {
   display: none;
+}
+html[data-coder-motion="still"] body::before {
+  animation: none !important;
 }
 html:where([data-coder-theme]:not([data-coder-theme="coder"])) #coder-theme-backdrop {
   display: block;
@@ -84,6 +85,11 @@ html:where([data-coder-theme]:not([data-coder-theme="coder"])) #coder-theme-back
   overflow: hidden;
   pointer-events: none;
 }
+/*
+ * Glows: three soft orbs that travel across the whole screen, each on its
+ * own loop and speed, swelling and shrinking as they go. They cross the
+ * screen in about five seconds, so the movement shows within a second or two.
+ */
 #coder-theme-backdrop .coder-theme-orb {
   position: absolute;
   left: 0;
@@ -126,9 +132,73 @@ html:where([data-coder-theme]:not([data-coder-theme="coder"])) #coder-theme-back
   85% { transform: translate3d(25vw, 100vh, 0) scale(1); }
 }
 
+/*
+ * Glass bubbles, after jspilka95's "Glassmorphism Animated" pen: frosted
+ * squares that rise from below the screen, spinning, rounding into circles
+ * and fading out. theme.js sets each bubble's left, size and timing.
+ */
+#coder-theme-backdrop .coder-theme-bubble {
+  position: absolute;
+  bottom: -150px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: color-mix(in srgb, var(--coder-orb-1) 14%, rgb(255 255 255 / 0.08));
+  box-shadow: 0 8px 32px rgb(31 38 135 / 0.2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: coder-theme-bubble 25s linear infinite;
+}
+@keyframes coder-theme-bubble {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+    border-radius: 0;
+  }
+  100% {
+    transform: translate3d(0, calc(-100vh - 300px), 0) rotate(720deg);
+    opacity: 0;
+    border-radius: 50%;
+  }
+}
+
+/*
+ * Bokeh, after Mamboleoo's "Bokeh effect (CSS)" pen: twenty blurred lights,
+ * each a box-shadow thrown 40vmin to the side of an empty circle that
+ * spins around a nearby point. theme.js sets each light's place, colour,
+ * blur, pivot and speed.
+ */
+#coder-theme-backdrop .coder-theme-bokeh {
+  position: absolute;
+  width: 20vmin;
+  height: 20vmin;
+  border-radius: 20vmin;
+  opacity: var(--coder-orb-opacity, 0.5);
+  backface-visibility: hidden;
+  animation: coder-theme-bokeh 13s linear infinite;
+}
+@keyframes coder-theme-bokeh {
+  100% {
+    transform: translate3d(0, 0, 1px) rotate(360deg);
+  }
+}
+
+/*
+ * Colour shift, after desandro's "4 pixel gradient" pen: a two-by-two pixel
+ * canvas whose colours theme.js keeps turning, stretched over the screen so
+ * the browser blends it into one smooth gradient. The scale pushes the flat
+ * half-pixel edges off screen.
+ */
+#coder-theme-backdrop .coder-theme-shift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--coder-orb-opacity, 0.5);
+  transform: scale(2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html[data-coder-theme] body::before,
-  #coder-theme-backdrop .coder-theme-orb {
+  #coder-theme-backdrop > * {
     animation: none !important;
   }
 }

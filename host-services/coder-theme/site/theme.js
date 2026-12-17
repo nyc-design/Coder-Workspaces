@@ -3,9 +3,9 @@
  * page, so the saved theme is applied before Coder renders and never flashes.
  * It then adds a floating button that can be dragged anywhere and opens a ring
  * of circles, in the style of Hadar Weiss's "Pure CSS Circle Menu". The main
- * ring holds Themes, Fonts, and links to Coder's workspaces and Agents pages.
- * Themes and Fonts each swap the ring for a ring of their options, with a back
- * circle, and put their own icon on the centre button.
+ * ring holds Themes, Fonts, Motion, and links to Coder's workspaces and Agents
+ * pages. Themes, Fonts and Motion each swap the ring for a ring of their
+ * options, with a back circle, and put their own icon on the centre button.
  *
  * To add a theme, add site/themes/<id>.css with every rule scoped to
  * html[data-coder-theme="<id>"], then add an entry to THEMES below.
@@ -37,6 +37,54 @@
     { id: "nunito", name: "Nunito", family: '"Nunito Variable", system-ui, sans-serif' },
     { id: "quicksand", name: "Quicksand", family: '"Quicksand Variable", system-ui, sans-serif' },
     { id: "lexend", name: "Lexend", family: '"Lexend Variable", system-ui, sans-serif' },
+  ];
+
+  const MOTION_KEY = "coder-motion";
+  const DEFAULT_MOTION = "glows";
+  // The moving backgrounds. icon is the HTML on the motion's circle, and
+  // swatch, when set, is that circle's background instead. renderBackdrop
+  // builds each motion's shapes and base.css animates them.
+  const MOTIONS = [
+    {
+      id: "glows",
+      name: "Glows",
+      icon: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="5" fill="currentColor" opacity=".45"/><circle cx="15" cy="15" r="6" fill="currentColor" opacity=".3"/><circle cx="16" cy="7" r="3" fill="currentColor" opacity=".6"/></svg>',
+    },
+    {
+      id: "bubbles",
+      name: "Glass bubbles",
+      icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="15" r="5"/><circle cx="17" cy="8" r="3"/><circle cx="8" cy="5" r="1.5"/></svg>',
+    },
+    {
+      id: "bokeh",
+      name: "Bokeh",
+      icon: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="currentColor" opacity=".8"/><circle cx="16" cy="10" r="3" fill="currentColor" opacity=".5"/><circle cx="11" cy="17" r="3.5" fill="currentColor" opacity=".65"/><circle cx="18" cy="18" r="2" fill="currentColor" opacity=".4"/></svg>',
+    },
+    {
+      id: "color-shift",
+      name: "Colour shift",
+      icon: "",
+      swatch: "linear-gradient(135deg, hsl(320 80% 55%), hsl(40 85% 55%), hsl(160 75% 45%), hsl(230 80% 60%))",
+    },
+    {
+      id: "still",
+      name: "Still",
+      icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg>',
+    },
+  ];
+  // Glass bubbles: left (%), size (px), delay (s) and duration (s) of each
+  // bubble, as in jspilka95's "Glassmorphism Animated" pen.
+  const BUBBLES = [
+    [25, 80, 0, 25],
+    [10, 20, 2, 12],
+    [70, 20, 4, 25],
+    [40, 60, 0, 18],
+    [65, 20, 0, 25],
+    [75, 110, 3, 25],
+    [35, 150, 7, 25],
+    [50, 25, 15, 45],
+    [20, 15, 2, 35],
+    [85, 150, 0, 11],
   ];
 
   const BUTTON_SIZE = 44;
@@ -135,8 +183,112 @@
     document.documentElement.style.setProperty("--coder-font-family", font.family);
   }
 
+  /** Returns the saved motion, or the DEFAULT_MOTION entry when none is saved or it no longer exists. */
+  function savedMotion() {
+    const motionId = readStorage(MOTION_KEY);
+    return MOTIONS.find((motion) => motion.id === motionId) ?? MOTIONS.find((motion) => motion.id === DEFAULT_MOTION);
+  }
+
+  // Stops the colour-shift drawing loop, or null when it is not running.
+  let stopColorShift = null;
+
+  /**
+   * Fills #coder-theme-backdrop with the elements of the current motion, so
+   * only the chosen motion's elements exist and animate. Does nothing until
+   * buildBackdrop has added the layer.
+   */
+  function renderBackdrop() {
+    const backdrop = document.getElementById("coder-theme-backdrop");
+    if (!backdrop) return;
+    stopColorShift?.();
+    stopColorShift = null;
+    backdrop.replaceChildren();
+    const motionId = document.documentElement.dataset.coderMotion;
+    if (motionId === "glows") {
+      for (let index = 0; index < 3; index++) backdrop.append(makeMotionItem("coder-theme-orb"));
+    } else if (motionId === "bubbles") {
+      // left (%), size (px), delay (s), duration (s) for each bubble, from the pen.
+      // The delays are negative, so the bubbles are already rising when the page opens.
+      for (const [left, size, delay, duration] of BUBBLES) {
+        const bubble = makeMotionItem("coder-theme-bubble");
+        Object.assign(bubble.style, { left: `${left}%`, width: `${size}px`, height: `${size}px`, animationDelay: `${-delay}s`, animationDuration: `${duration}s` });
+        backdrop.append(bubble);
+      }
+    } else if (motionId === "bokeh") {
+      // Each light circles a nearby point, as in the pen, with random placement.
+      for (let index = 0; index < 20; index++) {
+        const light = makeMotionItem("coder-theme-bokeh");
+        const side = Math.random() < 0.5 ? -1 : 1;
+        Object.assign(light.style, {
+          left: `${Math.random() * 100}%`,
+          top: `${Math.random() * 100}%`,
+          color: `var(--coder-orb-${(index % 3) + 1})`,
+          animationDuration: `${10 + Math.random() * 6}s`,
+          animationDelay: `${-Math.random() * 16}s`,
+          transformOrigin: `${Math.round(Math.random() * 50 - 25)}vw ${Math.round(Math.random() * 50 - 25)}vh`,
+          boxShadow: `${side * 40}vmin 0 ${(5 + Math.random() * 10).toFixed(1)}vmin currentColor`,
+        });
+        backdrop.append(light);
+      }
+    } else if (motionId === "color-shift") {
+      const canvas = document.createElement("canvas");
+      canvas.className = "coder-theme-shift";
+      backdrop.append(canvas);
+      stopColorShift = startColorShift(canvas);
+    }
+  }
+
+  /** Returns an empty element with className, for one moving shape of a motion. */
+  function makeMotionItem(className) {
+    const item = document.createElement("i");
+    item.className = className;
+    return item;
+  }
+
+  /**
+   * Draws the colour shift on canvas: four pixels, each slowly turning
+   * through the hues, which the browser stretches into a smooth gradient over
+   * the screen. Returns a function that stops the drawing loop.
+   */
+  function startColorShift(canvas) {
+    canvas.width = 2;
+    canvas.height = 2;
+    const context = canvas.getContext("2d");
+    // Each pixel turns 12 to 30 degrees of hue per second, either way round.
+    const pixels = [0, 1, 2, 3].map((index) => ({
+      x: index % 2,
+      y: Math.floor(index / 2),
+      hue: Math.random() * 360,
+      degreesPerSecond: (12 + Math.random() * 18) * (Math.random() < 0.5 ? -1 : 1),
+    }));
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    let lastTime = performance.now();
+    const draw = (time) => {
+      const seconds = (time - lastTime) / 1000;
+      lastTime = time;
+      // Light themes get pale colours, so dark text stays readable.
+      const lightness = document.documentElement.classList.contains("light") ? 82 : 42;
+      for (const pixel of pixels) {
+        if (!reducedMotion) pixel.hue += pixel.degreesPerSecond * seconds;
+        context.fillStyle = `hsl(${Math.round(pixel.hue)} 80% ${lightness}%)`;
+        context.fillRect(pixel.x, pixel.y, 1, 1);
+      }
+      if (!reducedMotion) frame = requestAnimationFrame(draw);
+    };
+    draw(lastTime);
+    return () => cancelAnimationFrame(frame);
+  }
+
+  /** Switches the background to motion and redraws the backdrop for it. */
+  function applyMotion(motion) {
+    document.documentElement.dataset.coderMotion = motion.id;
+    renderBackdrop();
+  }
+
   applyTheme(savedThemeId());
   applyFont(savedFont());
+  applyMotion(savedMotion());
 
 
   const PALETTE_ICON =
@@ -159,6 +311,9 @@
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M15 5l-7 7 7 7"/></svg>';
   const FONT_GLYPH = "Aa";
+  const MOTION_ICON =
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' +
+    '<path d="M3 9c2.5-3 5.5-3 8 0s5.5 3 8 0"/><path d="M3 15c2.5-3 5.5-3 8 0s5.5 3 8 0" opacity=".6"/></svg>';
 
   /** Adds the floating button and its menus to the page, once. */
   function buildSwitcher() {
@@ -191,10 +346,12 @@
       return circle;
     }
 
-    // The main menu: Themes and Fonts open their own ring, and the two links
-    // go to Coder's workspaces list and Agents page.
+    // The main menu: Themes, Fonts and Motion open their own ring, and the two
+    // links go to Coder's workspaces list and Agents page.
     const themesNode = makeCircle("main", "button", "Themes", PALETTE_ICON);
     const fontsNode = makeCircle("main", "button", "Fonts", FONT_GLYPH);
+    const motionNode = makeCircle("main", "button", "Motion", MOTION_ICON);
+    motionNode.addEventListener("click", () => setMenu("motion"));
     const workspacesLink = makeCircle("main", "a", "Workspaces", WORKSPACES_ICON);
     workspacesLink.href = "/workspaces";
     const agentsLink = makeCircle("main", "a", "Agents", AGENTS_ICON);
@@ -225,6 +382,18 @@
       return option;
     });
 
+    const motionOptions = MOTIONS.map((motion) => {
+      const option = makeCircle("motion", "button", motion.name, motion.icon, "coder-theme-node coder-theme-option");
+      option.dataset.motion = motion.id;
+      if (motion.swatch) option.style.background = motion.swatch;
+      option.addEventListener("click", () => {
+        writeStorage(MOTION_KEY, motion.id);
+        applyMotion(motion);
+        markSelected();
+      });
+      return option;
+    });
+
     // The back circle comes first in each sub-menu, so it sits on the inner
     // ring nearest the button.
     const makeBackCircle = (menu) => {
@@ -235,9 +404,10 @@
 
     // Each menu's circles, and the face the centre button shows while it is open.
     const menus = {
-      main: { items: [themesNode, fontsNode, workspacesLink, agentsLink], face: MENU_ICON, opener: null },
+      main: { items: [themesNode, fontsNode, motionNode, workspacesLink, agentsLink], face: MENU_ICON, opener: null },
       themes: { items: [makeBackCircle("themes"), ...swatches], face: PALETTE_ICON, opener: themesNode },
       fonts: { items: [makeBackCircle("fonts"), ...fontOptions], face: FONT_GLYPH, opener: fontsNode },
+      motion: { items: [makeBackCircle("motion"), ...motionOptions], face: MOTION_ICON, opener: motionNode },
     };
     const allCircles = Object.values(menus).flatMap((menu) => menu.items);
 
@@ -246,9 +416,12 @@
     switcher.append(...allCircles, toggle);
     document.body.append(switcher);
 
-    /** Sets aria-pressed on the current theme's swatch and the current font's circle only, and shows the current font on the Fonts circle. */
+    /** Sets aria-pressed on the current theme's, font's and motion's circles only, and shows the current font on the Fonts circle. */
     function markSelected() {
-      const { coderTheme, coderFont } = document.documentElement.dataset;
+      const { coderTheme, coderFont, coderMotion } = document.documentElement.dataset;
+      motionOptions.forEach((option, index) => {
+        option.setAttribute("aria-pressed", String(MOTIONS[index].id === coderMotion));
+      });
       swatches.forEach((swatch, index) => {
         swatch.setAttribute("aria-pressed", String(THEMES[index].id === coderTheme));
       });
@@ -463,17 +636,17 @@
   }
 
   /**
-   * Adds the moving glows behind the page, once: a fixed layer holding three
-   * orbs that base.css sends drifting across the screen. Each theme colours
-   * the orbs with --coder-orb-1 to --coder-orb-3.
+   * Adds the fixed layer behind the page that holds the moving background,
+   * once, and fills it for the current motion. Each theme colours the shapes
+   * with --coder-orb-1 to --coder-orb-3.
    */
   function buildBackdrop() {
     if (document.getElementById("coder-theme-backdrop")) return;
     const backdrop = document.createElement("div");
     backdrop.id = "coder-theme-backdrop";
     backdrop.setAttribute("aria-hidden", "true");
-    backdrop.innerHTML = '<i class="coder-theme-orb"></i><i class="coder-theme-orb"></i><i class="coder-theme-orb"></i>';
     document.body.prepend(backdrop);
+    renderBackdrop();
   }
 
   const buildPage = () => {
