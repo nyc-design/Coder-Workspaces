@@ -50,11 +50,12 @@ html[data-coder-theme="mist-glass-day"] body {
 html[data-coder-theme="mist-glass-day"] body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  /* Larger than the screen, so the slow drift in base.css never shows an edge. */
+  inset: -25%;
+  animation-duration: 60s;
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, var(--coder-status-bar) 0, transparent 140px),
     radial-gradient(110% 40% at 100% 0%, hsl(203 30% 60% / 0.9), transparent 70%),
     radial-gradient(80% 45% at -10% 50%, hsl(225 35% 50% / 0.75), transparent 70%),
     linear-gradient(to bottom, #7fa3b8 0%, #8fa6c6 30%, #c9d2e2 55%, #eef0f4 75%);
