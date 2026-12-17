@@ -1,0 +1,107 @@
+/*
+ * Circuit Glass Night: near-black glass panes on a black, dot-grid canvas, lit
+ * by neon green, like a node-graph editor at night. theme.js keeps Coder in
+ * dark mode while it is on (mode: "dark").
+ * Coder reads every colour as hsl(var(--name)), so a variable may carry an
+ * alpha channel, for example "0 0% 100% / 0.05" for white glass at 5%.
+ */
+
+html[data-coder-theme="circuit-glass-night"] {
+  /* Surfaces: charcoal glass, barely lighter than the black canvas. */
+  --surface-primary: 120 8% 2% / 0.1;
+  --surface-secondary: 0 0% 100% / 0.05;
+  --surface-tertiary: 0 0% 100% / 0.08;
+  --surface-quaternary: 0 0% 100% / 0.13;
+  --surface-grey: 0 0% 100% / 0.05;
+  --surface-invert-primary: 0 0% 96%;
+  --surface-purple: 129 70% 50% / 0.16;
+  --surface-sky: 129 70% 50% / 0.12;
+
+  /* Text: white, a cool grey and neon-green links. */
+  --content-primary: 0 0% 96%;
+  --content-secondary: 120 3% 60%;
+  --content-link: 129 70% 58%;
+  --content-invert: 120 8% 3%;
+
+  /* Borders: thin, faint white rims around each pane. */
+  --border-default: 0 0% 100% / 0.09;
+  --border-secondary: 0 0% 100% / 0.15;
+  --border: 0 0% 100% / 0.09;
+  --input: 0 0% 100% / 0.1;
+  --ring: 129 70% 50%;
+  --border-sky: 129 70% 50%;
+  --highlight-sky: 129 70% 58%;
+  --overlay-default: 120 8% 2% / 75%;
+
+  /* The status bar colour, also the top of the canvas (see base.css). */
+  --coder-status-bar: #050605;
+
+  background-color: #050605;
+}
+
+/* The canvas: a faint dot grid on black, with soft green glows top-right and
+   bottom-left. A fixed layer, because iOS ignores background-attachment. */
+html[data-coder-theme="circuit-glass-night"] body {
+  background: transparent;
+}
+html[data-coder-theme="circuit-glass-night"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 35% at 105% 0%, hsl(129 70% 35% / 0.28), transparent 70%),
+    radial-gradient(80% 35% at -10% 105%, hsl(129 70% 30% / 0.24), transparent 70%),
+    radial-gradient(circle at center, rgb(255 255 255 / 0.07) 1px, transparent 1.4px) 0 0 / 22px 22px,
+    #050605;
+}
+
+/* Menus, popovers and dialogs: near-solid charcoal glass with blur. */
+html[data-coder-theme="circuit-glass-night"] :is([role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"], [data-radix-popper-content-wrapper] > *) {
+  background-color: rgb(16 18 16 / 0.94);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+}
+
+/* The chat input: a rounded charcoal glass pane. */
+html[data-coder-theme="circuit-glass-night"] .relative.z-10.rounded-2xl.bg-surface-secondary {
+  border-radius: 22px;
+  background-color: rgb(22 25 22 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+/* User messages: the glowing green card, bright at the top-left and fading
+   into the dark. */
+html[data-coder-theme="circuit-glass-night"] [data-testid^="chat-message-"] .rounded-lg.border.bg-surface-secondary {
+  border-radius: 18px;
+  background: linear-gradient(140deg, rgb(52 200 72 / 0.55) 0%, rgb(26 110 38 / 0.3) 55%, rgb(12 40 16 / 0.35) 100%);
+  border-color: rgb(80 230 100 / 0.35);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.5), 0 0 24px rgb(61 220 85 / 0.12);
+}
+
+/* The send and stop buttons: neon green with a soft glow and a white icon. */
+html[data-coder-theme="circuit-glass-night"] .relative.z-10.rounded-2xl button.bg-surface-invert-primary.rounded-full {
+  background-image: linear-gradient(140deg, #4be865 0%, #1c9a33 100%);
+  color: #fff;
+  box-shadow: 0 0 18px rgb(61 220 85 / 0.45);
+}
+html[data-coder-theme="circuit-glass-night"] .relative.z-10.rounded-2xl button.bg-surface-invert-primary.rounded-full:is(:disabled, [aria-disabled="true"]) {
+  color: #fff;
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+/* Code, tool input and output, and diffs: charcoal glass instead of Coder's
+   solid #18181b (see the note in iris-glass-night.css). */
+html[data-coder-theme="circuit-glass-night"] diffs-container,
+html[data-coder-theme="circuit-glass-night"] [class~="group/code-block"] {
+  color-scheme: dark;
+  --diffs-dark-bg: transparent;
+  background-color: rgb(18 20 18 / 0.6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
