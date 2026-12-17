@@ -13,7 +13,9 @@ until every circle is on screen. The last circle in the ring, "Aa", swaps the
 ring for a small list of fonts, each named in its own font, so the font is
 chosen separately from the theme. The choices and the button position are saved per browser. The default
 theme is Iris Glass Night, the look from Omni-App. Citrus Glass Night is the
-same look in mint, lemon and pale aqua. "Coder default" restores Coder's own
+same look in mint, lemon and pale aqua. Mist Glass Day is a light theme of
+frosted white glass over a steel-blue sky, and Circuit Glass Night is charcoal
+glass on a black dot grid with neon green. "Coder default" restores Coder's own
 colours. The default font is Nunito, and "Geist" is Coder's own.
 
 ## Adding or editing a theme
@@ -21,7 +23,10 @@ colours. The default font is Nunito, and "Geist" is Coder's own.
 1. Add `site/themes/<id>.css` with every rule scoped to
    `html[data-coder-theme="<id>"]`. See `iris-glass-night.css` for an example.
 2. Add an entry with the same `id`, a `name` and swatch `colors` to `THEMES`
-   in `site/theme.js`. `test.sh` fails when the two do not match.
+   in `site/theme.js`. `test.sh` fails when the two do not match. Set `mode`
+   to `"light"` or `"dark"` to keep Coder in that mode while the theme is on,
+   whatever the user's Coder appearance setting is. For example, Mist Glass
+   Day sets `mode: "light"` so it works for a user whose Coder is dark.
 
 ## Adding a font
 

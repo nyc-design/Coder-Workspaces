@@ -17,10 +17,15 @@
   const FONT_KEY = "coder-font";
   const DEFAULT_FONT = "nunito";
   // colors draws the swatch: a conic gradient of the theme's main colours.
+  // mode is the Coder colour mode the theme is drawn for ("light" or "dark").
+  // theme.js keeps Coder in that mode while the theme is on, whatever Coder's
+  // own appearance setting is. A theme without mode follows Coder's setting.
   const THEMES = [
     { id: "coder", name: "Coder default", colors: ["#09090b", "#3f3f46", "#a1a1aa", "#09090b"] },
-    { id: "iris-glass-night", name: "Iris Glass Night", colors: ["#5b2bb5", "#2a2f8f", "#0e7c74", "#2dd4bf", "#5b2bb5"] },
-    { id: "citrus-glass-night", name: "Citrus Glass Night", colors: ["#00ffbb", "#b6e5e7", "#fbff25", "#00ffbb"] },
+    { id: "iris-glass-night", name: "Iris Glass Night", mode: "dark", colors: ["#5b2bb5", "#2a2f8f", "#0e7c74", "#2dd4bf", "#5b2bb5"] },
+    { id: "citrus-glass-night", name: "Citrus Glass Night", mode: "dark", colors: ["#00ffbb", "#b6e5e7", "#fbff25", "#00ffbb"] },
+    { id: "mist-glass-day", name: "Mist Glass Day", mode: "light", colors: ["#7fa3b8", "#5f74a8", "#eef0f4", "#7fa3b8"] },
+    { id: "circuit-glass-night", name: "Circuit Glass Night", mode: "dark", colors: ["#050605", "#1d3d22", "#3ddc55", "#050605"] },
   ];
   // family is the CSS font-family for Coder's text and for the font's "Aa" circle.
   // Monospace (code, terminals, diffs) always keeps Coder's fonts.
@@ -74,7 +79,45 @@
   /** Switches the page to themeId by setting the attribute that the theme CSS is scoped to. */
   function applyTheme(themeId) {
     document.documentElement.dataset.coderTheme = themeId;
+    applyMode();
   }
+
+  // The mode Coder itself last set on <html>, restored when a theme without a
+  // mode is chosen. Coder writes "light" or "dark" as the class of <html>.
+  // writtenMode is the mode this script last wrote, so the observer below can
+  // tell Coder's writes from its own.
+  let coderMode = null;
+  let writtenMode = null;
+
+  /** Returns the mode class ("light" or "dark") currently on <html>, or null when there is none. */
+  function currentModeClass() {
+    const { classList } = document.documentElement;
+    return classList.contains("dark") ? "dark" : classList.contains("light") ? "light" : null;
+  }
+
+  /** Puts <html> in the current theme's mode, or back in Coder's own mode when the theme has none. */
+  function applyMode() {
+    const root = document.documentElement;
+    const theme = THEMES.find((entry) => entry.id === root.dataset.coderTheme);
+    const systemMode = window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    const wanted = theme?.mode ?? coderMode ?? systemMode;
+    if (currentModeClass() === wanted) return;
+    // Before Coder has rendered there is no mode class, and nothing to correct yet.
+    if (!currentModeClass() && !theme?.mode) return;
+    writtenMode = wanted;
+    root.classList.remove("light", "dark");
+    root.classList.add(wanted);
+    root.style.colorScheme = wanted;
+  }
+
+  // Coder sets the class whenever it renders the theme. Record what it set,
+  // then put the theme's mode back. applyMode changes nothing once the class
+  // already matches, so this does not loop.
+  new MutationObserver(() => {
+    const mode = currentModeClass();
+    if (mode && mode !== writtenMode) coderMode = mode;
+    applyMode();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
   /** Returns the saved font, or the DEFAULT_FONT entry when none is saved or it no longer exists. */
   function savedFont() {
@@ -223,7 +266,7 @@
       let ringAngles = fanAngles(ringItems.length, towardCenter, DEGREES_BETWEEN_SWATCHES);
       // A corner leaves only a quarter circle, so a wider ring with the circles
       // closer in angle (the same distance apart) is tried next.
-      search: for (const candidateRadius of [1, 1.25, 1.5, 1.75, 2].map((scale) => RING_RADIUS * scale)) {
+      search: for (const candidateRadius of [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5].map((scale) => RING_RADIUS * scale)) {
         const degreesApart = (DEGREES_BETWEEN_SWATCHES * RING_RADIUS) / candidateRadius;
         for (let turn = 0; turn <= 180; turn += ANGLE_SEARCH_STEP) {
           for (const direction of [1, -1]) {

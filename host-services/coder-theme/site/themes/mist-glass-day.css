@@ -1,0 +1,111 @@
+/*
+ * Mist Glass Day: a light theme of frosted white glass over a steel-blue to
+ * periwinkle sky that fades to mist white, with near-black text and black pill
+ * buttons. theme.js keeps Coder in light mode while it is on (mode: "light").
+ * Coder reads every colour as hsl(var(--name)), so a variable may carry an
+ * alpha channel, for example "0 0% 100% / 0.55" for white glass at 55%.
+ */
+
+html[data-coder-theme="mist-glass-day"] {
+  /* Surfaces: frosted white glass of increasing strength over the sky. */
+  --surface-primary: 220 25% 96% / 0.1;
+  --surface-secondary: 0 0% 100% / 0.5;
+  --surface-tertiary: 0 0% 100% / 0.62;
+  --surface-quaternary: 0 0% 100% / 0.75;
+  --surface-grey: 0 0% 100% / 0.45;
+  --surface-invert-primary: 225 15% 8%;
+  --surface-invert-secondary: 225 10% 22%;
+  --surface-purple: 225 40% 60% / 0.18;
+  --surface-sky: 205 35% 55% / 0.2;
+
+  /* Text: near-black, slate grey and a deep slate-blue link. */
+  --content-primary: 225 15% 8%;
+  --content-secondary: 222 10% 36%;
+  --content-link: 222 45% 38%;
+  --content-invert: 0 0% 100%;
+  --content-disabled: 222 8% 58%;
+
+  /* Borders: bright white rims, the way frosted panes catch the light. */
+  --border-default: 0 0% 100% / 0.65;
+  --border-secondary: 222 15% 60% / 0.35;
+  --border: 0 0% 100% / 0.65;
+  --input: 0 0% 100% / 0.6;
+  --ring: 222 45% 45%;
+  --border-sky: 222 45% 45%;
+  --highlight-sky: 222 45% 50%;
+  --overlay-default: 220 25% 85% / 60%;
+
+  /* The status bar colour, also the top of the background wash (see base.css). */
+  --coder-status-bar: #7da0b5;
+
+  background-color: #eef0f4;
+}
+
+/* The sky: steel blue at the top, periwinkle down the left side, then mist
+   white for the bottom half. A fixed layer, because iOS ignores
+   background-attachment: fixed. */
+html[data-coder-theme="mist-glass-day"] body {
+  background: transparent;
+}
+html[data-coder-theme="mist-glass-day"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--coder-status-bar) 0, transparent 140px),
+    radial-gradient(110% 40% at 100% 0%, hsl(203 30% 60% / 0.9), transparent 70%),
+    radial-gradient(80% 45% at -10% 50%, hsl(225 35% 50% / 0.75), transparent 70%),
+    linear-gradient(to bottom, #7fa3b8 0%, #8fa6c6 30%, #c9d2e2 55%, #eef0f4 75%);
+}
+
+/* Menus, popovers and dialogs sit over moving content, so they get a
+   near-solid frosted white with blur. */
+html[data-coder-theme="mist-glass-day"] :is([role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"], [data-radix-popper-content-wrapper] > *) {
+  background-color: rgb(246 248 251 / 0.92);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+}
+
+/* The chat input: a puffy frosted pane with a soft shadow. */
+html[data-coder-theme="mist-glass-day"] .relative.z-10.rounded-2xl.bg-surface-secondary {
+  border-radius: 26px;
+  background-color: rgb(255 255 255 / 0.62);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow: 0 14px 36px rgb(40 55 90 / 0.18);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+/* User messages: a brighter frosted card. */
+html[data-coder-theme="mist-glass-day"] [data-testid^="chat-message-"] .rounded-lg.border.bg-surface-secondary {
+  border-radius: 20px;
+  background-color: rgb(255 255 255 / 0.72);
+  border-color: rgb(255 255 255 / 0.9);
+  box-shadow: 0 10px 28px rgb(40 55 90 / 0.14);
+}
+
+/* The send and stop buttons: black pills with a white icon. */
+html[data-coder-theme="mist-glass-day"] .relative.z-10.rounded-2xl button.bg-surface-invert-primary.rounded-full {
+  background-color: #0b0c10;
+  color: #fff;
+  box-shadow: 0 6px 16px rgb(11 12 16 / 0.25);
+}
+html[data-coder-theme="mist-glass-day"] .relative.z-10.rounded-2xl button.bg-surface-invert-primary.rounded-full:is(:disabled, [aria-disabled="true"]) {
+  color: #fff;
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+/* Code, tool input and output, and diffs: frosted white glass. They render in
+   @pierre/diffs' shadow DOM, which reads its colours from :host, and page
+   styles override :host. color-scheme makes it use its light text colours. */
+html[data-coder-theme="mist-glass-day"] diffs-container,
+html[data-coder-theme="mist-glass-day"] [class~="group/code-block"] {
+  color-scheme: light;
+  --diffs-light-bg: transparent;
+  background-color: rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
