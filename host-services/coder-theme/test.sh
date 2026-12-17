@@ -29,8 +29,15 @@ for theme_file in site/themes/*.css; do
   grep -q "id: \"$theme_id\"" site/theme.js || { echo "FAIL theme.js THEMES lacks $theme_id"; exit 1; }
 done
 echo "ok theme.css has base.css and every theme"
-check /coder-theme/fonts/nunito-latin-wght-normal.woff2 font/woff2 "public, max-age=31536000"
-check /coder-theme/fonts/nunito-latin-ext-wght-normal.woff2 font/woff2 "public, max-age=31536000"
+for font_file in site/fonts/*.css; do
+  font_id=$(basename "$font_file" .css)
+  grep -q "fonts/$font_id-latin-wght-normal.woff2" <<<"$css" || { echo "FAIL theme.css lacks $font_id"; exit 1; }
+  grep -q "id: \"$font_id\"" site/theme.js || { echo "FAIL theme.js FONTS lacks $font_id"; exit 1; }
+done
+echo "ok theme.css has every font"
+for woff in site/fonts/*.woff2; do
+  check "/coder-theme/fonts/$(basename "$woff")" font/woff2 "public, max-age=31536000"
+done
 
 status=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/)
 [ "$status" = 404 ] || { echo "FAIL / returned $status, want 404"; exit 1; }
