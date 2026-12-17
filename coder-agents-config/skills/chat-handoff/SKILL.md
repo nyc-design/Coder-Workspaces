@@ -1,6 +1,6 @@
 ---
 name: chat-handoff
-description: Save everything worth keeping from a long chat to the repository, project memory, pull requests or issues, then give the user a handoff prompt, before they run /compact or start a new chat. Use when the user asks for a handoff, a checkpoint, or says they are about to compact or start a new chat. Also use on your own initiative at a natural checkpoint in a long chat, such as a finished task, a merged or opened pull request, or a switch to an unrelated task, and then tell the user it is a good place to compact or start a new chat.
+description: Save everything worth keeping from a long chat to the repository, V-NOC notes / docs, project memory or pull requests, then give the user a handoff prompt, before they run /compact or start a new chat. Use when the user asks for a handoff, a checkpoint, or says they are about to compact or start a new chat. Also use on your own initiative at a natural checkpoint in a long chat, such as a finished task, a merged or opened pull request, or a switch to an unrelated task, and then tell the user it is a good place to compact or start a new chat.
 ---
 
 # Chat handoff
@@ -34,9 +34,9 @@ that applies:
 |---|---|
 | Repository conventions, commands, pitfalls, constraints | The repository's `AGENTS.md`, one or two lines each; longer detail in linked docs |
 | Design decisions and their reasons, for a specific change | The pull request description or a comment on it |
-| Notes about specific code, if the repository has `.vnoc/` | V-NOC notes (vnoc skill) |
+| Notes about specific code, if the repository has `.vnoc/` | V-NOC notes / docs (vnoc skill) |
 | The user's preferences, corrections, decisions, deadlines, and work spanning repositories | Coder project memory (`save_memory`, or `consolidate_memory` to replace an outdated one) |
-| Remaining work that should be tracked | A GitHub issue, if the repository uses issues |
+| Remaining work | The handoff prompt's **Next** section, and project memory when the work spans several chats |
 
 Follow the usual rules for each place: commit and push repository changes on a
 feature branch, convert relative dates to absolute dates in memories, and never
