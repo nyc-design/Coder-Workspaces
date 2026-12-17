@@ -82,8 +82,9 @@ overrides:
     reasoning_effort: low
 ```
 
-The tracked configuration only sets title generation. Haiku's normal-chat
-reasoning default remains `high` in `models.yaml`; compaction and subagent
+The tracked configuration sets title generation (Haiku, low), compaction
+(Claude Opus 5.5 through CLIProxy, high) and the advisor (GPT-6.3 Astra, high).
+Haiku's normal-chat reasoning default remains `high` in `models.yaml`; subagent
 settings are untouched. The sync resolves the provider name to its UUID, then
 matches the model by `(ai_provider_id, model)` in the selected organization.
 Missing, ambiguous, or disabled models fail sync before any override PUT.
