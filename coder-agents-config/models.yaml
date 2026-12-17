@@ -23,7 +23,9 @@
 #
 # context_limit values are the live `context_length` reported by OmniRoute.
 # compression_threshold is a percentage of context; Alibaba targets ~200k tokens,
-# capped at 90% for smaller windows. Other providers retain their existing settings.
+# capped at 90% for smaller windows. Fable, Opus and GPT-6.3 Astra target ~250k
+# tokens as reported after Headroom compression, so the uncompressed chat is
+# larger when compaction starts. Other providers retain their existing settings.
 
 models:
   # ── Claude Code subscription paths (Anthropic Messages API) ────────────────
@@ -34,7 +36,7 @@ models:
     enabled: true
     is_default: true
     context_limit: 1000000
-    compression_threshold: 30
+    compression_threshold: 25
     model_config:
       reasoning_effort:
         default: high
@@ -55,7 +57,7 @@ models:
     enabled: true
     is_default: false
     context_limit: 1000000
-    compression_threshold: 30
+    compression_threshold: 25
     model_config:
       reasoning_effort:
         default: high
@@ -120,7 +122,7 @@ models:
     enabled: true
     is_default: false
     context_limit: 1000000
-    compression_threshold: 30
+    compression_threshold: 25
     model_config:
       reasoning_effort:
         default: high
@@ -141,7 +143,7 @@ models:
     enabled: true
     is_default: false
     context_limit: 1000000
-    compression_threshold: 30
+    compression_threshold: 25
     model_config:
       reasoning_effort:
         default: high
@@ -166,7 +168,7 @@ models:
     enabled: true
     is_default: false
     context_limit: 400000
-    compression_threshold: 80
+    compression_threshold: 62
     model_config:
       openai_config:
         use_responses_api: true

@@ -146,7 +146,7 @@ in the UI) are not removed. To remove an item, delete it manually. See
 Skills exist at four levels: Coder Agents central (`coder-agents-config/skills/`,
 available with or without a workspace), base workspace image, runtime-specific
 image (both via `skills.d/` + `skills-install.d/`), and repo (`.agents/skills/`).
-The `workspace-creation`, `coder-subagents`, `mac-development`, `windows-development` and `local-delegation` skills are central. Use `local-delegation` to run and resume Claude Code or Codex CLI sessions through Desktop Commander on either machine. Coder Agents uses Coder's built-in project memory; the old agentmemory skills are in `coder-agents-config/archived-skills/` (the host still runs agentmemory for other clients).
+The `workspace-creation`, `coder-subagents`, `mac-development`, `windows-development`, `local-delegation` and `chat-handoff` skills are central. `chat-handoff` saves what a long chat learned to the repository and project memory, then writes a prompt for `/compact` or a new chat. Use `local-delegation` to run and resume Claude Code or Codex CLI sessions through Desktop Commander on either machine. Coder Agents uses Coder's built-in project memory; the old agentmemory skills are in `coder-agents-config/archived-skills/` (the host still runs agentmemory for other clients).
 See "Skill levels" in `coder-agents-config/README.md`.
 
 The central prompts are intentionally minimal and split by scope, like the
