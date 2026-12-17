@@ -35,6 +35,9 @@ html[data-coder-theme="citrus-glass-night"].dark {
   --highlight-sky: 164 100% 60%;
   --overlay-default: 168 60% 3% / 70%;
 
+  /* The status bar colour, also the top of the background wash (see base.css). */
+  --coder-status-bar: hsl(166 70% 11%);
+
   background-color: #04120f;
 }
 
@@ -50,6 +53,7 @@ html[data-coder-theme="citrus-glass-night"].dark body::before {
   z-index: -1;
   pointer-events: none;
   background:
+    linear-gradient(to bottom, var(--coder-status-bar) 0, transparent 140px),
     radial-gradient(120% 55% at 75% -5%, hsl(164 100% 32% / 0.55), transparent 62%),
     radial-gradient(90% 45% at 105% 55%, hsl(182 45% 40% / 0.45), transparent 65%),
     radial-gradient(115% 55% at -5% 105%, hsl(61 100% 45% / 0.32), transparent 62%),
