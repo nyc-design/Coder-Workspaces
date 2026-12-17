@@ -22,6 +22,46 @@ html[data-coder-theme] .ios-status-bar-band {
 }
 
 /*
+ * Background motion. Each glass theme paints its background wash on
+ * body::before, larger than the screen, and sets animation-duration there.
+ * The wash drifts, turns and swells a little, then drifts back, so the glows
+ * move slowly behind the glass. Only transform is animated, which the GPU
+ * composites without repainting the page.
+ */
+@keyframes coder-theme-drift {
+  from {
+    transform: translate3d(-3%, -2%, 0) rotate(-3deg) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) rotate(4deg) scale(1.08);
+  }
+}
+html:where([data-coder-theme]:not([data-coder-theme="coder"])) body::before {
+  animation-name: coder-theme-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  will-change: transform;
+}
+
+/* The status-bar band sits still above the moving wash, so the status bar
+   always runs on into the page. A theme without --coder-status-bar gets none. */
+html:where([data-coder-theme]:not([data-coder-theme="coder"])) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--coder-status-bar) 0, transparent 140px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-coder-theme] body::before {
+    animation: none !important;
+  }
+}
+
+/*
  * The floating theme switcher from theme.js. These rules apply under every
  * theme, including "Coder default", so the switcher uses its own colours
  * instead of Coder's variables.

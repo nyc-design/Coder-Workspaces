@@ -49,11 +49,12 @@ html[data-coder-theme="citrus-glass-night"].dark body {
 html[data-coder-theme="citrus-glass-night"].dark body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  /* Larger than the screen, so the slow drift in base.css never shows an edge. */
+  inset: -25%;
+  animation-duration: 40s;
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, var(--coder-status-bar) 0, transparent 140px),
     radial-gradient(120% 55% at 75% -5%, hsl(164 100% 32% / 0.55), transparent 62%),
     radial-gradient(90% 45% at 105% 55%, hsl(182 45% 40% / 0.45), transparent 65%),
     radial-gradient(115% 55% at -5% 105%, hsl(61 100% 45% / 0.32), transparent 62%),
