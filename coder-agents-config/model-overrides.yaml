@@ -5,3 +5,13 @@ overrides:
     provider: anthropic
     model: cliproxy-claude/claude-haiku-5-5
     reasoning_effort: low
+  # Compaction summarizes the whole chat once it nears the context limit.
+  # Opus writes the summary in about 30-40 s; GPT-6.3 Astra took 3-5 minutes.
+  - context: compaction
+    provider: anthropic
+    model: cliproxy-claude/claude-opus-5-5
+    reasoning_effort: high
+  - context: advisor
+    provider: openai
+    model: cliproxy-codex/gpt-6.3-astra
+    reasoning_effort: high
