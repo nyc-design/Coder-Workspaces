@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Checks that the esp-dev image works, and exits non-zero when it does not.
+# 1. The ENV in the Dockerfile must match what ESP-IDF's export.sh would set, so an
+#    ESP-IDF tag bump that moves a tool fails here instead of in a workspace.
+# 2. hello_world must build for ESP32, ESP32-S3 and ESP32-S31 and print
+#    "Hello world!" in QEMU (ESP32, ESP32-S3) and in esp-emu (all three).
+# Usage: esp-smoke-check [target ...]   (default: esp32 esp32s3 esp32s31)
+set -euo pipefail
+
+readonly greeting="Hello world!"
+targets=("$@")
+[[ ${#targets[@]} -gt 0 ]] || targets=(esp32 esp32s3 esp32s31)
+
+work_dir="$(mktemp -d /tmp/esp-smoke-XXXXXX)"
+trap 'rm -rf "$work_dir"' EXIT
+# Keep build caches inside the scratch folder, so the image layer stays clean.
+export CCACHE_DISABLE=1 IDF_CCACHE_ENABLE=0 IDF_COMPONENT_CACHE_PATH="$work_dir/component-cache"
+
+fail() { printf 'esp-smoke-check: %s\n' "$*" >&2; exit 1; }
+log() { printf '\n== %s\n' "$*"; }
+
+log "Comparing the image ENV with idf_tools.py export"
+export_output="$(python3 "$IDF_PATH/tools/idf_tools.py" export --format key-value)"
+mismatches=0
+while IFS='=' read -r name expected; do
+  case "$name" in
+    ''|IDF_DEACTIVATE_FILE_PATH) continue ;;
+    PATH)
+      expected="${expected%:\$PATH}"
+      if [[ "$PATH" != "$expected"* ]]; then
+        printf 'PATH must start with:\n  %s\n' "$expected" >&2
+        mismatches=$((mismatches + 1))
+      fi ;;
+    *)
+      if [[ "${!name:-}" != "$expected" ]]; then
+        printf '%s is "%s" but ESP-IDF expects "%s"\n' "$name" "${!name:-}" "$expected" >&2
+        mismatches=$((mismatches + 1))
+      fi ;;
+  esac
+done <<< "$export_output"
+[[ $mismatches -eq 0 ]] || fail "update the ENV block in workspace-images/esp-dev/Dockerfile"
+
+log "Tool versions"
+idf.py --version
+esptool version
+esp-emu --version | tail -1
+wokwi-cli --version
+qemu-system-xtensa --version | head -1
+qemu-system-riscv32 --version | head -1
+python3 -c 'import pytest_embedded_qemu' || fail "pytest-embedded-qemu is missing"
+
+for target in "${targets[@]}"; do
+  project="$work_dir/$target"
+  cp -R "$IDF_PATH/examples/get-started/hello_world" "$project"
+  # ESP-IDF 6.1 only supports the ESP32-S31 as a preview target.
+  preview=()
+  [[ "$target" == esp32s31 ]] && preview=(--preview)
+
+  log "Building hello_world for $target"
+  idf.py -C "$project" "${preview[@]}" set-target "$target" > "$project.build.log" 2>&1 \
+    || { tail -40 "$project.build.log"; fail "set-target $target failed"; }
+  idf.py -C "$project" build merge-bin >> "$project.build.log" 2>&1 \
+    || { tail -40 "$project.build.log"; fail "build for $target failed"; }
+
+  log "Booting $target in esp-emu"
+  # esp-emu also exits with 0 when --timeout runs out, so the log decides.
+  esp-emu --chip "$target" --firmware "$project/build/merged-binary.bin" \
+    --timeout 60s --exit-on "$greeting" > "$project.esp-emu.log" 2>&1 < /dev/null \
+    || { tail -40 "$project.esp-emu.log"; fail "esp-emu failed for $target"; }
+  grep -q "$greeting" "$project.esp-emu.log" \
+    || { tail -40 "$project.esp-emu.log"; fail "esp-emu did not print \"$greeting\" for $target"; }
+
+  if [[ "$target" == esp32 || "$target" == esp32s3 ]]; then
+    log "Booting $target in QEMU"
+    # hello_world restarts forever, so timeout always stops QEMU; the log decides.
+    timeout 45 idf.py -C "$project" qemu > "$project.qemu.log" 2>&1 < /dev/null || true
+    grep -q "$greeting" "$project.qemu.log" \
+      || { tail -40 "$project.qemu.log"; fail "QEMU did not print \"$greeting\" for $target"; }
+  fi
+done
+
+log "esp-dev smoke check passed for: ${targets[*]}"

@@ -1,0 +1,4 @@
+-- ESP firmware (esp-dev) --
+- ESP-IDF v6.1.1 is preinstalled at /opt/esp and on PATH; never source export.sh or install EIM. The ESP32-S31 is a preview target: `idf.py --preview set-target esp32s31`.
+- Test without hardware first: QEMU (`idf.py qemu`, ESP32/S3, no radios) or esp-emu (ESP32/S3/S31, Wi-Fi and BLE). Wokwi costs the user's 50 free minutes a month, so ask before running it.
+- The board is on the user's computer. They flash from code-server in Chrome with ESP-IDF-Web; the CLI fallback is an RFC2217 tunnel on ESPPORT. Never flash without the user's go-ahead. Read the esp-workspace skill before emulating, testing or flashing.

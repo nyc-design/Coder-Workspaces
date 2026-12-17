@@ -40,7 +40,7 @@
 ```
 base-dev → python-dev → modeling-dev
 base-dev → vite-dev → fullstack-dev
-base-dev → cpp-dev
+base-dev → cpp-dev → esp-dev
 base-dev → rust-dev
 base-dev → swift-dev
 ```

@@ -1,4 +1,4 @@
-# Notes on single images: modeling-dev, swift-dev and the vite lineage
+# Notes on single images: modeling-dev, swift-dev, esp-dev and the vite lineage
 
 ## Modeling Image Integration
 
@@ -59,3 +59,25 @@ image: nothing ties the secrets to the image a workspace resolves to.
 - No `pencil-ready` / `pencil-close` pre-step is required.
 - Playwright MCP uses its own `mcp-chromium-*` browser build (separate from standard `chromium-*`). Both are installed during workspace init in fullstack/vite images.
 - Coder Agents can only see images returned as MCP image content; `execute`/`read_file` are text-only. `vite-dev/mcp.d/20-vite.json` adds a headless Playwright MCP server to the merged `/usr/local/share/workspace-mcp/mcp.json`, which `project-workspace` lists in `CODER_AGENT_EXP_MCP_CONFIG_FILES`; the workspace agent starts it when a chat attaches the workspace. Its own config file (`mcp.d/playwright/config.json`) is required because the image's `PLAYWRIGHT_MCP_CONFIG` points at the CLI's config, which may not exist.
+
+## ESP firmware (esp-dev)
+
+`esp-dev` extends `cpp-dev` with ESP-IDF and the tools for building, emulating and flashing ESP32, ESP32-S3 and ESP32-S31 firmware. It is ESP-only on purpose. Other microcontroller families use a different compiler, SDK, flasher and emulator (for example the Arm toolchain with STM32Cube, Zephyr or the Pico SDK, flashed through OpenOCD or probe-rs and emulated in Renode), so one image for all of them would be very large and mostly unused. A second family would get its own image.
+
+ESP-IDF is copied from Espressif's `espressif/idf:<tag>` image into `/opt/esp`, without its 2.2 GB of git history; ESP-IDF's CMake reads the `version.txt` that the Dockerfile writes instead. The Dockerfile reproduces what `export.sh` sets as plain `ENV`, so agent shells and the ESP-IDF extension see ESP-IDF without sourcing anything. The ESP32-S31 is a preview target in ESP-IDF 6.1, so it needs `idf.py --preview set-target esp32s31`.
+
+There are three emulators, and each one fits a different test:
+
+| Emulator | Chips | What it adds |
+|---|---|---|
+| Espressif's QEMU (`idf.py qemu`) | ESP32, ESP32-S3 | CPU, flash, PSRAM, UART, eFuses; no Wi-Fi or Bluetooth. pytest-embedded drives it through `--embedded-services idf,qemu`. |
+| [esp-emu](https://github.com/espressif/esp-emulator) | ESP32, ESP32-S3, ESP32-S31 (and C3, C5, C6, H2, P4) | Wi-Fi station mode and BLE. `--exit-on <text>` stops it when the text appears, but a timeout also exits with 0, so tests grep the output. |
+| [Wokwi](https://wokwi.com) (`wokwi-cli`) | most ESP32 chips | Whole circuits with sensors and displays, simulated in Wokwi's cloud. |
+
+Wokwi stays on the free plan, which allows 50 simulation minutes per 30 days, so it is not used in automated CI. `wokwi-cli` reads `WOKWI_CLI_TOKEN`. Create a CI token at wokwi.com, store it as the secret `WOKWI_CLI_TOKEN` in `coder-nt`, then run `just -g refresh-secrets` in the workspace.
+
+A board on the user's Mac or Windows PC is flashed from the browser. The user opens code-server in Chrome or Edge, because Safari has no Web Serial, and runs **ESP-IDF-Web: Flash** after `idf.py build`. The `espressif.esp-idf-web` extension reads `build/flasher_args.json` and flashes through Web Serial, and code-server's workbench iframe allows the `serial` permission. When the editor runs in a browser, the ESP-IDF extension's own Flash and Monitor commands call the ESP-IDF-Web commands. The fallback needs esptool on the user's computer: `esp_rfc2217_server -v -p 4000 <port>` shares the port, and `coder ssh -R 4000:localhost:4000 <workspace>` tunnels it to the `ESPPORT` the image sets. The RFC2217 fallback does not support a chip's native USB port (USB-Serial-JTAG or USB-OTG), because esptool cannot see the port's USB IDs over the network. The `esp-workspace` skill describes the manual-boot workaround for that case.
+
+To bump ESP-IDF, change `ARG ESP_IDF_TAG` and then the versioned paths in the `ENV` block (`IDF_PYTHON_ENV_PATH`, `ESP_ROM_ELF_DIR`, `OPENOCD_SCRIPTS` and `PATH`). Print the new values with `docker run --rm espressif/idf:<tag> python3 /opt/esp/idf/tools/idf_tools.py export --format key-value`. The build runs `esp-smoke-check`, which fails when the `ENV` and ESP-IDF disagree, and which builds `hello_world` for each chip and boots it in QEMU and esp-emu. ESP-IDF, esp-emu and wokwi-cli are pinned in the Dockerfile; `check-upstream-releases.yaml` does not bump them, and the esp-emu and wokwi-cli pins include a SHA-256 per architecture.
+
+Espressif's documentation MCP server (`https://mcp.espressif.com/docs`) is not wired in, because it needs a per-user OAuth login and is limited to 40 requests per hour. The image installs the community `esp-idf` and `esp-idf-components` skills from `pedrominatel/awesome-esp-ai` and its own `esp-workspace` skill.
