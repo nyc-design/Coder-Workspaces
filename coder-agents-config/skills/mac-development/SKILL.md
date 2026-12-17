@@ -50,7 +50,7 @@ tool call checking or renewing the session; put the keep-awake line in front of 
 shell command you are running anyway, joined with `;`:
 
 ```sh
-osascript -e 'tell application "Amphetamine"' -e 'set r to session time remaining' -e 'if not (session is active) or (r > 0 and r < 1500) then start new session with options {duration:30, interval:minutes, displaySleepAllowed:true}' -e 'end tell'
+osascript -e 'tell application "Amphetamine"' -e 'set r to session time remaining' -e 'if not (session is active) or (r > 0 and r < 1500) then start new session with options {duration:30, interval:minutes, displaySleepAllowed:false}' -e 'end tell'
 ```
 
 The line prints nothing. It starts a 30-minute session when none is active and
@@ -65,7 +65,9 @@ When your Mac work is finished, including after a failure, end the session if
 your first keep-awake line started it, so the Mac sleeps right away:
 `osascript -e 'tell application "Amphetamine" to end session'`. If the user
 said other agents are also working on the Mac, skip this and let the timer run
-out instead. Keep `displaySleepAllowed:true` unless the task needs the screen.
+out instead. Always keep `displaySleepAllowed:false`. When the display is
+allowed to sleep, the user's Mac still sleeps with the lid closed and stops
+running processes.
 To find out whether your line started the session, run
 `osascript -e 'tell application "Amphetamine" to session is active'` before your
 first keep-awake line, in the same command.
