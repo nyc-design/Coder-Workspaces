@@ -60,6 +60,10 @@ services:
     # Upstream Docker docs recommend a 40s stop timeout so SQLite WAL can
     # checkpoint cleanly before shutdown.
     stop_grace_period: 40s
+    # Four times the default weight (1024), so OmniRoute's short JSON bursts on
+    # large requests get a core first when Headroom's compression saturates the
+    # VM. The weight only matters while the CPUs are contended.
+    cpu_shares: 4096
     environment:
       # ── Network / public URL ───────────────────────────────────────────
       PORT: 20128
