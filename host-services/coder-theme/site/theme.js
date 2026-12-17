@@ -38,11 +38,16 @@
   ];
 
   const BUTTON_SIZE = 44;
-  const RING_RADIUS = 72;
-  const DEGREES_BETWEEN_SWATCHES = 48;
+  // The inner ring's radius, the distance between rings, and the distance
+  // between neighbouring circles on a ring, all in pixels.
+  const RING_RADIUS = 64;
+  const RING_GAP = 52;
+  const CIRCLE_SPACING = 50;
+  const MAX_RINGS = 4;
+  // A ring never spreads wider than this, so it still fans out from the button.
+  const MAX_ARC_DEGREES = 200;
+  const ARC_SAMPLE_DEGREES = 3;
   const SWATCH_SIZE = 40;
-  // When the ring would leave the screen, it is turned in steps of this many degrees until it fits.
-  const ANGLE_SEARCH_STEP = 10;
   const FONT_PANEL_GAP = 10;
   const EDGE_GAP = 8;
   // A press that moves further than this many pixels is a drag, not a tap.
@@ -198,7 +203,8 @@
     });
     fontPanel.append(fontHeading, ...fontOptions);
 
-    const ringItems = [...swatches, fontNode];
+    // "Aa" comes first, so it is always on the inner ring next to the button.
+    const ringItems = [fontNode, ...swatches];
     switcher.append(...ringItems, fontPanel, toggle);
     document.body.append(switcher);
 
@@ -214,11 +220,6 @@
     }
 
 
-    /** Returns count angles spread degreesApart around centerAngle, all in radians. */
-    function fanAngles(count, centerAngle, degreesApart) {
-      const spread = ((count - 1) * degreesApart * Math.PI) / 180;
-      return Array.from({ length: count }, (_, index) => (count === 1 ? centerAngle : centerAngle - spread / 2 + (index * spread) / (count - 1)));
-    }
 
     /** Moves the button so its top-left corner is at left and top, kept inside the viewport. */
     function placeButton(left, top) {
@@ -247,9 +248,12 @@
     }
 
     /**
-     * Fans the ring out on an arc that faces the middle of the screen. In a
-     * corner that arc can still run off an edge, so it is turned a little at a
-     * time, alternating sides, until every circle is fully on screen.
+     * Places the circles on rings around the button. Each ring is an arc that
+     * faces the middle of the screen and only covers the part of the ring that
+     * is on screen. The inner ring is filled first, with the circles
+     * CIRCLE_SPACING pixels apart, and the rest go to the next ring out. For
+     * example, with the button on the right edge, the inner ring holds four
+     * circles and a seventh theme starts a second ring.
      */
     function layOutSwatches() {
       const rect = switcher.getBoundingClientRect();
@@ -262,27 +266,50 @@
         const y = centerY + Math.sin(angle) * radius;
         return x >= half && x <= window.innerWidth - half && y >= half && y <= window.innerHeight - half;
       };
-      let radius = RING_RADIUS;
-      let ringAngles = fanAngles(ringItems.length, towardCenter, DEGREES_BETWEEN_SWATCHES);
-      // A corner leaves only a quarter circle, so a wider ring with the circles
-      // closer in angle (the same distance apart) is tried next.
-      search: for (const candidateRadius of [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5].map((scale) => RING_RADIUS * scale)) {
-        const degreesApart = (DEGREES_BETWEEN_SWATCHES * RING_RADIUS) / candidateRadius;
-        for (let turn = 0; turn <= 180; turn += ANGLE_SEARCH_STEP) {
-          for (const direction of [1, -1]) {
-            const angles = fanAngles(ringItems.length, towardCenter + (direction * turn * Math.PI) / 180, degreesApart);
-            if (angles.every((angle) => isOnScreen(angle, candidateRadius))) {
-              radius = candidateRadius;
-              ringAngles = angles;
-              break search;
+      const step = (ARC_SAMPLE_DEGREES * Math.PI) / 180;
+      const maxHalfArc = (MAX_ARC_DEGREES * Math.PI) / 360;
+
+      /** Returns [start, end] angles of the on-screen part of the ring at radius around towardCenter, or null. */
+      function visibleArc(radius) {
+        // Walk out from the angle closest to towardCenter that is on screen.
+        let middle = null;
+        for (let offset = 0; offset <= Math.PI && middle === null; offset += step) {
+          for (const angle of [towardCenter + offset, towardCenter - offset]) {
+            if (isOnScreen(angle, radius)) {
+              middle = angle;
+              break;
             }
           }
         }
+        if (middle === null) return null;
+        let start = middle;
+        let end = middle;
+        while (end - middle < maxHalfArc && isOnScreen(end + step, radius)) end += step;
+        while (middle - start < maxHalfArc && isOnScreen(start - step, radius)) start -= step;
+        return [start, end];
       }
-      ringItems.forEach((item, index) => {
-        item.style.setProperty("--offset-x", `${Math.cos(ringAngles[index]) * radius}px`);
-        item.style.setProperty("--offset-y", `${Math.sin(ringAngles[index]) * radius}px`);
-      });
+
+      let placed = 0;
+      for (let ring = 0; placed < ringItems.length && ring < MAX_RINGS; ring++) {
+        const radius = RING_RADIUS + ring * RING_GAP;
+        const arc = visibleArc(radius);
+        if (!arc) continue;
+        const [start, end] = arc;
+        const angleApart = CIRCLE_SPACING / radius;
+        const capacity = Math.floor((end - start) / angleApart) + 1;
+        // The last ring that is allowed takes everything left, even if crowded.
+        const count = ring === MAX_RINGS - 1 ? ringItems.length - placed : Math.min(capacity, ringItems.length - placed);
+        const spread = (count - 1) * angleApart;
+        // Centre the circles on towardCenter, slid along the arc so none leave it.
+        const middle = Math.min(Math.max(towardCenter, start + spread / 2), end - spread / 2);
+        for (let index = 0; index < count; index++) {
+          const angle = middle - spread / 2 + index * angleApart;
+          const item = ringItems[placed + index];
+          item.style.setProperty("--offset-x", `${Math.cos(angle) * radius}px`);
+          item.style.setProperty("--offset-y", `${Math.sin(angle) * radius}px`);
+        }
+        placed += count;
+      }
     }
 
     /**
