@@ -28,6 +28,8 @@
     { id: "citrus-glass-night", name: "Citrus Glass Night", mode: "dark", colors: ["#00ffbb", "#b6e5e7", "#fbff25", "#00ffbb"] },
     { id: "mist-glass-day", name: "Mist Glass Day", mode: "light", colors: ["#7fa3b8", "#5f74a8", "#eef0f4", "#7fa3b8"] },
     { id: "circuit-glass-night", name: "Circuit Glass Night", mode: "dark", colors: ["#050605", "#1d3d22", "#3ddc55", "#050605"] },
+    { id: "plus-glass-night", name: "Plus Glass Night", mode: "dark", colors: ["#050605", "#0b4d3d", "#03fcbe", "#050605"] },
+    { id: "circuit-duo-night", name: "Circuit Duo Night", mode: "dark", colors: ["#050605", "#039dfc", "#050605", "#fc0339", "#050605"] },
   ];
   // family is the CSS font-family for Coder's text and for the font's "Aa" circle.
   // Monospace (code, terminals, diffs) always keeps Coder's fonts.

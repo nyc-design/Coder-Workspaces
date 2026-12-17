@@ -1,0 +1,123 @@
+/*
+ * Circuit Duo Night: Circuit Glass Night with its neon green replaced by two
+ * colours, blue #039dfc (hsl 203 98% 50%) and red #fc0339 (hsl 347 98% 50%).
+ * Blue leads (links, focus rings, the top-right glow) and red answers (the
+ * bottom-left glow and the far end of each gradient). theme.js keeps Coder in
+ * dark mode while it is on. Coder reads every colour as hsl(var(--name)).
+ */
+
+html[data-coder-theme="circuit-duo-night"] {
+  /* Surfaces: charcoal glass, barely lighter than the black canvas. */
+  --surface-primary: 120 8% 2% / 0.1;
+  --surface-secondary: 0 0% 100% / 0.05;
+  --surface-tertiary: 0 0% 100% / 0.08;
+  --surface-quaternary: 0 0% 100% / 0.13;
+  --surface-grey: 0 0% 100% / 0.05;
+  --surface-invert-primary: 0 0% 96%;
+  --surface-purple: 347 98% 50% / 0.16;
+  --surface-sky: 203 98% 50% / 0.14;
+
+  /* Text: white, a cool grey and blue links. */
+  --content-primary: 0 0% 96%;
+  --content-secondary: 210 4% 62%;
+  --content-link: 203 98% 60%;
+  --content-invert: 120 8% 3%;
+
+  /* Borders: thin, faint white rims around each pane. */
+  --border-default: 0 0% 100% / 0.09;
+  --border-secondary: 0 0% 100% / 0.15;
+  --border: 0 0% 100% / 0.09;
+  --input: 0 0% 100% / 0.1;
+  --ring: 203 98% 50%;
+  --border-sky: 203 98% 50%;
+  --highlight-sky: 203 98% 60%;
+  --overlay-default: 120 8% 2% / 75%;
+
+  /* The status bar colour, also the top of the canvas (see base.css). */
+  --coder-status-bar: #050605;
+
+  /* The three glows that drift across the screen (see base.css). */
+  --coder-orb-1: hsl(203 98% 50%);
+  --coder-orb-2: hsl(347 98% 50%);
+  --coder-orb-3: hsl(210 90% 45%);
+  --coder-orb-opacity: 0.38;
+
+  background-color: #050605;
+}
+
+/* The canvas: a faint dot grid on black, with a blue glow top-right and a red
+   glow bottom-left. A fixed layer, because iOS ignores background-attachment. */
+html[data-coder-theme="circuit-duo-night"] body {
+  background: transparent;
+}
+html[data-coder-theme="circuit-duo-night"] body::before {
+  content: "";
+  position: fixed;
+  /* Larger than the screen, so the slow drift in base.css never shows an edge. */
+  inset: -25%;
+  animation-duration: 18s;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 35% at 105% 0%, hsl(203 98% 38% / 0.28), transparent 70%),
+    radial-gradient(80% 35% at -10% 105%, hsl(347 98% 36% / 0.24), transparent 70%),
+    #050605;
+}
+
+/* The dot grid stays still above the drifting glows, under the status-bar
+   band from base.css. */
+html[data-coder-theme="circuit-duo-night"] body::after {
+  background:
+    linear-gradient(to bottom, var(--coder-status-bar) 0, transparent 140px),
+    radial-gradient(circle at center, rgb(255 255 255 / 0.07) 1px, transparent 1.4px) 0 0 / 22px 22px;
+}
+
+/* Menus, popovers and dialogs: near-solid charcoal glass with blur. */
+html[data-coder-theme="circuit-duo-night"] :is([role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"], [data-radix-popper-content-wrapper] > *) {
+  background-color: rgb(16 18 20 / 0.94);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+}
+
+/* The chat input: a rounded charcoal glass pane. */
+html[data-coder-theme="circuit-duo-night"] .relative.z-10.rounded-2xl.bg-surface-secondary {
+  border-radius: 22px;
+  background-color: rgb(22 24 27 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+/* User messages: a glowing card, blue at the top-left fading through dark red
+   into the black. */
+html[data-coder-theme="circuit-duo-night"] [data-testid^="chat-message-"] .rounded-lg.border.bg-surface-secondary {
+  border-radius: 18px;
+  background: linear-gradient(140deg, rgb(3 157 252 / 0.5) 0%, rgb(90 30 90 / 0.3) 55%, rgb(110 4 30 / 0.35) 100%);
+  border-color: rgb(3 157 252 / 0.35);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.5), 0 0 24px rgb(252 3 57 / 0.12);
+}
+
+/* The send and stop buttons: a blue-to-red gradient with a soft glow and a
+   white icon. */
+html[data-coder-theme="circuit-duo-night"] .relative.z-10.rounded-2xl button.bg-surface-invert-primary.rounded-full {
+  background-image: linear-gradient(140deg, #039dfc 0%, #fc0339 100%);
+  color: #fff;
+  box-shadow: 0 0 18px rgb(3 157 252 / 0.35), 0 0 18px rgb(252 3 57 / 0.25);
+}
+html[data-coder-theme="circuit-duo-night"] .relative.z-10.rounded-2xl button.bg-surface-invert-primary.rounded-full:is(:disabled, [aria-disabled="true"]) {
+  color: #fff;
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+/* Code, tool input and output, and diffs: charcoal glass instead of Coder's
+   solid #18181b (see the note in iris-glass-night.css). */
+html[data-coder-theme="circuit-duo-night"] diffs-container,
+html[data-coder-theme="circuit-duo-night"] [class~="group/code-block"] {
+  color-scheme: dark;
+  --diffs-dark-bg: transparent;
+  background-color: rgb(18 20 22 / 0.6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
