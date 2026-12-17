@@ -49,7 +49,7 @@ html[data-coder-theme="circuit-glass-night"] body::before {
   position: fixed;
   /* Larger than the screen, so the slow drift in base.css never shows an edge. */
   inset: -25%;
-  animation-duration: 36s;
+  animation-duration: 18s;
   z-index: -1;
   pointer-events: none;
   background:
