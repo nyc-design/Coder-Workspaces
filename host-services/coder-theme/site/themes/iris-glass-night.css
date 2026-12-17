@@ -1,36 +1,11 @@
 /*
  * Iris Glass Night for the Coder dashboard and Coder Agents.
  * The colours come from Omni-App's Iris Glass Night theme (global.css).
- * Colours apply to Coder's dark theme only. The font applies to both themes.
+ * Colours apply to Coder's dark theme only. The font is chosen separately in
+ * the switcher (see FONTS in theme.js).
  * Coder reads every colour as hsl(var(--name)), so a variable may carry an
  * alpha channel, for example "0 0% 100% / 0.07" for white glass at 7%.
  */
-
-/* Nunito: rounded and playful, but built for body text. Same-origin, because
-   Coder's Content-Security-Policy only allows fonts from 'self'. */
-@font-face {
-  font-family: "Nunito Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 1000;
-  src: url(fonts/nunito-latin-wght-normal.woff2) format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Nunito Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 1000;
-  src: url(fonts/nunito-latin-ext-wght-normal.woff2) format("woff2-variations");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* Coder hard-codes "Geist Variable" on .font-sans, so the class is overridden
-   directly. Monospace (code, terminals, diffs) keeps Coder's fonts. */
-html[data-coder-theme="iris-glass-night"] body,
-html[data-coder-theme="iris-glass-night"] .font-sans {
-  font-family: "Nunito Variable", system-ui, sans-serif !important;
-}
 
 html[data-coder-theme="iris-glass-night"].dark {
   /* Surfaces: a faint indigo veil over the background wash, then white glass. */
@@ -105,4 +80,18 @@ html[data-coder-theme="iris-glass-night"].dark [data-testid^="chat-message-"] .r
   background-color: rgb(45 212 191 / 0.18);
   border-color: rgb(45 212 191 / 0.4);
   box-shadow: 0 10px 28px rgb(0 0 0 / 0.4);
+}
+
+/* The send and stop buttons: Omni's violet-to-teal gradient with a white icon.
+   Coder draws them white (bg-surface-invert-primary). A disabled button keeps
+   the gradient, faded, like Omni's. */
+html[data-coder-theme="iris-glass-night"].dark .relative.z-10.rounded-2xl button.bg-surface-invert-primary.rounded-full {
+  background-image: linear-gradient(135deg, #7c5cf0 0%, #14b8a6 100%);
+  color: #fff;
+  box-shadow: 0 6px 16px rgb(20 184 166 / 0.35);
+}
+html[data-coder-theme="iris-glass-night"].dark .relative.z-10.rounded-2xl button.bg-surface-invert-primary.rounded-full:is(:disabled, [aria-disabled="true"]) {
+  color: #fff;
+  opacity: 0.4;
+  box-shadow: none;
 }
