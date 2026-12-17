@@ -8,11 +8,13 @@ image serves them and the fonts from `coder.tapiavala.com/coder-theme/`. See
 
 `theme.js` applies the theme saved in the browser's `localStorage` before Coder
 renders, then adds a floating palette button. Drag the button anywhere, and tap
-it to fan out a ring of theme swatches. The last circle in the ring, "Aa",
-branches out into font circles, so the font is chosen separately from the
-theme. The choices and the button position are saved per browser. The default
-theme is Iris Glass Night, the look from Omni-App, and "Coder default" restores
-Coder's own colours. The default font is Nunito, and "Geist" is Coder's own.
+it to fan out a ring of theme swatches. In a corner the ring turns and widens
+until every circle is on screen. The last circle in the ring, "Aa", swaps the
+ring for a small list of fonts, each named in its own font, so the font is
+chosen separately from the theme. The choices and the button position are saved per browser. The default
+theme is Iris Glass Night, the look from Omni-App. Citrus Glass Night is the
+same look in mint, lemon and pale aqua. "Coder default" restores Coder's own
+colours. The default font is Nunito, and "Geist" is Coder's own.
 
 ## Adding or editing a theme
 

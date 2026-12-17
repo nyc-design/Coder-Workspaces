@@ -3,7 +3,7 @@
  * page, so the saved theme is applied before Coder renders and never flashes.
  * It then adds a floating button that can be dragged anywhere and opens a ring
  * of theme swatches, in the style of Hadar Weiss's "Pure CSS Circle Menu".
- * The last circle in the ring, "Aa", branches out into the font choices.
+ * The last circle in the ring, "Aa", swaps the ring for a list of fonts.
  *
  * To add a theme, add site/themes/<id>.css with every rule scoped to
  * html[data-coder-theme="<id>"], then add an entry to THEMES below.
@@ -20,6 +20,7 @@
   const THEMES = [
     { id: "coder", name: "Coder default", colors: ["#09090b", "#3f3f46", "#a1a1aa", "#09090b"] },
     { id: "iris-glass-night", name: "Iris Glass Night", colors: ["#5b2bb5", "#2a2f8f", "#0e7c74", "#2dd4bf", "#5b2bb5"] },
+    { id: "citrus-glass-night", name: "Citrus Glass Night", colors: ["#00ffbb", "#b6e5e7", "#fbff25", "#00ffbb"] },
   ];
   // family is the CSS font-family for Coder's text and for the font's "Aa" circle.
   // Monospace (code, terminals, diffs) always keeps Coder's fonts.
@@ -34,9 +35,10 @@
   const BUTTON_SIZE = 44;
   const RING_RADIUS = 72;
   const DEGREES_BETWEEN_SWATCHES = 48;
-  // The font circles fan out this far from the "Aa" circle, away from the button.
-  const BRANCH_RADIUS = 60;
-  const DEGREES_BETWEEN_FONTS = 36;
+  const SWATCH_SIZE = 40;
+  // When the ring would leave the screen, it is turned in steps of this many degrees until it fits.
+  const ANGLE_SEARCH_STEP = 10;
+  const FONT_PANEL_GAP = 10;
   const EDGE_GAP = 8;
   // A press that moves further than this many pixels is a drag, not a tap.
   const DRAG_THRESHOLD = 6;
@@ -120,25 +122,30 @@
       return swatch;
     });
 
-    /** Returns a circle button that shows "Aa" in family, with name as its label. */
-    function makeTextCircle(className, name, family) {
-      const circle = document.createElement("button");
-      circle.type = "button";
-      circle.className = `coder-theme-swatch coder-theme-text ${className}`;
-      circle.title = name;
-      circle.tabIndex = -1;
-      circle.setAttribute("aria-label", name);
-      circle.textContent = "Aa";
-      circle.style.fontFamily = family;
-      return circle;
-    }
-
-    const fontNode = makeTextCircle("coder-theme-ring coder-theme-font-node", "Choose a font", "inherit");
+    const fontNode = document.createElement("button");
+    fontNode.type = "button";
+    fontNode.className = "coder-theme-swatch coder-theme-ring coder-theme-font-node";
+    fontNode.title = "Font";
+    fontNode.tabIndex = -1;
+    fontNode.setAttribute("aria-label", "Choose a font");
     fontNode.setAttribute("aria-expanded", "false");
-    fontNode.addEventListener("click", () => setFontsOpen(!switcher.hasAttribute("data-fonts-open")));
+    fontNode.textContent = "Aa";
+    fontNode.addEventListener("click", () => setFontsOpen(true));
 
+    const fontPanel = document.createElement("div");
+    fontPanel.className = "coder-theme-font-panel";
+    fontPanel.setAttribute("aria-label", "Fonts");
+    const fontHeading = document.createElement("div");
+    fontHeading.className = "coder-theme-font-heading";
+    fontHeading.textContent = "Font";
+    // Each option shows its name in its own font, so the list doubles as a preview.
     const fontOptions = FONTS.map((font) => {
-      const option = makeTextCircle("coder-theme-branch", font.name, font.family);
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = "coder-theme-font-option";
+      option.tabIndex = -1;
+      option.textContent = font.name;
+      option.style.fontFamily = font.family;
       option.addEventListener("click", () => {
         writeStorage(FONT_KEY, font.id);
         applyFont(font);
@@ -146,12 +153,13 @@
       });
       return option;
     });
+    fontPanel.append(fontHeading, ...fontOptions);
 
     const ringItems = [...swatches, fontNode];
-    switcher.append(...fontOptions, ...ringItems, toggle);
+    switcher.append(...ringItems, fontPanel, toggle);
     document.body.append(switcher);
 
-    /** Sets aria-pressed on the swatch of the current theme and the circle of the current font only. */
+    /** Sets aria-pressed on the swatch of the current theme and the option of the current font only. */
     function markSelectedSwatch() {
       const { coderTheme, coderFont } = document.documentElement.dataset;
       swatches.forEach((swatch, index) => {
@@ -162,11 +170,6 @@
       });
     }
 
-    /** Sets --offset-x and --offset-y on circle to the point at angle (radians) and radius from originX, originY. */
-    function setOffset(circle, angle, radius, originX = 0, originY = 0) {
-      circle.style.setProperty("--offset-x", `${originX + Math.cos(angle) * radius}px`);
-      circle.style.setProperty("--offset-y", `${originY + Math.sin(angle) * radius}px`);
-    }
 
     /** Returns count angles spread degreesApart around centerAngle, all in radians. */
     function fanAngles(count, centerAngle, degreesApart) {
@@ -201,38 +204,73 @@
     }
 
     /**
-     * Fans the swatches out on an arc that faces the middle of the screen, so
-     * the ring never runs off the edge wherever the button is dragged.
+     * Fans the ring out on an arc that faces the middle of the screen. In a
+     * corner that arc can still run off an edge, so it is turned a little at a
+     * time, alternating sides, until every circle is fully on screen.
      */
     function layOutSwatches() {
       const rect = switcher.getBoundingClientRect();
-      const towardCenter = Math.atan2(
-        window.innerHeight / 2 - (rect.top + BUTTON_SIZE / 2),
-        window.innerWidth / 2 - (rect.left + BUTTON_SIZE / 2),
-      );
-      const ringAngles = fanAngles(ringItems.length, towardCenter, DEGREES_BETWEEN_SWATCHES);
-      ringItems.forEach((item, index) => setOffset(item, ringAngles[index], RING_RADIUS));
-
-      // The font circles start on the "Aa" circle and fan out on its far side.
-      const fontNodeAngle = ringAngles[ringAngles.length - 1];
-      const fontNodeX = Math.cos(fontNodeAngle) * RING_RADIUS;
-      const fontNodeY = Math.sin(fontNodeAngle) * RING_RADIUS;
-      const branchAngles = fanAngles(fontOptions.length, fontNodeAngle, DEGREES_BETWEEN_FONTS);
-      fontOptions.forEach((option, index) => {
-        option.style.setProperty("--origin-x", `${fontNodeX}px`);
-        option.style.setProperty("--origin-y", `${fontNodeY}px`);
-        setOffset(option, branchAngles[index], BRANCH_RADIUS, fontNodeX, fontNodeY);
+      const centerX = rect.left + BUTTON_SIZE / 2;
+      const centerY = rect.top + BUTTON_SIZE / 2;
+      const towardCenter = Math.atan2(window.innerHeight / 2 - centerY, window.innerWidth / 2 - centerX);
+      const half = SWATCH_SIZE / 2 + EDGE_GAP;
+      const isOnScreen = (angle, radius) => {
+        const x = centerX + Math.cos(angle) * radius;
+        const y = centerY + Math.sin(angle) * radius;
+        return x >= half && x <= window.innerWidth - half && y >= half && y <= window.innerHeight - half;
+      };
+      let radius = RING_RADIUS;
+      let ringAngles = fanAngles(ringItems.length, towardCenter, DEGREES_BETWEEN_SWATCHES);
+      // A corner leaves only a quarter circle, so a wider ring with the circles
+      // closer in angle (the same distance apart) is tried next.
+      search: for (const candidateRadius of [1, 1.25, 1.5, 1.75, 2].map((scale) => RING_RADIUS * scale)) {
+        const degreesApart = (DEGREES_BETWEEN_SWATCHES * RING_RADIUS) / candidateRadius;
+        for (let turn = 0; turn <= 180; turn += ANGLE_SEARCH_STEP) {
+          for (const direction of [1, -1]) {
+            const angles = fanAngles(ringItems.length, towardCenter + (direction * turn * Math.PI) / 180, degreesApart);
+            if (angles.every((angle) => isOnScreen(angle, candidateRadius))) {
+              radius = candidateRadius;
+              ringAngles = angles;
+              break search;
+            }
+          }
+        }
+      }
+      ringItems.forEach((item, index) => {
+        item.style.setProperty("--offset-x", `${Math.cos(ringAngles[index]) * radius}px`);
+        item.style.setProperty("--offset-y", `${Math.sin(ringAngles[index]) * radius}px`);
       });
     }
 
-    /** Opens the font branch when open is true and closes it otherwise. */
+    /**
+     * Places the font list beside the button, on the side facing the middle of
+     * the screen, and keeps it fully on screen.
+     */
+    function layOutFontPanel() {
+      const rect = switcher.getBoundingClientRect();
+      const width = fontPanel.offsetWidth;
+      const height = fontPanel.offsetHeight;
+      const opensRight = rect.left + BUTTON_SIZE / 2 < window.innerWidth / 2;
+      const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+      const left = clamp(opensRight ? rect.right + FONT_PANEL_GAP : rect.left - FONT_PANEL_GAP - width, EDGE_GAP, window.innerWidth - EDGE_GAP - width);
+      const top = clamp(rect.top + BUTTON_SIZE / 2 - height / 2, EDGE_GAP, window.innerHeight - EDGE_GAP - height);
+      fontPanel.style.left = `${left - rect.left}px`;
+      fontPanel.style.top = `${top - rect.top}px`;
+      fontPanel.style.transformOrigin = `${rect.left + BUTTON_SIZE / 2 - left}px ${rect.top + BUTTON_SIZE / 2 - top}px`;
+    }
+
+    /** Swaps the ring for the font list when open is true, and back otherwise. */
     function setFontsOpen(open) {
+      if (open) layOutFontPanel();
       switcher.toggleAttribute("data-fonts-open", open);
       fontNode.setAttribute("aria-expanded", String(open));
-      fontOptions.forEach((option, index) => {
+      fontOptions.forEach((option) => {
         option.tabIndex = open ? 0 : -1;
-        option.style.transitionDelay = open ? `${index * 40}ms` : "0ms";
       });
+      ringItems.forEach((item) => {
+        item.tabIndex = open || !switcher.hasAttribute("data-open") ? -1 : 0;
+      });
+      if (open) fontOptions.find((option) => option.getAttribute("aria-pressed") === "true")?.focus({ preventScroll: true });
     }
 
     /** Opens the ring when open is true and closes it otherwise. */
