@@ -83,7 +83,7 @@ overrides:
 ```
 
 The tracked configuration sets title generation (Haiku, low), compaction
-(Claude Opus 5.5 through CLIProxy, high) and the advisor (GPT-6.3 Astra, high).
+(Claude Opus 5.5 through CLIProxy, xhigh) and the advisor (GPT-6.3 Astra, high).
 Haiku's normal-chat reasoning default remains `high` in `models.yaml`; subagent
 settings are untouched. The sync resolves the provider name to its UUID, then
 matches the model by `(ai_provider_id, model)` in the selected organization.
