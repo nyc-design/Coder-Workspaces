@@ -29,7 +29,10 @@ needed, and only uses a second ring when one ring cannot fit on screen. The defa
 theme is Iris Glass Night, the look from Omni-App. Citrus Glass Night is the
 same look in mint, lemon and pale aqua. Mist Glass Day is a light theme of
 frosted white glass over a steel-blue sky, and Circuit Glass Night is charcoal
-glass on a black dot grid with neon green. "Coder default" restores Coder's own
+glass on a black dot grid with neon green. Plus Glass Night puts Iris Glass
+Night's white glass panes on the same black, under a sparser grid of thin plus
+signs, with aqua #03fcbe. Circuit Duo Night is Circuit Glass Night with blue
+#039dfc and red #fc0339 instead of green. "Coder default" restores Coder's own
 colours. The default font is Nunito, and "Geist" is Coder's own.
 
 ## Adding or editing a theme

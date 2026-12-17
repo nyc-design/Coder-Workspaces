@@ -1,0 +1,123 @@
+/*
+ * Plus Glass Night: Iris Glass Night's white glass panes on Circuit Glass
+ * Night's black canvas, under a grid of thin plus signs, lit by aqua #03fcbe
+ * (hsl 165 98% 50%). theme.js keeps Coder in dark mode while it is on.
+ * Coder reads every colour as hsl(var(--name)), so a variable may carry an
+ * alpha channel, for example "0 0% 100% / 0.07" for white glass at 7%.
+ */
+
+html[data-coder-theme="plus-glass-night"] {
+  /* Surfaces: a faint black veil over the canvas, then white glass. */
+  --surface-primary: 120 8% 2% / 0.1;
+  --surface-secondary: 0 0% 100% / 0.07;
+  --surface-tertiary: 0 0% 100% / 0.1;
+  --surface-quaternary: 0 0% 100% / 0.16;
+  --surface-grey: 0 0% 100% / 0.07;
+  --surface-invert-primary: 0 0% 97%;
+  --surface-purple: 165 98% 50% / 0.18;
+  --surface-sky: 165 98% 50% / 0.14;
+
+  /* Text: white, a cool grey and aqua links. */
+  --content-primary: 0 0% 97%;
+  --content-secondary: 165 6% 66%;
+  --content-link: 165 98% 55%;
+  --content-invert: 120 8% 3%;
+
+  /* Borders: thin white rims like the glass panes in Iris Glass Night. */
+  --border-default: 0 0% 100% / 0.14;
+  --border-secondary: 0 0% 100% / 0.2;
+  --border: 0 0% 100% / 0.14;
+  --input: 0 0% 100% / 0.12;
+  --ring: 165 98% 50%;
+  --border-sky: 165 98% 50%;
+  --highlight-sky: 165 98% 60%;
+  --overlay-default: 120 8% 2% / 75%;
+
+  /* The status bar colour, also the top of the canvas (see base.css). */
+  --coder-status-bar: #050605;
+
+  /* The three glows that drift across the screen (see base.css). */
+  --coder-orb-1: hsl(165 98% 50%);
+  --coder-orb-2: hsl(178 90% 42%);
+  --coder-orb-3: hsl(152 85% 45%);
+  --coder-orb-opacity: 0.38;
+
+  background-color: #050605;
+}
+
+/* The canvas: black with soft aqua glows top-right and bottom-left. A fixed
+   layer, because iOS ignores background-attachment. */
+html[data-coder-theme="plus-glass-night"] body {
+  background: transparent;
+}
+html[data-coder-theme="plus-glass-night"] body::before {
+  content: "";
+  position: fixed;
+  /* Larger than the screen, so the slow drift in base.css never shows an edge. */
+  inset: -25%;
+  animation-duration: 18s;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 35% at 105% 0%, hsl(165 98% 35% / 0.26), transparent 70%),
+    radial-gradient(80% 35% at -10% 105%, hsl(165 98% 30% / 0.22), transparent 70%),
+    #050605;
+}
+
+/* The plus grid stays still above the drifting glows, under the status-bar
+   band from base.css. Each 34px tile holds one plus with 1px arms 9px long,
+   so the grid is sparser than Circuit's 22px dots. */
+html[data-coder-theme="plus-glass-night"] body::after {
+  background:
+    linear-gradient(to bottom, var(--coder-status-bar) 0, transparent 140px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath d='M17 12.5v9M12.5 17h9' stroke='white' stroke-opacity='0.1' stroke-width='1'/%3E%3C/svg%3E") 0 0 / 34px 34px;
+}
+
+/* Menus, popovers and dialogs: near-solid charcoal glass with blur. */
+html[data-coder-theme="plus-glass-night"] :is([role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"], [data-radix-popper-content-wrapper] > *) {
+  background-color: rgb(18 22 21 / 0.94);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+}
+
+/* The chat input: Iris Glass Night's puffy rounded white glass pane. */
+html[data-coder-theme="plus-glass-night"] .relative.z-10.rounded-2xl.bg-surface-secondary {
+  border-radius: 26px;
+  background-color: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.55);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+/* User messages: an aqua-tinted glass bubble, like Iris Glass Night's teal one. */
+html[data-coder-theme="plus-glass-night"] [data-testid^="chat-message-"] .rounded-lg.border.bg-surface-secondary {
+  border-radius: 20px;
+  background-color: rgb(3 252 190 / 0.14);
+  border-color: rgb(3 252 190 / 0.4);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
+}
+
+/* The send and stop buttons: an aqua gradient with a soft glow and a dark icon,
+   because white is hard to read on #03fcbe. */
+html[data-coder-theme="plus-glass-night"] .relative.z-10.rounded-2xl button.bg-surface-invert-primary.rounded-full {
+  background-image: linear-gradient(135deg, #03fcbe 0%, #02a383 100%);
+  color: #04140f;
+  box-shadow: 0 0 18px rgb(3 252 190 / 0.4);
+}
+html[data-coder-theme="plus-glass-night"] .relative.z-10.rounded-2xl button.bg-surface-invert-primary.rounded-full:is(:disabled, [aria-disabled="true"]) {
+  color: #04140f;
+  opacity: 0.4;
+  box-shadow: none;
+}
+
+/* Code, tool input and output, and diffs: charcoal glass instead of Coder's
+   solid #18181b (see the note in iris-glass-night.css). */
+html[data-coder-theme="plus-glass-night"] diffs-container,
+html[data-coder-theme="plus-glass-night"] [class~="group/code-block"] {
+  color-scheme: dark;
+  --diffs-dark-bg: transparent;
+  background-color: rgb(18 22 21 / 0.5);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
