@@ -1,0 +1,96 @@
+/*
+ * Citrus Glass Night: the Iris Glass Night layout (glass panes, a background
+ * wash, a puffy chat input and a gradient send button) in mint #00FFBB, lemon
+ * #FBFF25 and pale aqua #B6E5E7 over a deep pine background.
+ * Colours apply to Coder's dark theme only.
+ * Coder reads every colour as hsl(var(--name)), so a variable may carry an
+ * alpha channel, for example "0 0% 100% / 0.07" for white glass at 7%.
+ */
+
+html[data-coder-theme="citrus-glass-night"].dark {
+  /* Surfaces: a faint pine veil over the background wash, then white glass. */
+  --surface-primary: 168 60% 5% / 0.1;
+  --surface-secondary: 0 0% 100% / 0.07;
+  --surface-tertiary: 0 0% 100% / 0.1;
+  --surface-quaternary: 0 0% 100% / 0.16;
+  --surface-grey: 0 0% 100% / 0.07;
+  --surface-invert-primary: 182 51% 93%;
+  --surface-purple: 164 100% 50% / 0.18;
+  --surface-sky: 164 100% 50% / 0.14;
+
+  /* Text: pale aqua white, muted aqua and mint links. */
+  --content-primary: 182 60% 94%;
+  --content-secondary: 182 30% 70%;
+  --content-link: 164 100% 50%;
+  --content-invert: 168 60% 5%;
+  --content-destructive: 354 85% 74%;
+
+  /* Borders: thin white rims like the glass panes in Omni. */
+  --border-default: 0 0% 100% / 0.14;
+  --border-secondary: 0 0% 100% / 0.2;
+  --border: 0 0% 100% / 0.14;
+  --input: 0 0% 100% / 0.12;
+  --ring: 164 100% 50%;
+  --border-sky: 164 100% 50%;
+  --highlight-sky: 164 100% 60%;
+  --overlay-default: 168 60% 3% / 70%;
+
+  background-color: #04120f;
+}
+
+/* The background wash: mint at the top, aqua on the right, lemon at the
+   bottom. A fixed layer instead of background-attachment, which iOS ignores. */
+html[data-coder-theme="citrus-glass-night"].dark body {
+  background: transparent;
+}
+html[data-coder-theme="citrus-glass-night"].dark body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 55% at 75% -5%, hsl(164 100% 32% / 0.55), transparent 62%),
+    radial-gradient(90% 45% at 105% 55%, hsl(182 45% 40% / 0.45), transparent 65%),
+    radial-gradient(115% 55% at -5% 105%, hsl(61 100% 45% / 0.32), transparent 62%),
+    #04120f;
+}
+
+/* Menus, popovers and dialogs sit over moving content, so they get a near-solid
+   tinted glass with blur instead of the see-through page surfaces. */
+html[data-coder-theme="citrus-glass-night"].dark :is([role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"], [data-radix-popper-content-wrapper] > *) {
+  background-color: hsl(170 40% 9% / 0.94);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+}
+
+/* The chat input: a puffy rounded glass pane. */
+html[data-coder-theme="citrus-glass-night"].dark .relative.z-10.rounded-2xl.bg-surface-secondary {
+  border-radius: 26px;
+  background-color: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.4);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+/* User messages: a mint-tinted bubble. */
+html[data-coder-theme="citrus-glass-night"].dark [data-testid^="chat-message-"] .rounded-lg.border.bg-surface-secondary {
+  border-radius: 20px;
+  background-color: rgb(0 255 187 / 0.13);
+  border-color: rgb(0 255 187 / 0.38);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.4);
+}
+
+/* The send and stop buttons: a mint-to-lemon gradient. Both colours are light,
+   so the icon is dark pine instead of white. */
+html[data-coder-theme="citrus-glass-night"].dark .relative.z-10.rounded-2xl button.bg-surface-invert-primary.rounded-full {
+  background-image: linear-gradient(135deg, #00ffbb 0%, #fbff25 100%);
+  color: #04120f;
+  box-shadow: 0 6px 16px rgb(0 255 187 / 0.3);
+}
+html[data-coder-theme="citrus-glass-night"].dark .relative.z-10.rounded-2xl button.bg-surface-invert-primary.rounded-full:is(:disabled, [aria-disabled="true"]) {
+  color: #04120f;
+  opacity: 0.4;
+  box-shadow: none;
+}

@@ -79,26 +79,16 @@ html[data-coder-font] .font-sans {
   transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.25s;
 }
 
-#coder-theme-switcher[data-open] .coder-theme-ring,
-#coder-theme-switcher[data-fonts-open] .coder-theme-branch {
+#coder-theme-switcher[data-open]:not([data-fonts-open]) .coder-theme-ring {
   opacity: 1;
   pointer-events: auto;
   transform: translate(var(--offset-x), var(--offset-y)) scale(1) rotate(0deg);
 }
 
-/* Font circles wait behind the "Aa" circle instead of the button. */
-#coder-theme-switcher .coder-theme-branch {
-  transform: translate(var(--origin-x, 0), var(--origin-y, 0)) scale(0.3) rotate(-90deg);
-}
-
-/* While the fonts are out, the theme swatches step back. */
-#coder-theme-switcher[data-fonts-open] .coder-theme-ring:not(.coder-theme-font-node) {
-  opacity: 0.35;
-}
-
-#coder-theme-switcher .coder-theme-text {
+#coder-theme-switcher .coder-theme-font-node {
   display: grid;
   place-items: center;
+  border-color: rgb(255 255 255 / 0.5);
   background: rgb(22 20 44 / 0.88);
   color: #f1efff;
   font-size: 16px;
@@ -108,12 +98,71 @@ html[data-coder-font] .font-sans {
   backdrop-filter: blur(14px);
 }
 
-#coder-theme-switcher .coder-theme-font-node {
-  border-color: rgb(255 255 255 / 0.5);
+/* The font list replaces the ring: a small glass card beside the button. */
+#coder-theme-switcher .coder-theme-font-panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  padding: 6px;
+  border-radius: 18px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(22 20 44 / 0.9);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.45);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.6);
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.2s, visibility 0s 0.35s;
 }
 
-#coder-theme-switcher[data-fonts-open] .coder-theme-font-node {
-  background: linear-gradient(135deg, #7c5cf0, #14b8a6);
+#coder-theme-switcher[data-fonts-open] .coder-theme-font-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.2s;
+}
+
+#coder-theme-switcher .coder-theme-font-heading {
+  padding: 4px 12px 6px;
+  color: rgb(241 239 255 / 0.55);
+  font: 600 11px/1.2 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#coder-theme-switcher .coder-theme-font-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #f1efff;
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#coder-theme-switcher .coder-theme-font-option:hover,
+#coder-theme-switcher .coder-theme-font-option:focus-visible {
+  background: rgb(255 255 255 / 0.08);
+  outline: none;
+}
+
+#coder-theme-switcher .coder-theme-font-option[aria-pressed="true"] {
+  background: rgb(45 212 191 / 0.16);
+}
+
+#coder-theme-switcher .coder-theme-font-option[aria-pressed="true"]::after {
+  content: "\2713";
+  color: #2dd4bf;
+  font: 700 15px/1 system-ui, sans-serif;
 }
 
 #coder-theme-switcher .coder-theme-swatch[aria-pressed="true"] {
@@ -122,7 +171,8 @@ html[data-coder-font] .font-sans {
 
 @media (prefers-reduced-motion: reduce) {
   #coder-theme-switcher .coder-theme-toggle,
-  #coder-theme-switcher .coder-theme-swatch {
+  #coder-theme-switcher .coder-theme-swatch,
+  #coder-theme-switcher .coder-theme-font-panel {
     transition: none;
   }
 }
