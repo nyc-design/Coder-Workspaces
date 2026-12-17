@@ -133,6 +133,7 @@ The template automatically selects the appropriate Docker image based on project
 - **rust-dev**: Rust development with rustup, cargo, clippy, rustfmt, rust-analyzer, cargo-binstall
 - **swift-dev**: Swift development with the swift.org Linux toolchain, SwiftPM, sourcekit-lsp, swift-format, SwiftLint. Linux only — no Xcode, Apple SDKs or simulators, so iOS/visionOS app layers are authored here and built on a Mac. Selected through a repository devcontainer; there is no `swift` new-project scaffold yet.
 - **cpp-dev**: C++ development with compilers, CMake, vcpkg, debugging tools
+- **esp-dev**: ESP32, ESP32-S3 and ESP32-S31 firmware with ESP-IDF, Espressif's QEMU, esp-emu and wokwi-cli, on top of cpp-dev. Selected through a repository devcontainer; there is no `esp` new-project scaffold yet. See [docs/image-notes.md](../../docs/image-notes.md#esp-firmware-esp-dev).
 - **fullstack-dev**: Combined Python backend + Vite/React frontend environment
 
 ## Project Scaffolding

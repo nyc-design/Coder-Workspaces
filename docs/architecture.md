@@ -9,6 +9,7 @@ This repository contains Docker build files and initialization scripts for Coder
 ├── build-base-dev.yaml   # Multi-arch build for base development image
 ├── build-extensions.yaml # Builds extensions/<id> into GitHub releases
 ├── build-cpp-dev.yaml    # C++ development image build
+├── build-esp-dev.yaml    # ESP32 firmware image build (after cpp-dev)
 ├── build-fullstack-dev.yaml  # Full-stack development image build
 ├── build-vite-dev.yaml   # Vite/React development image build
 ├── build-python-dev.yaml # Python development image build
@@ -23,6 +24,7 @@ workspace-images/          # Docker images for different development stacks
 ├── python-shared/        # Shared Python contributions (init.d, settings.d, extensions.d, skills.d) layered into python-dev and fullstack-dev
 │   └── scripts/install-python.sh # Python tools + libs install script (build-time, used by both Dockerfiles)
 ├── cpp-dev/              # C++ development environment (gcc/clang/cmake/ninja/vcpkg)
+├── esp-dev/              # ESP32 firmware (ESP-IDF, QEMU, esp-emu, wokwi-cli; extends cpp-dev)
 ├── fullstack-dev/        # Full-stack web development (extends vite-dev + shared Python)
 ├── vite-dev/             # Vite/React specific setup (Node.js, Playwright, npm globals)
 ├── playwright-dev/       # Browser testing with VNC support
@@ -72,6 +74,7 @@ base-dev (core tools, Docker, Git, GCP, AI CLIs)
 ├── vite-dev (Node.js, npm globals, Playwright)
 │   └── fullstack-dev (uses python-shared/scripts/install-python.sh + fastapi/uvicorn)
 ├── cpp-dev
+│   └── esp-dev (ESP-IDF + every ESP toolchain, QEMU, esp-emu, wokwi-cli)
 ├── rust-dev (rustup stable + clippy + rustfmt + cargo-binstall)
 ├── swift-dev (swift.org Linux toolchain + SwiftLint + asc; no Apple SDKs)
 └── playwright-dev

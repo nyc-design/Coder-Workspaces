@@ -1,0 +1,7 @@
+{
+  "_comment": "Tier 2 settings manifest (esp-dev). ESP-IDF is preinstalled under /opt/esp and found through the environment, so the extension's install onboarding is turned off. .machine because these tie to the baked install.",
+  "machine": {
+    "idf.showOnboardingOnInit": false,
+    "idf.telemetry": false
+  }
+}
