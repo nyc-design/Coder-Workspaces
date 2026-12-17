@@ -10,6 +10,16 @@ html[data-coder-font] .font-sans {
 }
 
 /*
+ * The iPhone status bar in the installed app. Coder adds an invisible strip,
+ * .ios-status-bar-band, so iOS fills the status bar with one solid colour.
+ * Hiding it under our themes lets iOS draw its frosted blur of the page there
+ * instead. "Coder default" keeps Coder's solid bar.
+ */
+html[data-coder-theme]:not([data-coder-theme="coder"]) .ios-status-bar-band {
+  display: none !important;
+}
+
+/*
  * The floating theme switcher from theme.js. These rules apply under every
  * theme, including "Coder default", so the switcher uses its own colours
  * instead of Coder's variables.
