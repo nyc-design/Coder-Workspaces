@@ -15,8 +15,9 @@
 #   - no fresh lease in shared/_leases/ references it.
 #
 # A lease is fresh when its mtime is younger than EXTENSIONS_LEASE_STALE_DAYS
-# (default 45). Running workspaces re-touch their lease on a timer (see 30), so
-# only stopped-and-forgotten or deleted workspaces go stale. Stale leases are
+# (default 2). Running workspaces re-touch their lease every 6h (see 30), so
+# only deleted workspaces, or ones stopped for over 2 days, go stale. Deleting
+# a workspace leaves its lease behind, so this expiry is what frees its versions. Stale leases are
 # removed. A workspace whose lease was reaped simply re-downloads whatever it
 # needs on its next start (25 installs pinned versions if absent; unpinned ids
 # just pick up the current newest).
@@ -32,7 +33,7 @@ MANIFEST_DIR="${MANIFEST_DIR:-/usr/local/share/workspace-extensions.d}"
 SHARED_EXTENSIONS_DIR="${SHARED_EXTENSIONS_DIR:-/home/coder/.vscode-extensions/shared}"
 VSCODE_WEB_EXTENSIONS_DIR="${VSCODE_WEB_EXTENSIONS_DIR:-/home/coder/.vscode-extensions/vscode-web}"
 LEASES_DIR="${EXTENSIONS_LEASES_DIR:-$SHARED_EXTENSIONS_DIR/_leases}"
-LEASE_STALE_DAYS="${EXTENSIONS_LEASE_STALE_DAYS:-45}"
+LEASE_STALE_DAYS="${EXTENSIONS_LEASE_STALE_DAYS:-2}"
 PRUNE_ENABLED="${EXTENSIONS_PRUNE:-1}"
 DRY_RUN="${EXTENSIONS_PRUNE_DRY_RUN:-0}"
 ACTIVATE_OK_MARKER="${EXTENSIONS_ACTIVATE_OK_MARKER:-/tmp/extensions-activate.ok}"
