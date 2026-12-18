@@ -18,14 +18,15 @@ the lifecycle:
 |---|---|
 | `25-extensions-install.sh` | Install manifest ids into the shared cache if the wanted version is absent. Never uninstalls. For unpinned OpenVSX ids the wanted version is the newest stable release whose `engines.vscode` code-server satisfies. Ids under the manifest key `github` come from GitHub releases instead (see "Extensions from GitHub releases" below). Each install runs under a per-cache `flock` (`<cache>/.install.lock`), so workspaces starting together install a new version once instead of racing on it. |
 | `30-extensions-activate.sh` | Promote UI-installed real dirs into the cache; symlink exactly one active version per id into each editor dir (the pin, else the highest version that editor's VS Code version can run per `engines.vscode`, so editors on different VS Code versions can activate different versions of one id; a `github` id is pinned to the release build that `25-extensions-install.sh` installed); reconcile each per-workspace editor's `extensions.json` / `.obsolete` with those symlinks (the editors trust that registry and do not rescan, so a repointed id otherwise shows as an invalid extension); write this workspace's **lease** at `shared/_leases/<owner>--<workspace>` listing every versioned dir it activated; start a background refresher that re-touches the lease every 6h. |
-| `31-extensions-prune.sh` | Reap versions nobody needs. A versioned dir is deleted only if it is not the newest for its id, not pinned by an image manifest, and not listed in any fresh lease (any workspace's). Leases untouched for `EXTENSIONS_LEASE_STALE_DAYS` (45) are treated as abandoned and removed. |
+| `31-extensions-prune.sh` | Reap versions nobody needs. A versioned dir is deleted only if it is not the newest for its id, not pinned by an image manifest, and not listed in any fresh lease (any workspace's). Leases untouched for `EXTENSIONS_LEASE_STALE_DAYS` (2) are treated as abandoned and removed. |
 
 Leases live *inside* the host-bound cache, so every workspace's pruner sees
 every other workspace's lease — a workspace on an older version is protected
 by its own lease regardless of what image or manifest the pruning workspace
-has. There is no time-based aging of extension versions themselves. A
-workspace whose lease went stale (stopped for >45 days) simply re-downloads
-what it needs on its next start. Knobs: `EXTENSIONS_PRUNE=0` disables the
+has. There is no time-based aging of extension versions themselves. Deleting
+a workspace leaves its lease behind, and the 2-day expiry is what frees the
+versions only that workspace used. A workspace whose lease went stale (stopped
+for more than 2 days) simply re-downloads what it needs on its next start. Knobs: `EXTENSIONS_PRUNE=0` disables the
 pruner, `EXTENSIONS_PRUNE_DRY_RUN=1` logs without deleting,
 `EXTENSIONS_INSTALL_LOCK_TIMEOUT` (180) is how many seconds an install waits
 for another workspace's before going ahead unlocked. Tests:
