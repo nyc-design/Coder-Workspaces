@@ -73,7 +73,7 @@ EOF
 L="$S/_leases"; mkdir -p "$L"
 printf 'shared/openai.chatgpt-26.5623.31443-linux-arm64\n' > "$L/nyc-design--OtherWs"
 printf 'shared/anthropic.claude-code-2.1.193-linux-arm64\n' > "$L/nyc-design--DeadWs"
-touch -d '60 days ago' "$L/nyc-design--DeadWs"
+touch -d '3 days ago' "$L/nyc-design--DeadWs"
 
 export MANIFEST_DIR="$M" WORKSPACES_ROOT="$T/workspaces" \
   SHARED_EXTENSIONS_DIR="$S" CODE_SERVER_EXTENSIONS_DIR="$CS" VSCODE_WEB_EXTENSIONS_DIR="$W" \
