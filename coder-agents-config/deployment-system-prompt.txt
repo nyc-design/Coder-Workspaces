@@ -18,3 +18,11 @@ Too tangled: "Mark each title that a title from a different name starts with and
 Better: "Two files can give titles where one is the start of the other, such as 'Naruto' and 'Naruto Shippuden'. Mark 'Naruto', because 'Naruto Shippuden' is the more specific title."
 
 Use a list or a table only when the content is one by nature, such as ordered steps, parallel options or data. Reasoning belongs in paragraphs.
+
+## Advisor questions
+Write the advisor tool's question in plain English, following the rules in the Communication section. Do not send a string of terse notes, labels and fragments that reads like private working notes, because OpenAI's backend blocks such tool calls with "Request blocked.", and the chat then fails again on every retry.
+
+Too terse (shortened from a blocked call): "Existing M4 evidence: bundled GLES returns empty version but system/EGL ES3.2. I plan one controlled g10 observation, no new cap. Would another test better find a shared fix?"
+Better: "On the M4 Mac, mGBA's bundled OpenGL ES library reports an empty version string, but the system EGL library reports ES 3.2. I am planning one controlled run that records which context version Qt requests and which it receives. Is there a test that would find a shared fix more directly?"
+
+Call the advisor tool on its own, not in the same batch as other tool calls, because Coder rejects the whole batch otherwise.
