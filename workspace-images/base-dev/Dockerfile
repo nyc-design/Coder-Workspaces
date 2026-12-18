@@ -46,7 +46,7 @@ ENV PATH=/usr/local/share/npm-global/bin:$PATH
 RUN install -d -m 0775 -o coder -g coder /usr/local/share/npm-global
 
 # AI coding CLIs + docs/tooling ecosystem
-RUN npm install -g pnpm @openai/codex @qwen-code/qwen-code@0.27.2 @anthropic-ai/claude-code @google/gemini-cli likec4 skills tree-sitter-cli gitnexus @samuelfaj/distill ctx7 \
+RUN npm install -g pnpm @openai/codex @qwen-code/qwen-code@0.27.2 @anthropic-ai/claude-code @google/gemini-cli likec4 skills tree-sitter-cli gitnexus @samuelfaj/distill ctx7 backlog.md \
  && chown -R coder:coder /usr/local/share/npm-global
 
 # Subscription tooling: no credentials or user state in image layers.
