@@ -170,6 +170,6 @@ read those files, so new terminals get the new values (the current one needs `so
 - Workspace Docker mode is isolated DinD via `sysbox-runc`; avoid mounting host `/var/run/docker.sock` in workspace containers
 - `01-docker.sh` now handles stale or mounted docker socket paths and starts inner dockerd on `unix:///var/run/docker.sock`
 - npm global install prefix is `/usr/local/share/npm-global` (shared by image-time and runtime installs as user `coder`)
-- `base-dev` globally installs the core AI/dev CLIs (`codex`, `claude-code`, `gemini-cli`, `likec4`, `skills`, `gitnexus`, `distill`, `ctx7`) into `/usr/local/share/npm-global`. Frontend-only CLIs (`pen`, `openpencil`, `stitch-mcp`) live in `vite-dev` instead.
+- `base-dev` globally installs the core AI/dev CLIs (`codex`, `claude-code`, `gemini-cli`, `likec4`, `skills`, `gitnexus`, `distill`, `ctx7`, `backlog`) into `/usr/local/share/npm-global`. Frontend-only CLIs (`pen`, `openpencil`, `stitch-mcp`) live in `vite-dev` instead.
 - `vite-dev` does not force a global `NODE_ENV`; project commands should set their own runtime mode
 - Starship prompt changes won't be visible until new interactive shell starts
