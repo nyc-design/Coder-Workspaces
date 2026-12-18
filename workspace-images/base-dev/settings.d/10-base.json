@@ -62,12 +62,10 @@
     "todoforge.tree.groupBy": "tag",
     "todoforge.scanning.mode": "currentFile"
   },
-  "_comment_keybindings": "Written to code-server's User/keybindings.json only when that file does not exist yet, like .user. Code Feedback's default for Add Note, Cmd+Option+N, is taken by Safari, so it moves to Cmd+Shift+W. Go to Symbol in Workspace (default Cmd+T, a new tab in the browser) gets Cmd+Shift+J, Go to Definition (F12) gets Cmd+Shift+D, and Peek Definition (Option+F12) gets Cmd+Shift+K; the defaults still work. In the editor these shadow VS Code's Show Run and Debug (Cmd+Shift+D) and Delete Line (Cmd+Shift+K).",
+  "_comment_keybindings": "Written to code-server's User/keybindings.json only when that file does not exist yet, like .user. Code Feedback's default for Add Note, Cmd+Option+N, is taken by Safari, so it moves to Cmd+Shift+W. Go to Symbol in Workspace (default Cmd+T, a new tab in the browser) also gets Cmd+Shift+J.",
   "keybindings": [
     {"key": "cmd+shift+w", "command": "codeFeedback.addNote", "when": "editorTextFocus"},
     {"key": "cmd+alt+n", "command": "-codeFeedback.addNote", "when": "editorTextFocus"},
-    {"key": "cmd+shift+j", "command": "workbench.action.showAllSymbols"},
-    {"key": "cmd+shift+d", "command": "editor.action.revealDefinition", "when": "editorHasDefinitionProvider && editorTextFocus"},
-    {"key": "cmd+shift+k", "command": "editor.action.peekDefinition", "when": "editorHasDefinitionProvider && editorTextFocus && !inReferenceSearchEditor && !isInEmbeddedEditor"}
+    {"key": "cmd+shift+j", "command": "workbench.action.showAllSymbols"}
   ]
 }
