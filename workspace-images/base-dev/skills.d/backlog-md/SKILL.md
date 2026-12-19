@@ -11,7 +11,7 @@ Backlog.md teaches its own task workflow through guides that `backlog instructio
 
 ## The two modes
 
-- **The user leads.** The user creates and assigns tasks on the board, and starts a separate Coder Agents chat for each task, such as "work on TASK-7". Every chat runs in the repository's shared `<Repo>-Agents` workspace, in its own worktree. Follow [Working on one task](#working-on-one-task).
+- **The user leads.** The user creates and assigns tasks on the board, and starts a separate Coder Agents chat for each task, such as "work on TASK-7". Every chat runs in the repository's shared `<Repo>-Agents` workspace, in its own worktree. Before the first task chat, the user asks one agent to set up the board, and usually to split the work into tasks; that agent follows [Find or create the board](#find-or-create-the-board) and the task-creation guide. Task chats follow [Working on one task](#working-on-one-task).
 - **An agent leads.** The user asks you to run the project. You split the work, take tasks yourself and hand others to subagents. Follow [Leading as an agent](#leading-as-an-agent); your subagents follow [Working on one task](#working-on-one-task).
 
 If you cannot tell which mode applies, ask the user.
