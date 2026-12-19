@@ -1,0 +1,27 @@
+# Serves the Backlog.md web board at the workspace's Coder port URL.
+# `backlog browser` (on 127.0.0.1:6421) answers only requests whose Host is a loopback name
+# and whose Origin is http://<that Host>, so it rejects the Coder hostname and its https origin.
+# Caddy accepts only the Coder hostname that `just -g backlog-board` passes in
+# BACKLOG_BOARD_HOST (and loopback, for health checks), then rewrites both headers.
+{
+	admin off
+	auto_https off
+}
+
+http://:6420 {
+	bind 127.0.0.1
+
+	@unexpected_host not host {$BACKLOG_BOARD_HOST} localhost 127.0.0.1
+	respond @unexpected_host "Forbidden host" 403
+
+	@unexpected_origin {
+		header Origin *
+		not header Origin https://{$BACKLOG_BOARD_HOST}
+	}
+	respond @unexpected_origin "Forbidden origin" 403
+
+	reverse_proxy 127.0.0.1:6421 {
+		header_up Host 127.0.0.1:6421
+		header_up Origin ^.*$ http://127.0.0.1:6421
+	}
+}
