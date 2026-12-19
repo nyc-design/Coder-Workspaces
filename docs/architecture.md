@@ -101,6 +101,7 @@ base-dev (core tools, Docker, Git, GCP, AI CLIs)
 | `11-agent-prompts.sh` | Assemble per-image system prompt → write to `~/.coder/AGENTS.md`; symlink `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md` to it; symlink `~/.coder/skills` to `~/.claude/skills` |
 | `13-agent-skills.sh` | Rebuild `~/.agents/skills` from image skills and publish them to each agent |
 | `14-global-justfile.sh` | Write `~/.config/just/justfile` (`just -g`) importing every image's `just.d/*.just` |
+| `15-backlog-board.sh` | Serve the workspace's Backlog.md board again with `just -g backlog-board`, when exactly one board exists under `/workspaces/worktrees/backlog` |
 | `28-project-customizations.sh` | Layer project devcontainer settings and install project extension recommendations |
 
 ## Workspace container (project-workspace)

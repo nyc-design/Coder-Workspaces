@@ -37,6 +37,13 @@ jobs:
           bash workspace-images/base-dev/tests/test-init-runner.sh
           bash workspace-images/base-dev/tests/test-global-justfile.sh
           bash workspace-images/base-dev/tests/test-settings-apply.sh
+      - name: Test the Backlog.md board proxy
+        env:
+          NPM_CONFIG_PREFIX: ${{ runner.temp }}/backlog
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq caddy
+          npm install --global --no-audit --no-fund backlog.md
+          PATH="$NPM_CONFIG_PREFIX/bin:$PATH" bash workspace-images/base-dev/tests/test-backlog-board.sh
       - name: Smoke-test pinned CodexBar release without credentials
         run: bash host-services/codexbar/tests/smoke-release.sh
       - name: Smoke-test native CLI packages without credentials
