@@ -12,7 +12,7 @@ RUN apt-get update -y && apt-get install -y --no-install-recommends \
     python3 python3-pip python3-venv build-essential \
     tree ripgrep fd-find jq \
     bubblewrap uidmap \
-    pre-commit httpie direnv caddy \
+    pre-commit httpie direnv \
  && git lfs install --system --skip-repo \
  && rm -rf /var/lib/apt/lists/*
 
@@ -46,7 +46,7 @@ ENV PATH=/usr/local/share/npm-global/bin:$PATH
 RUN install -d -m 0775 -o coder -g coder /usr/local/share/npm-global
 
 # AI coding CLIs + docs/tooling ecosystem
-RUN npm install -g pnpm @openai/codex @qwen-code/qwen-code@0.27.2 @anthropic-ai/claude-code @google/gemini-cli likec4 skills tree-sitter-cli gitnexus @samuelfaj/distill ctx7 backlog.md \
+RUN npm install -g pnpm @openai/codex @qwen-code/qwen-code@0.27.2 @anthropic-ai/claude-code @google/gemini-cli likec4 skills tree-sitter-cli gitnexus @samuelfaj/distill ctx7 \
  && chown -R coder:coder /usr/local/share/npm-global
 
 # Subscription tooling: no credentials or user state in image layers.
@@ -100,13 +100,19 @@ RUN JUST_VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://githu
 # V-NOC CLI: `vnoc` and the `vnoc-driver-*` programs it looks for beside itself, as upstream's install.sh places them.
 # The archive comes from this repo's newest vnoc.vnoc release (extensions/vnoc.vnoc), because upstream publishes
 # no linux-arm64 build. The tag is read with git, not api.github.com, which is rate limited on runners.
+# Backlog.md CLI: `backlog`, from this repo's newest backlog.md release (extensions/backlog.md), whose patch lets
+# `backlog browser` answer through the workspace's Coder link.
 RUN ARCH=$(uname -m) \
- && case "$ARCH" in x86_64) VNOC_TARGET=linux-x64 ;; aarch64) VNOC_TARGET=linux-arm64 ;; *) echo "Unsupported architecture for vnoc: $ARCH" >&2; exit 1 ;; esac \
- && VNOC_TAG=$(git ls-remote --tags --refs https://github.com/nyc-design/Coder-Workspaces.git 'vnoc.vnoc-v*' | sed 's#.*refs/tags/##' | sort -V | tail -n 1) \
- && test -n "$VNOC_TAG" \
- && curl -fsSL "https://github.com/nyc-design/Coder-Workspaces/releases/download/${VNOC_TAG}/vnoc-cli-${VNOC_TARGET}.tar.gz" \
+ && case "$ARCH" in x86_64) TARGET=linux-x64 ;; aarch64) TARGET=linux-arm64 ;; *) echo "Unsupported architecture: $ARCH" >&2; exit 1 ;; esac \
+ && newest_tag() { git ls-remote --tags --refs https://github.com/nyc-design/Coder-Workspaces.git "$1-v*" | sed 's#.*refs/tags/##' | sort -V | tail -n 1; } \
+ && VNOC_TAG=$(newest_tag vnoc.vnoc) && test -n "$VNOC_TAG" \
+ && curl -fsSL "https://github.com/nyc-design/Coder-Workspaces/releases/download/${VNOC_TAG}/vnoc-cli-${TARGET}.tar.gz" \
       | tar -xz -C /usr/local/bin --wildcards vnoc 'vnoc-driver-*' \
- && vnoc --version
+ && vnoc --version \
+ && BACKLOG_TAG=$(newest_tag backlog.md) && test -n "$BACKLOG_TAG" \
+ && curl -fsSL "https://github.com/nyc-design/Coder-Workspaces/releases/download/${BACKLOG_TAG}/backlog.md-${BACKLOG_TAG#backlog.md-v}-${TARGET}.tar.gz" \
+      | tar -xz -C /usr/local/bin backlog \
+ && backlog --version
 
 # code-server — OpenVSX-based browser editor served on the code-server Coder app.
 # Intentionally unpinned: install.sh resolves the latest stable release at

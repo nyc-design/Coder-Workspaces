@@ -9,6 +9,7 @@
 # Each extensions/<id>/extension.json has
 #   "upstream": {"github": "<owner/repo>"[, "tag": "<minimum tag>"]} | {"openvsx": "<publisher.name>"} | {"local": true}
 #   "targets":  ["universal"] or platform targets such as ["linux-x64", "linux-arm64"]
+#   "asset_type" (optional): the built file's extension, "vsix" by default; backlog.md builds a CLI as "tar.gz"
 # plus optional patches/*.patch (git apply on the upstream source) and build.sh (replaces the default vsce build).
 set -euo pipefail
 
@@ -71,7 +72,7 @@ plan() {
       [ "$target" = linux-arm64 ] && runner=ubuntu-24.04-arm
       builds+=("$(jq -cn --arg id "$id" --arg target "$target" --arg runner "$runner" --arg ref "$ref" \
         --arg upstream_version "$upstream_version" --arg version "$version" --arg tag "$tag" \
-        --arg asset "$id-$upstream_version-coder.$build_number-$target.vsix" \
+        --arg asset "$id-$upstream_version-coder.$build_number-$target.$(config "$id" '.asset_type // "vsix"')" \
         '{id: $id, target: $target, runner: $runner, ref: $ref, upstream_version: $upstream_version, version: $version, tag: $tag, asset: $asset}')")
     done
   done

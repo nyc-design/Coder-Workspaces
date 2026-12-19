@@ -50,18 +50,17 @@ Do not edit a task that someone else holds. Send that agent a message, or ask th
    sed -i 's/^statuses: .*/statuses: ["To Do", "In Progress", "In Review", "Done"]/' backlog/config.yml
    backlog config set autoCommit true
    git add -A && git commit -qm "backlog: create the board" && git push -q -u origin backlog
-   just -g backlog-board "$board"
    ```
    `--agent-instructions none` keeps Backlog.md's block out of `AGENTS.md`, because that block tells agents to run `backlog` without `BACKLOG_CWD`. Instead, add one line to the repository's `AGENTS.md` in the next pull request to `main`: "Tasks are tracked with Backlog.md on the `backlog` branch, checked out at `/workspaces/worktrees/backlog/<Repo>`; read the backlog-md skill before working on a task."
 4. To move an existing tracker such as `docs/gaps.md` onto the board, create one task per item. Carry over the item's completion criteria as acceptance criteria and its evidence as notes. Close items that are already done, with their evidence as the final summary. Ask the user before deleting the old file from `main`.
 
 ### Show the user the board
 
-Run `just -g backlog-board`, or `just -g backlog-board <board>` when the workspace has more than one board. The recipe is safe to run from several agents at once. It reuses a healthy board server, starts or replaces one that is missing or serves another folder, checks that the board answers through the Coder link, and prints that link for the user. The page updates as agents change tasks. The board starts again by itself when the workspace starts, and its logs are in `~/.local/state/backlog-board/`. Never start `backlog browser` yourself on port 6420. The user can also open the board folder in this workspace's code-server and run **Backlog: Open Kanban Board**. Edits made on either board are committed like an agent's edits.
+Check whether the board is already being served: `curl -s http://127.0.0.1:6420/api/status` prints `"initialized":true` and the board's `projectPath` if it is. If not, start it in the background from the board: `cd <board> && backlog browser --no-open --port 6420`. The user's link is `printf '%s\n' "$VSCODE_PROXY_URI" | sed 's/{{port}}/6420/'`, and the page updates as agents change tasks. The server stops when the workspace stops, so start it again after a restart. The user can also open the board folder in this workspace's code-server and run **Backlog: Open Kanban Board**. Edits made on either board are committed like an agent's edits.
 
-The recipe puts Caddy on port 6420 in front of `backlog browser` on port 6421, both on loopback only. Backlog.md answers its API only when the Host is a loopback name and the Origin is `http://<Host>`, so it rejects the Coder link's own host name and HTTPS origin with 403. Caddy accepts only the Coder host and its HTTPS origin, and rewrites them to loopback values before passing the request on.
+The image's `backlog` is built by this repository with a patch, and `backlog --version` ends in `+coder.<N>`. Upstream's server answers its API only for loopback host names, so through the Coder link it refuses every API call. The patch also trusts the Coder link for the server's port, which it reads from `VSCODE_PROXY_URI`, together with that link's `https://` origin.
 
-If the browser shows Backlog.md's project initialization wizard for a board that exists, the board's API calls were rejected, usually because a server other than the recipe's Caddy answered on port 6420. The wizard does not mean the project is missing, so never run `backlog init` because of it. Run `just -g backlog-board` again, which also reports a foreign program on port 6420, and read the logs if it fails.
+If the browser shows Backlog.md's project initialization wizard for a board that exists, the board's API calls were refused. The wizard does not mean the project is missing, so never run `backlog init` because of it. The usual causes are a `backlog` without the `+coder` suffix, or a server started without `VSCODE_PROXY_URI` in its environment. Stop that server and start it again from the board.
 
 ## Working on one task
 
@@ -106,4 +105,4 @@ When every task in the request is Done, open the pull request from the integrati
 
 ### Resume after a compaction or in a new chat
 
-Find the board and your integration worktree with `git worktree list`, and your subagents with `list_agents`. Compare `backlog task list --status "In Progress" --plain` and `--status "In Review"` with the subagents' branches and reports. Run `just -g backlog-board` to check the web board, which restarts it if it stopped.
+Find the board and your integration worktree with `git worktree list`, and your subagents with `list_agents`. Compare `backlog task list --status "In Progress" --plain` and `--status "In Review"` with the subagents' branches and reports. Start the web board again if port 6420 does not answer, as described in "Show the user the board".

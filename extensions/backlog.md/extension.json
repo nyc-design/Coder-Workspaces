@@ -1,0 +1,5 @@
+{
+  "upstream": {"github": "MrLesk/Backlog.md"},
+  "targets": ["linux-x64", "linux-arm64"],
+  "asset_type": "tar.gz"
+}
