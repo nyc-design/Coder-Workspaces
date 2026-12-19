@@ -6,7 +6,7 @@ This repository builds the Coder workspace images, the workspace templates and t
 
 - `workspace-images/<image>/`: one Docker image per folder. `base-dev` is the parent of every other image.
 - `workspace-templates/` and `workspace-modules/`: the Coder templates and the Terraform modules they share.
-- `extensions/<publisher.name>/`: editor extensions built here and published as GitHub releases.
+- `extensions/<publisher.name>/`: editor extensions built here and published as GitHub releases. `extensions/backlog.md/` builds our patched `backlog` CLI the same way, and the base-dev image installs it from that release.
 - `host-services/`: docker-compose snippets for services on the host VM.
 - Coder's HTML page loads are rewritten by Traefik to add the iPhone viewport fix and the `host-services/coder-theme` CSS and floating theme switcher; stop the `coder-theme` container to see stock Coder.
 - `coder-agents-config/`: providers, models, MCP servers, skills and prompts for Coder Agents, synced on merge.

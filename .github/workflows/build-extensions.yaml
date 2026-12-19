@@ -116,7 +116,7 @@ jobs:
       # a release without all of its targets. An id with a failed target is skipped.
       # 25-extensions-install.sh finds these through the manifest key "github" and
       # checks each VSIX against the sha256 digest GitHub records for it. It ignores
-      # the other files a build published, such as vnoc-cli-<target>.tar.gz.
+      # the other files a build published, such as vnoc-cli-<target>.tar.gz and the backlog.md CLI.
       - name: Publish releases
         env:
           BUILDS: ${{ needs.plan.outputs.builds }}
@@ -127,10 +127,11 @@ jobs:
             release="$(jq -c --arg tag "$tag" '.[] | select(.tag == $tag)' <<< "$RELEASES")"
             id="$(jq -r .id <<< "$release")"
             assets=()
+            built=0
             for asset in $(jq -r --arg tag "$tag" '.[] | select(.tag == $tag) | .asset' <<< "$BUILDS"); do
-              [ -f "dist/$asset/$asset" ] && assets+=("dist/$asset"/*)
+              [ -f "dist/$asset/$asset" ] && assets+=("dist/$asset"/*) && built=$((built + 1))
             done
-            if [ "$(printf '%s\n' "${assets[@]}" | grep -c '\.vsix$')" -ne "$(jq --arg tag "$tag" 'map(select(.tag == $tag)) | length' <<< "$BUILDS")" ]; then
+            if [ "$built" -ne "$(jq --arg tag "$tag" 'map(select(.tag == $tag)) | length' <<< "$BUILDS")" ]; then
               echo "::error::$tag is missing a target build; not publishing it"
               incomplete=1
               continue

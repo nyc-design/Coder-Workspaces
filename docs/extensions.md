@@ -64,6 +64,20 @@ and the base-dev Dockerfile installs `vnoc` from the newest one into `/usr/local
 V-NOC notes and tours replace the walkthrough, ShowMe, highlight and Codescape
 tools; skills and the no-ID-markers rule: `workspace-images/base-dev/AGENT_TOOLS.md`.
 
+`extensions/backlog.md/` is not an editor extension. It builds the Backlog.md
+CLI (`backlog`) from [MrLesk/Backlog.md](https://github.com/MrLesk/Backlog.md)
+with upstream's own `scripts/build.ts`, and publishes one
+`backlog.md-<version>-<target>.tar.gz` per target (`"asset_type": "tar.gz"`).
+The base-dev Dockerfile installs `backlog` from the newest release. The patch
+lets `backlog browser` answer through the workspace's Coder link: upstream
+trusts only loopback host names with an `http://` origin, and its maintainer
+has declined reverse-proxy support (issues #716 and #1103). The patch also
+trusts the host that `VSCODE_PROXY_URI` gives for the server's port, together
+with that host's `https://` origin. `build.sh` runs `smoke-test.sh` on every
+build, so a new upstream release that breaks the patch publishes nothing.
+The Backlog.md VS Code extension needs no patch, because it reads the task
+files itself and never calls this server.
+
 `nyc-design.background-video` plays a video (MKV included) behind the UI, with a
 side pane for its controls. `nyc-design.background-images` shows pictures or short
 looping videos behind the whole window or single parts, shared by every
