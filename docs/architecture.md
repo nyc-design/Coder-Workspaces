@@ -101,7 +101,6 @@ base-dev (core tools, Docker, Git, GCP, AI CLIs)
 | `11-agent-prompts.sh` | Assemble per-image system prompt → write to `~/.coder/AGENTS.md`; symlink `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md` to it; symlink `~/.coder/skills` to `~/.claude/skills` |
 | `13-agent-skills.sh` | Rebuild `~/.agents/skills` from image skills and publish them to each agent |
 | `14-global-justfile.sh` | Write `~/.config/just/justfile` (`just -g`) importing every image's `just.d/*.just` |
-| `15-backlog-board.sh` | Serve the workspace's Backlog.md board again with `just -g backlog-board`, when exactly one board exists under `/workspaces/worktrees/backlog` |
 | `28-project-customizations.sh` | Layer project devcontainer settings and install project extension recommendations |
 
 ## Workspace container (project-workspace)
@@ -171,6 +170,6 @@ read those files, so new terminals get the new values (the current one needs `so
 - Workspace Docker mode is isolated DinD via `sysbox-runc`; avoid mounting host `/var/run/docker.sock` in workspace containers
 - `01-docker.sh` now handles stale or mounted docker socket paths and starts inner dockerd on `unix:///var/run/docker.sock`
 - npm global install prefix is `/usr/local/share/npm-global` (shared by image-time and runtime installs as user `coder`)
-- `base-dev` globally installs the core AI/dev CLIs (`codex`, `claude-code`, `gemini-cli`, `likec4`, `skills`, `gitnexus`, `distill`, `ctx7`, `backlog`) into `/usr/local/share/npm-global`. Frontend-only CLIs (`pen`, `openpencil`, `stitch-mcp`) live in `vite-dev` instead.
+- `base-dev` globally installs the core AI/dev CLIs (`codex`, `claude-code`, `gemini-cli`, `likec4`, `skills`, `gitnexus`, `distill`, `ctx7`) into `/usr/local/share/npm-global`. Frontend-only CLIs (`pen`, `openpencil`, `stitch-mcp`) live in `vite-dev` instead.
 - `vite-dev` does not force a global `NODE_ENV`; project commands should set their own runtime mode
 - Starship prompt changes won't be visible until new interactive shell starts
