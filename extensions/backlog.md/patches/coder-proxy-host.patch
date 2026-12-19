@@ -1,0 +1,29 @@
+diff --git a/src/server/index.ts b/src/server/index.ts
+index e35536c..7783939 100644
+--- a/src/server/index.ts
++++ b/src/server/index.ts
+@@ -432,6 +432,13 @@ export class BacklogServer {
+ 		// A listener on every address is reached through any of this machine's IP addresses. An IP
+ 		// address always leads to the machine it names, so that listener accepts every IP address.
+ 		const wildcardListener = address === "0.0.0.0" || address === "::";
++		// In a Coder workspace, VSCODE_PROXY_URI (e.g. https://{{port}}--main--Repo--owner.apps.example.com)
++		// is the authenticated HTTPS link to this port, so that host and its https:// origin are trusted too.
++		let coderProxyHost: string | undefined;
++		try {
++			const proxyUri = process.env.VSCODE_PROXY_URI;
++			if (proxyUri?.includes("{{port}}")) coderProxyHost = new URL(proxyUri.replace("{{port}}", String(finalPort))).hostname;
++		} catch {}
+ 		const rejectUntrustedBrowserRequest = (req: Request): Response | undefined => {
+ 			const host = req.headers.get("host");
+ 			if (!host || /[\s/?#@\\]/.test(host)) return new Response("Forbidden", { status: 403 });
+@@ -442,6 +449,10 @@ export class BacklogServer {
+ 				return new Response("Forbidden", { status: 403 });
+ 			}
+ 			const requestHostname = authority.hostname.replace(/^\[(.*)\]$/, "$1");
++			if (coderProxyHost && requestHostname === coderProxyHost) {
++				const origin = req.headers.get("origin");
++				return origin === null || origin === `https://${coderProxyHost}` ? undefined : new Response("Forbidden", { status: 403 });
++			}
+ 			if (
+ 				(!allowedHostnames.has(requestHostname) && !(wildcardListener && net.isIP(requestHostname))) ||
+ 				(req.headers.has("origin") && req.headers.get("origin") !== authority.origin)

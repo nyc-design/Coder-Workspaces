@@ -56,7 +56,11 @@ Do not edit a task that someone else holds. Send that agent a message, or ask th
 
 ### Show the user the board
 
-Check whether the board is already being served: `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:6420/` prints `200` if it is. If not, start it in the background from the board: `cd <board> && backlog browser --no-open --port 6420`. The user's link is `printf '%s\n' "$VSCODE_PROXY_URI" | sed 's/{{port}}/6420/'`, and the page updates as agents change tasks. The user can also open the board folder in this workspace's code-server and run **Backlog: Open Kanban Board**. Edits made on either board are committed like an agent's edits.
+Check whether the board is already being served: `curl -s http://127.0.0.1:6420/api/status` prints `"initialized":true` and the board's `projectPath` if it is. If not, start it in the background from the board: `cd <board> && backlog browser --no-open --port 6420`. The user's link is `printf '%s\n' "$VSCODE_PROXY_URI" | sed 's/{{port}}/6420/'`, and the page updates as agents change tasks. The server stops when the workspace stops, so start it again after a restart. The user can also open the board folder in this workspace's code-server and run **Backlog: Open Kanban Board**. Edits made on either board are committed like an agent's edits.
+
+The image's `backlog` is built by this repository with a patch, and `backlog --version` ends in `+coder.<N>`. Upstream's server answers its API only for loopback host names, so through the Coder link it refuses every API call. The patch also trusts the Coder link for the server's port, which it reads from `VSCODE_PROXY_URI`, together with that link's `https://` origin.
+
+If the browser shows Backlog.md's project initialization wizard for a board that exists, the board's API calls were refused. The wizard does not mean the project is missing, so never run `backlog init` because of it. The usual causes are a `backlog` without the `+coder` suffix, or a server started without `VSCODE_PROXY_URI` in its environment. Stop that server and start it again from the board.
 
 ## Working on one task
 
@@ -101,4 +105,4 @@ When every task in the request is Done, open the pull request from the integrati
 
 ### Resume after a compaction or in a new chat
 
-Find the board and your integration worktree with `git worktree list`, and your subagents with `list_agents`. Compare `backlog task list --status "In Progress" --plain` and `--status "In Review"` with the subagents' branches and reports. Restart the web board if port 6420 does not answer.
+Find the board and your integration worktree with `git worktree list`, and your subagents with `list_agents`. Compare `backlog task list --status "In Progress" --plain` and `--status "In Review"` with the subagents' branches and reports. Start the web board again if port 6420 does not answer, as described in "Show the user the board".
