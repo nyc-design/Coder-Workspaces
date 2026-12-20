@@ -77,6 +77,11 @@ with that host's `https://` origin. `build.sh` runs `smoke-test.sh` on every
 build, so a new upstream release that breaks the patch publishes nothing.
 The Backlog.md VS Code extension needs no patch, because it reads the task
 files itself and never calls this server.
+`"pin": "v1.57.4"` keeps the build on 1.57.4. Backlog.md 2.0 rewrites a 1.x
+board's files on its first command, renames `backlog instructions` to
+`backlog agent-instructions`, drops `init --agent-instructions`, and the VS
+Code extension (0.4.0) still targets 1.57.4. Moving to 2.0 means updating
+the pin, `smoke-test.sh` and the backlog-md skill together.
 
 `nyc-design.background-video` plays a video (MKV included) behind the UI, with a
 side pane for its controls. `nyc-design.background-images` shows pictures or short
