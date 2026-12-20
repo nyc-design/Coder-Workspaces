@@ -7,7 +7,7 @@
 #   ci.sh build <id> <target> <upstream-version> <version> <src> <out.vsix>
 #
 # Each extensions/<id>/extension.json has
-#   "upstream": {"github": "<owner/repo>"[, "tag": "<minimum tag>"]} | {"openvsx": "<publisher.name>"} | {"local": true}
+#   "upstream": {"github": "<owner/repo>"[, "tag": "<minimum tag>" | "pin": "<tag>"]} | {"openvsx": "<publisher.name>"} | {"local": true}
 #   "targets":  ["universal"] or platform targets such as ["linux-x64", "linux-arm64"]
 #   "asset_type" (optional): the built file's extension, "vsix" by default; backlog.md builds a CLI as "tar.gz"
 # plus optional patches/*.patch (git apply on the upstream source) and build.sh (replaces the default vsce build).
@@ -23,7 +23,11 @@ upstream_release() {
   local id="$1" github openvsx tag minimum_tag version
   github="$(config "$id" '.upstream.github // empty')"
   openvsx="$(config "$id" '.upstream.openvsx // empty')"
-  if [ -n "$github" ]; then
+  if [ -n "$github" ] && [ -n "$(config "$id" '.upstream.pin // empty')" ]; then
+    # "pin" builds exactly that tag and ignores newer upstream releases, e.g. Backlog.md v1.57.4 while 2.0 is unreviewed.
+    tag="$(config "$id" '.upstream.pin')"
+    echo "${tag#v} $tag"
+  elif [ -n "$github" ]; then
     # releases/latest never returns a draft or a pre-release.
     tag="$(gh api "repos/$github/releases/latest" --jq .tag_name)"
     # "tag" builds that release (a pre-release, say) until a stable one is at least as new,
