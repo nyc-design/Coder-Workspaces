@@ -9,7 +9,7 @@ overrides:
   # Opus writes the summary in about 30-40 s; GPT-6.3 Astra took 3-5 minutes.
   - context: compaction
     provider: anthropic
-    model: cliproxy-claude/claude-opus-5-5
+    model: cliproxy-claude/claude-opus-5-6
     reasoning_effort: xhigh
   - context: advisor
     provider: openai
