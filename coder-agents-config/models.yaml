@@ -86,7 +86,7 @@ models:
       cost:
         input_price_per_million_tokens: "2"
         output_price_per_million_tokens: "10"
-        cache_read_price_per_million_tokens: "0.2"
+        cache_read_price_per_million_tokens: "0.1"
         cache_write_price_per_million_tokens: "2.5"
       provider_options:
         anthropic:
