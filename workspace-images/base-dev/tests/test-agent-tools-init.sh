@@ -45,7 +45,7 @@ for scenario in fresh preserved legacy; do
       cat "$fixture_root/skills.log"; exit 1;
     }
     cmp "$fixture_root/expected-prompt" "$home/.coder/AGENTS.md"
-    for command in 'vnoc init --markers off' 'vnoc doc read' 'vnoc check' 'vnoc relink'; do
+    for command in 'vnoc init --markers off' 'vnoc doc read' 'vnoc check'; do
       [[ $(grep -Fo "$command" "$home/.coder/AGENTS.md" | wc -l) -eq 1 ]] || {
         printf 'FAIL: expected one occurrence of %s in the published prompt\n' "$command"; exit 1;
       }
