@@ -34,7 +34,7 @@ that applies:
 |---|---|
 | Repository conventions, commands, pitfalls, constraints | The repository's `AGENTS.md`, one or two lines each; longer detail in linked docs |
 | Design decisions and their reasons, for a specific change | The pull request description or a comment on it |
-| Notes about specific code, if the repository has `.vnoc/` | V-NOC notes / docs (vnoc skill) |
+| Notes about a specific folder, file, class or function | V-NOC notes / docs (vnoc skill) |
 | The user's preferences, corrections, decisions, deadlines, and work spanning repositories | Coder project memory (`save_memory`, or `consolidate_memory` to replace an outdated one) |
 | Remaining work | The handoff prompt's **Next** section, and project memory when the work spans several chats |
 
