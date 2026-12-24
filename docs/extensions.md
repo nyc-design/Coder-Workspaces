@@ -110,3 +110,14 @@ The same file hides two other commit message buttons. `gitlens.ai.enabled` turns
 GitLens's AI features, and `scm.showInputActionButton` hides the button inside the
 message box, which only starts GitHub Copilot setup. Commit Genie cannot use the place
 inside the message box, because VS Code reserves it for extensions it has approved.
+
+Cmd+Shift+Enter runs Commit Genie while the message box is focused. When several
+repositories are open, the shortcut writes to the first one, but the button writes to
+the repository it belongs to.
+
+## Tab style
+
+`workbench.experimental.modernUIEditorTabStyle` is `pill` because of a VS Code bug in
+Safari. With the default connected tabs, menus in the side bar are cut off at its edge.
+VS Code 1.152 is planned to fix this (microsoft/vscode#353621), so remove the setting
+once code-server and VS Code Web include that version.
