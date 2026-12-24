@@ -36,10 +36,8 @@
 - Do not rename a `build-<image>.yaml` workflow's `name:`, because child images find their parent by that name in `workflow_run`
 - The `host-services/` images still have their own complete workflows
 
-### Changes to `main`
-- The `Protect main` ruleset requires a pull request (no approval needed) and blocks force pushes and deleting the branch. It has no exceptions, so it also applies to admins and to workflows
-- `check-upstream-releases.yaml` therefore opens and merges its own pull request for version bumps
-- Secret scanning push protection refuses a push that contains a recognised key. Remove the key from the commit instead of bypassing the block
+### Secret Scanning
+- GitHub's push protection refuses a push that contains a recognised key. Remove the key from the commit instead of bypassing the block
 
 ### Multi-Architecture Build Strategy
 - Builds native on ARM64 (`ubuntu-24.04-arm`) and AMD64 (`ubuntu-latest`) runners

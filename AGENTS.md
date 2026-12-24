@@ -29,7 +29,6 @@ This repository builds the Coder workspace images, the workspace templates and t
 - Init scripts run in sorted file name order, so the number prefix decides when a script runs. The ranges are in [docs/architecture.md](docs/architecture.md).
 - Image builds must not call `api.github.com` without a token, because runners are rate limited. Resolve versions from a `releases/latest` redirect or `git ls-remote`.
 - Images are built and pushed only from `main`. A pull request does not build an image, so say so when an image change is untested.
-- `main` accepts changes only through a pull request, for admins and workflows too.
 - Workspaces fetch `workspace-modules/` from `main` on every build, including workspaces on old template versions. Change module inputs compatibly.
 - Every commit that touches `extensions/<id>/` publishes a new release of that extension after merge.
 - `base-dev` has no browser on purpose. Browser tools belong in `vite-dev`.
