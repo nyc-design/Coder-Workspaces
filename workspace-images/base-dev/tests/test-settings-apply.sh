@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 26-settings-apply.sh: keybindings from every manifest are joined in file name order and
-# written to code-server's keybindings.json once; a file that already exists is left alone.
+# refreshed in code-server's keybindings.json on every run, and the user's own are kept after them.
 set -euo pipefail
 
 readonly script="$(cd "$(dirname "${BASH_SOURCE[0]}")/../init.d" && pwd)/26-settings-apply.sh"
@@ -24,12 +24,48 @@ run_apply
 commands="$(jq -r 'map(.command) | join(",")' "$scratch/user/keybindings.json")"
 [ "$commands" = "first,second" ] || { echo "FAIL: expected first,second, got $commands"; exit 1; }
 
-# A keybindings.json the user already has, with VS Code's comment header, is not touched.
-printf '// my own\n[]\n' > "$scratch/user/keybindings.json"
-run_apply
-[ "$(head -1 "$scratch/user/keybindings.json")" = "// my own" ] || { echo "FAIL: existing keybindings.json was overwritten"; exit 1; }
+assert_commands() {
+  local expected="$1" actual
+  actual="$(jq -r 'map(.command) | join(",")' "$scratch/user/keybindings.json")"
+  [ "$actual" = "$expected" ] || { echo "FAIL: expected $expected, got $actual"; exit 1; }
+}
 
-echo "PASS: settings-apply writes keybindings once"
+# The user's shortcut is kept after the defaults, with VS Code's comments and trailing commas.
+# A default the user deleted ("second") comes back.
+cat > "$scratch/user/keybindings.json" <<'JSONC'
+// Place your key bindings in this file
+[
+  {"key": "cmd+shift+w", "command": "first"},
+  /* mine */
+  {"key": "cmd+u", "command": "mine", "args": {"url": "https://example.com/*a*/", "text": "say \"hi\", ]"}},
+]
+JSONC
+run_apply
+assert_commands first,second,mine
+jq -e '.[2].args == {"url": "https://example.com/*a*/", "text": "say \"hi\", ]"}' "$scratch/user/keybindings.json" > /dev/null
+
+# A default that changed in the manifest replaces its old version, and a removed one goes away.
+echo '{"keybindings": [{"key": "cmd+shift+w", "command": "first-changed"}]}' > "$scratch/manifests/10-base.json"
+echo '{"user": {"a": 1}}' > "$scratch/manifests/20-child.json"
+run_apply
+assert_commands first-changed,mine
+
+# Nothing changed, so the file and the comment in it are left as they are.
+sed -i '1i // my note' "$scratch/user/keybindings.json"
+run_apply
+[ "$(head -1 "$scratch/user/keybindings.json")" = "// my note" ] || { echo "FAIL: unchanged keybindings.json was rewritten"; exit 1; }
+
+# A file that cannot be parsed is left alone.
+echo '[{"key": ' > "$scratch/user/keybindings.json"
+run_apply 2> /dev/null
+[ "$(cat "$scratch/user/keybindings.json")" = '[{"key": ' ] || { echo "FAIL: broken keybindings.json was overwritten"; exit 1; }
+
+# An empty file gets the defaults.
+: > "$scratch/user/keybindings.json"
+run_apply
+assert_commands first-changed
+
+echo "PASS: settings-apply refreshes default keybindings and keeps the user's own"
 
 # The board reads the Markdown preview setting from the editor hosting it.
 cp "$(dirname "$script")/../settings.d/10-base.json" "$scratch/manifests/10-base.json"
