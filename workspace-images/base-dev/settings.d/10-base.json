@@ -73,11 +73,11 @@
     {"key": "cmd+shift+w", "command": "codeFeedback.addNote", "when": "editorTextFocus"},
     {"key": "cmd+alt+n", "command": "-codeFeedback.addNote", "when": "editorTextFocus"},
     {"key": "cmd+shift+j", "command": "workbench.action.showAllSymbols"},
-    {"key": "cmd+alt+enter", "command": "commit-genie.generate", "when": "scmRepository"},
+    {"key": "cmd+alt+enter", "command": "commit-genie.generate", "when": "sideBarVisible && activeViewlet == 'workbench.view.scm'"},
     {
       "key": "cmd+shift+enter",
       "command": "runCommands",
-      "when": "scmRepository",
+      "when": "sideBarVisible && activeViewlet == 'workbench.view.scm'",
       "args": {
         "commands": [
           "workbench.action.files.saveAll",
