@@ -20,7 +20,7 @@
 1. Create new directory under `workspace-images/`
 2. Write Dockerfile that extends base-dev
 3. Add language-specific init script to `/usr/local/share/workspace-init.d/`
-4. Copy GitHub Actions workflow from existing image, update IMAGE_NAME
+4. Copy a small caller such as `.github/workflows/build-rust-dev.yaml` and change its name, paths and `image` input
 5. Push changes to trigger automated build
 
 ### Manual Building (if needed)
@@ -29,6 +29,17 @@
 - GitHub Actions preferred for consistency and multi-arch support
 
 ## GitHub Actions Workflow Details
+
+### Shared Image Build
+- `build-workspace-image.yaml` holds every build step for the images under `workspace-images/`
+- Each `build-<image>.yaml` only sets the triggers and calls it with the image name. Two optional inputs exist: `no-cache` (used by `base-dev`) and `free-disk-space` (used by `esp-dev`)
+- Do not rename a `build-<image>.yaml` workflow's `name:`, because child images find their parent by that name in `workflow_run`
+- The `host-services/` images still have their own complete workflows
+
+### Changes to `main`
+- The `Protect main` ruleset requires a pull request (no approval needed) and blocks force pushes and deleting the branch. It has no exceptions, so it also applies to admins and to workflows
+- `check-upstream-releases.yaml` therefore opens and merges its own pull request for version bumps
+- Secret scanning push protection refuses a push that contains a recognised key. Remove the key from the commit instead of bypassing the block
 
 ### Multi-Architecture Build Strategy
 - Builds native on ARM64 (`ubuntu-24.04-arm`) and AMD64 (`ubuntu-latest`) runners
@@ -62,7 +73,7 @@ base-dev → swift-dev
 - **Update base tools**: Modify `base-dev/Dockerfile` or specific `init.d/*.sh` script, push to trigger build
 - **Update Python packages**: Edit `workspace-images/python-shared/scripts/install-python.sh` (rebuilds both python-dev and fullstack-dev)
 - **Update language-image extensions/settings**: Edit the relevant `workspace-images/<image>/extensions.d/*.json` or `settings.d/*.json` (Tier 2 manifest). Extension entries are either bare ids (`"publisher.name"` — track the newest **stable** release, queried from the registry on each workspace start; OpenVSX's `latest` alias can be a nightly pre-release, so `latest_openvsx()` filters on the v2 query API's `preRelease` flag and only falls back to `latest` for extensions that publish no stable builds, e.g. GitLens) or pinned (`"publisher.name@1.2.3"` — exact version). Installs land in host-bound shared caches at `~/.vscode-extensions/shared/` (OpenVSX, used by both editors) and `~/.vscode-extensions/vscode-web/` (Marketplace, vscode-web only), so versions persist across workspaces. `30-extensions-activate.sh` then resolves exactly one active version per manifest id (the pin if present, else the highest version number) and symlinks only that into each editor's own extensions dir, so a workspace only sees the extensions its manifest requested and never has multiple versions of one extension to choose from. UI-installed updates are promoted into the shared cache on next workspace start; manifest pins (if any) re-assert on the start after that. See "Shared extension cache lifecycle" in [extensions.md](extensions.md) for how old versions are reaped.
-- **Add language support**: Create new image directory, copy/modify GitHub Actions workflow
+- **Add language support**: Create new image directory and a small caller of `build-workspace-image.yaml`
 - **Debug build issues**: Check GitHub Actions logs
 - **Debug init issues**: Check `/tmp/workspace-init.log` for script execution output. Each `[init-runner]` line carries the script's start time or duration, and code-server only launches once the whole pipeline has finished
 - **Test shell config**: Use `exec bash` or restart workspace to see prompt changes
