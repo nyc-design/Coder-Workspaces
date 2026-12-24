@@ -73,6 +73,23 @@
     {"key": "cmd+shift+w", "command": "codeFeedback.addNote", "when": "editorTextFocus"},
     {"key": "cmd+alt+n", "command": "-codeFeedback.addNote", "when": "editorTextFocus"},
     {"key": "cmd+shift+j", "command": "workbench.action.showAllSymbols"},
-    {"key": "cmd+shift+enter", "command": "commit-genie.generate", "when": "scmRepository"}
+    {"key": "cmd+alt+enter", "command": "commit-genie.generate", "when": "scmRepository"},
+    {
+      "key": "cmd+shift+enter",
+      "command": "runCommands",
+      "when": "scmRepository",
+      "args": {
+        "commands": [
+          "workbench.action.files.saveAll",
+          "git.stageAll",
+          "commit-genie.generate",
+          "git.commit",
+          "git.sync"
+        ]
+      }
+    },
+    {"key": "ctrl+cmd+p", "command": "git.push"},
+    {"key": "ctrl+cmd+l", "command": "git.pull"},
+    {"key": "ctrl+cmd+s", "command": "git.sync"}
   ]
 }
