@@ -39,7 +39,8 @@ for editor in machine-cs machine-web; do
 done
 echo "PASS: both editors hide V-NOC metadata in Markdown previews"
 
-# Commit Genie's key comes from the environment, and is left out when it is not set.
+# "${env:NAME}" takes the variable's value, and the setting is left out when the variable is not set.
+# VS Code's own variables, such as ${branch}, are left as they are.
 COMMIT_MESSAGE_API_KEY=test-key run_apply
 for editor in machine-cs machine-web; do
   jq -e '.["commit-genie.apiKey"] == "test-key"' "$scratch/$editor/settings.json" >/dev/null
@@ -48,4 +49,5 @@ done
 unset COMMIT_MESSAGE_API_KEY
 run_apply
 jq -e 'has("commit-genie.apiKey") | not' "$scratch/machine-cs/settings.json" >/dev/null
-echo "PASS: settings-apply adds the Commit Genie key only when it is set"
+jq -e '.["betterWorktrees.worktreePathTemplate"] | contains("${branch}")' "$scratch/machine-cs/settings.json" >/dev/null
+echo "PASS: settings-apply fills machine settings from environment variables"
