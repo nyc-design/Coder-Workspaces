@@ -48,8 +48,7 @@
 #
 # Public URL: https://omniroute.tapiavala.com/ — key-protected API + MCP only
 # Dashboard:  https://omniroute-admin.tapiavala.com/ — tailnet only (DNS A
-#             record → the VM's Tailscale IP; needs Tailscale
-#             --snat-subnet-routes=false so Traefik sees 100.x sources)
+#             record → the VM's Tailscale IP)
 # Internal:   http://omniroute:20128
 
 services:
