@@ -43,6 +43,9 @@
     "git.useIntegratedAskPass": false,
     "github.copilot.enable": { "*": true },
     "continue.enableTabAutocomplete": true,
+    "gitlens.ai.enabled": false,
+    "scm.showInputActionButton": false,
+    "workbench.experimental.modernUIEditorTabStyle": "pill",
     "commit-genie.apiKey": "${env:COMMIT_MESSAGE_API_KEY}",
     "commit-genie.baseURL": "https://llm.tapiavala.com/v1",
     "commit-genie.model": "cliproxy-claude/claude-haiku-5-5",
@@ -69,6 +72,24 @@
   "keybindings": [
     {"key": "cmd+shift+w", "command": "codeFeedback.addNote", "when": "editorTextFocus"},
     {"key": "cmd+alt+n", "command": "-codeFeedback.addNote", "when": "editorTextFocus"},
-    {"key": "cmd+shift+j", "command": "workbench.action.showAllSymbols"}
+    {"key": "cmd+shift+j", "command": "workbench.action.showAllSymbols"},
+    {"key": "cmd+alt+enter", "command": "commit-genie.generate", "when": "sideBarVisible && activeViewlet == 'workbench.view.scm'"},
+    {
+      "key": "cmd+shift+enter",
+      "command": "runCommands",
+      "when": "sideBarVisible && activeViewlet == 'workbench.view.scm'",
+      "args": {
+        "commands": [
+          "workbench.action.files.saveAll",
+          "git.stageAll",
+          "commit-genie.generate",
+          "git.commit",
+          "git.sync"
+        ]
+      }
+    },
+    {"key": "ctrl+cmd+p", "command": "git.push"},
+    {"key": "ctrl+cmd+l", "command": "git.pull"},
+    {"key": "ctrl+cmd+s", "command": "git.sync"}
   ]
 }

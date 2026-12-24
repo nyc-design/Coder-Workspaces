@@ -105,3 +105,31 @@ Its address, model and key are machine settings in `settings.d/10-base.json`. Th
 is written there as `${env:COMMIT_MESSAGE_API_KEY}`, and `26-settings-apply.sh` replaces
 it with the value of that environment variable when the workspace starts. Any other
 machine setting can use `${env:NAME}` in the same way.
+
+The same file hides two other commit message buttons. `gitlens.ai.enabled` turns off
+GitLens's AI features, and `scm.showInputActionButton` hides the button inside the
+message box, which only starts GitHub Copilot setup. Commit Genie cannot use the place
+inside the message box, because VS Code reserves it for extensions it has approved.
+
+The keybindings in the same file add these shortcuts to code-server. The first two work
+while the side bar shows Source Control, even when the cursor is in the editor. They then
+replace the editor's own uses of those keys, such as "Insert Line Above".
+
+| Shortcut | What it does |
+|---|---|
+| Cmd+Alt+Enter | Writes a commit message with Commit Genie |
+| Cmd+Shift+Enter | Saves and stages every file, writes the message, commits and syncs |
+| Ctrl+Cmd+P | Pushes |
+| Ctrl+Cmd+L | Pulls |
+| Ctrl+Cmd+S | Syncs, which pulls and then pushes |
+
+Cmd+Shift+Enter stages first because Commit Genie cannot see new files until they are
+staged. When several repositories are open, both message shortcuts write to the first
+one, but the button writes to the repository it belongs to.
+
+## Tab style
+
+`workbench.experimental.modernUIEditorTabStyle` is `pill` because of a VS Code bug in
+Safari. With the default connected tabs, menus in the side bar are cut off at its edge.
+VS Code 1.152 is planned to fix this (microsoft/vscode#353621), so remove the setting
+once code-server and VS Code Web include that version.
