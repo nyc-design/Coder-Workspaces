@@ -14,8 +14,17 @@ output "agent_metadata_items" {
       interval     = 10
       timeout      = 1
     },
+    # Adds up this workspace's home, workspaces and Docker volumes. The host folders mounted
+    # inside them, such as ~/.claude, are left out because every workspace shares them.
     {
-      display_name = "Home Disk"
+      display_name = "Workspace Storage"
+      key          = "2_workspace_storage"
+      script       = "findmnt -rno TARGET | sed -nE 's#^/(home/coder|workspaces|var/lib/docker)/.#--exclude=&#p' | sudo -n nice -n 19 xargs du -xsch /home/coder /workspaces /var/lib/docker 2>/dev/null | tail -n 1 | cut -f1"
+      interval     = 900
+      timeout      = 120
+    },
+    {
+      display_name = "Disk Usage (Host)"
       key          = "3_home_disk"
       script       = "coder stat disk --path $${HOME}"
       interval     = 60
@@ -32,20 +41,6 @@ output "agent_metadata_items" {
       display_name = "Memory Usage (Host)"
       key          = "5_mem_usage_host"
       script       = "coder stat mem --host"
-      interval     = 10
-      timeout      = 1
-    },
-    {
-      display_name = "Load Average (Host)"
-      key          = "6_load_host"
-      script       = "echo \"`cat /proc/loadavg | awk '{ print $1 }'` `nproc`\" | awk '{ printf \"%0.2f\", $1/$2 }'"
-      interval     = 60
-      timeout      = 1
-    },
-    {
-      display_name = "Swap Usage (Host)"
-      key          = "7_swap_host"
-      script       = "free -b | awk '/^Swap/ { printf(\"%.1f/%.1f\", $3/1024.0/1024.0/1024.0, $2/1024.0/1024.0/1024.0) }'"
       interval     = 10
       timeout      = 1
     },
