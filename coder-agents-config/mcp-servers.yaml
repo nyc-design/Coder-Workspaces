@@ -175,7 +175,7 @@ mcp_servers:
     description: 'MacBook Pro development tools over Tailscale via MCPProxy: Desktop Commander provides terminal, git, filesystem and process control; XcodeBuildMCP provides structured Xcode builds/tests, simulators, physical devices, debugging and UI automation. Discover tools with retrieve_tools and invoke the exact returned name/call_with. Requires the Mac to be awake and on the tailnet.'
     icon_url: /icon/apple.svg
     transport: streamable_http
-    url: https://neils-macbook-pro.tail8f5bea.ts.net/mcp
+    url: ${MACDEV_MCP_URL}
     auth_type: custom_headers
     custom_headers:
       X-API-Key: ${XCODEBUILDMCP_API_KEY}
@@ -193,7 +193,7 @@ mcp_servers:
     description: 'Windows desktop development tools over Tailscale via MCPProxy: Desktop Commander provides terminal (PowerShell), git, filesystem and process control for native Windows builds, tests and debugging. Discover tools with retrieve_tools and invoke the exact returned name/call_with. Requires the PC to be awake, MCPProxy running and on the tailnet.'
     icon_url: /icon/windows.svg
     transport: streamable_http
-    url: https://neil-desktop.tail8f5bea.ts.net/mcp
+    url: ${WINDEV_MCP_URL}
     auth_type: custom_headers
     custom_headers:
       X-API-Key: ${WINDEV_MCP_API_KEY}
