@@ -44,6 +44,11 @@ fi
 USER_MERGED=$(jq -s 'reduce .[] as $m ({}; . * ($m.user // {}))' "${manifests[@]}")
 # Merge .machine across all manifests (later wins).
 MACHINE_MERGED=$(jq -s 'reduce .[] as $m ({}; . * ($m.machine // {}))' "${manifests[@]}")
+# Commit Genie reads its key only from settings. The key comes from the environment, so it
+# is never in a manifest. jq reads it from env to keep it out of the process list.
+if [ -n "${COMMIT_MESSAGE_API_KEY:-}" ]; then
+  MACHINE_MERGED=$(jq '.["commit-genie.apiKey"] = env.COMMIT_MESSAGE_API_KEY' <<< "$MACHINE_MERGED")
+fi
 KEYBINDINGS_MERGED=$(jq -s 'map(.keybindings // []) | add' "${manifests[@]}")
 
 write_pretty() {
@@ -68,6 +73,7 @@ if [ "$MACHINE_MERGED" != "{}" ]; then
   write_pretty "$MACHINE_FILE_CS" "$MACHINE_MERGED"
   log "writing vscode-web   Machine settings -> $MACHINE_FILE_WEB"
   write_pretty "$MACHINE_FILE_WEB" "$MACHINE_MERGED"
+  chmod 600 "$MACHINE_FILE_CS" "$MACHINE_FILE_WEB"
 else
   log "no .machine keys in any manifest"
 fi
