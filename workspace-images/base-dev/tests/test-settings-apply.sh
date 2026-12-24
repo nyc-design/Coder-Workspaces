@@ -38,3 +38,16 @@ for editor in machine-cs machine-web; do
   jq -e '.["markdown.preview.frontMatter"] == "hide"' "$scratch/$editor/settings.json" >/dev/null
 done
 echo "PASS: both editors hide V-NOC metadata in Markdown previews"
+
+# "${env:NAME}" takes the variable's value, and the setting is left out when the variable is not set.
+# VS Code's own variables, such as ${branch}, are left as they are.
+COMMIT_MESSAGE_API_KEY=test-key run_apply
+for editor in machine-cs machine-web; do
+  jq -e '.["commit-genie.apiKey"] == "test-key"' "$scratch/$editor/settings.json" >/dev/null
+  [ "$(stat -c %a "$scratch/$editor/settings.json")" = 600 ] || { echo "FAIL: $editor settings are readable by others"; exit 1; }
+done
+unset COMMIT_MESSAGE_API_KEY
+run_apply
+jq -e 'has("commit-genie.apiKey") | not' "$scratch/machine-cs/settings.json" >/dev/null
+jq -e '.["betterWorktrees.worktreePathTemplate"] | contains("${branch}")' "$scratch/machine-cs/settings.json" >/dev/null
+echo "PASS: settings-apply fills machine settings from environment variables"

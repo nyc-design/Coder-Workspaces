@@ -6,6 +6,8 @@
 # .machine -> ~/.local/share/code-server/Machine/settings.json   (code-server)
 #             -> ~/.vscode-server/data/Machine/settings.json     (vscode-web)
 #             overwritten every boot; this is the template-managed default surface.
+#             A top-level setting whose whole value is "${env:NAME}" takes the value of that
+#             environment variable, so a secret can be declared here without being in the manifest.
 # .keybindings -> ~/.local/share/code-server/User/keybindings.json
 #             arrays joined in manifest order, written ONCE like .user. VS Code has no machine-level
 #             keybindings file, and VS Code Web keeps user keybindings in the browser, so only code-server gets them.
@@ -44,6 +46,12 @@ fi
 USER_MERGED=$(jq -s 'reduce .[] as $m ({}; . * ($m.user // {}))' "${manifests[@]}")
 # Merge .machine across all manifests (later wins).
 MACHINE_MERGED=$(jq -s 'reduce .[] as $m ({}; . * ($m.machine // {}))' "${manifests[@]}")
+# Replace each "${env:NAME}" value with that environment variable, or drop the setting when the
+# variable is unset or empty. jq reads the variable itself, so a secret stays out of the process list.
+MACHINE_MERGED=$(jq 'with_entries(
+  if (.value | type == "string" and test("^\\$\\{env:\\w+\\}$"))
+  then .value = env[.value[6:-1]] | select((.value // "") != "")
+  else . end)' <<< "$MACHINE_MERGED")
 KEYBINDINGS_MERGED=$(jq -s 'map(.keybindings // []) | add' "${manifests[@]}")
 
 write_pretty() {
@@ -68,6 +76,7 @@ if [ "$MACHINE_MERGED" != "{}" ]; then
   write_pretty "$MACHINE_FILE_CS" "$MACHINE_MERGED"
   log "writing vscode-web   Machine settings -> $MACHINE_FILE_WEB"
   write_pretty "$MACHINE_FILE_WEB" "$MACHINE_MERGED"
+  chmod 600 "$MACHINE_FILE_CS" "$MACHINE_FILE_WEB"
 else
   log "no .machine keys in any manifest"
 fi

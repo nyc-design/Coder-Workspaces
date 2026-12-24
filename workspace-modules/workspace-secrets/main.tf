@@ -52,3 +52,9 @@ data "google_secret_manager_secret_version" "asc_private_key" {
 data "google_secret_manager_secret_version" "codepen_api_key" {
   secret = "CODEPEN_API_KEY"
 }
+
+# OmniRoute key used only by the Commit Genie extension to write commit messages.
+data "google_secret_manager_secret_version" "commit_message_api_key" {
+  project = "coder-nt"
+  secret  = "COMMIT_MESSAGE_API_KEY"
+}
