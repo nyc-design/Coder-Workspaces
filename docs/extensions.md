@@ -101,5 +101,7 @@ editor as you type, like tree.nathanfriend.com. It is released by
 
 Commit Genie (`joygqz.commit-genie`) adds a button to the Source Control panel that
 writes a commit message from the diff. It calls Claude Haiku 5.5 through OmniRoute.
-Its address and model are machine settings in `settings.d/10-base.json`, and
-`26-settings-apply.sh` adds the key from `COMMIT_MESSAGE_API_KEY`.
+Its address, model and key are machine settings in `settings.d/10-base.json`. The key
+is written there as `${env:COMMIT_MESSAGE_API_KEY}`, and `26-settings-apply.sh` replaces
+it with the value of that environment variable when the workspace starts. Any other
+machine setting can use `${env:NAME}` in the same way.

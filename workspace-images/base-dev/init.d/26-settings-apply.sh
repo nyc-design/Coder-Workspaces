@@ -6,6 +6,8 @@
 # .machine -> ~/.local/share/code-server/Machine/settings.json   (code-server)
 #             -> ~/.vscode-server/data/Machine/settings.json     (vscode-web)
 #             overwritten every boot; this is the template-managed default surface.
+#             A top-level setting whose whole value is "${env:NAME}" takes the value of that
+#             environment variable, so a secret can be declared here without being in the manifest.
 # .keybindings -> ~/.local/share/code-server/User/keybindings.json
 #             arrays joined in manifest order, written ONCE like .user. VS Code has no machine-level
 #             keybindings file, and VS Code Web keeps user keybindings in the browser, so only code-server gets them.
@@ -44,11 +46,12 @@ fi
 USER_MERGED=$(jq -s 'reduce .[] as $m ({}; . * ($m.user // {}))' "${manifests[@]}")
 # Merge .machine across all manifests (later wins).
 MACHINE_MERGED=$(jq -s 'reduce .[] as $m ({}; . * ($m.machine // {}))' "${manifests[@]}")
-# Commit Genie reads its key only from settings. The key comes from the environment, so it
-# is never in a manifest. jq reads it from env to keep it out of the process list.
-if [ -n "${COMMIT_MESSAGE_API_KEY:-}" ]; then
-  MACHINE_MERGED=$(jq '.["commit-genie.apiKey"] = env.COMMIT_MESSAGE_API_KEY' <<< "$MACHINE_MERGED")
-fi
+# Replace each "${env:NAME}" value with that environment variable, or drop the setting when the
+# variable is unset or empty. jq reads the variable itself, so a secret stays out of the process list.
+MACHINE_MERGED=$(jq 'with_entries(
+  if (.value | type == "string" and test("^\\$\\{env:\\w+\\}$"))
+  then .value = env[.value[6:-1]] | select((.value // "") != "")
+  else . end)' <<< "$MACHINE_MERGED")
 KEYBINDINGS_MERGED=$(jq -s 'map(.keybindings // []) | add' "${manifests[@]}")
 
 write_pretty() {
