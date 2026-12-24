@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   actions: write
+  pull-requests: write
 
 jobs:
   check-upstream-releases:
@@ -72,8 +73,13 @@ jobs:
           echo "updated_headroom=${UPDATED_HEADROOM}" >> "$GITHUB_OUTPUT"
           echo "headroom_latest=${HEADROOM_LATEST}" >> "$GITHUB_OUTPUT"
 
-      - name: Commit version bumps
+      # The ruleset on main refuses direct pushes, so the bump goes through a pull
+      # request that this job merges itself. Creating it needs the repository setting
+      # "Allow GitHub Actions to create and approve pull requests".
+      - name: Merge version bumps through a pull request
         if: steps.bump.outputs.updated_cliproxy == 'true' || steps.bump.outputs.updated_agentmemory == 'true' || steps.bump.outputs.updated_headroom == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
 
@@ -99,8 +105,22 @@ jobs:
             message="${message} (${parts[*]})"
           fi
 
+          branch="chore/upstream-releases-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "${branch}"
           git commit -m "${message}"
-          git push
+          git push origin "${branch}"
+          pull_request=$(gh pr create --repo "${GITHUB_REPOSITORY}" --base main --head "${branch}" \
+            --title "${message}" --body "Opened and merged by check-upstream-releases.yaml.")
+
+          # GitHub can need a few seconds to decide that a new pull request is mergeable.
+          for attempt in 1 2 3 4 5; do
+            if gh pr merge "${pull_request}" --repo "${GITHUB_REPOSITORY}" --merge --delete-branch; then
+              exit 0
+            fi
+            echo "Merge attempt ${attempt} failed"
+            sleep 5
+          done
+          exit 1
 
       - name: Trigger cliproxy image rebuild
         if: steps.bump.outputs.updated_cliproxy == 'true'
