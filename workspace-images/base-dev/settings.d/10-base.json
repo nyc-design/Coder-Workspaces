@@ -45,6 +45,7 @@
     "continue.enableTabAutocomplete": true,
     "gitlens.ai.enabled": false,
     "scm.showInputActionButton": false,
+    "workbench.experimental.modernUIEditorTabStyle": "pill",
     "commit-genie.apiKey": "${env:COMMIT_MESSAGE_API_KEY}",
     "commit-genie.baseURL": "https://llm.tapiavala.com/v1",
     "commit-genie.model": "cliproxy-claude/claude-haiku-5-5",
@@ -71,6 +72,7 @@
   "keybindings": [
     {"key": "cmd+shift+w", "command": "codeFeedback.addNote", "when": "editorTextFocus"},
     {"key": "cmd+alt+n", "command": "-codeFeedback.addNote", "when": "editorTextFocus"},
-    {"key": "cmd+shift+j", "command": "workbench.action.showAllSymbols"}
+    {"key": "cmd+shift+j", "command": "workbench.action.showAllSymbols"},
+    {"key": "cmd+shift+enter", "command": "commit-genie.generate", "when": "scmRepository"}
   ]
 }
