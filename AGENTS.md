@@ -34,7 +34,7 @@ This repository builds the Coder workspace images, the workspace templates and t
 - `base-dev` has no browser on purpose. Browser tools belong in `vite-dev`.
 - The `coder-agents-config` sync only adds and updates. Removing an item from a file does not remove it from Coder.
 - The Headroom MCP server's slug is `mcp` on purpose: chatd then names its tool `mcp__headroom__headroom_retrieve`, which Headroom recognises. Any other name makes the proxy inject a second `headroom_retrieve` tool.
-- Secrets are never baked into an image or committed.
+- Secrets are never baked into an image or committed. The repository is public, so also keep firewall rules and Tailscale names out of it.
 - Keep Logic Review details in `implementation-outline/logic-review.md` so agents load them only when outlining. The upstream V-NOC skills refresh on install, so put tour-specific guidance in the local wrappers.
 
 ## Tests

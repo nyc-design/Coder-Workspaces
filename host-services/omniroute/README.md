@@ -13,12 +13,7 @@ the upstream image directly from Docker Hub
   else, including `/login`, gets a Traefik 404.
 - `https://omniroute-admin.tapiavala.com/` is the dashboard. Its DNS record
   points at the VM's Tailscale IP and a Traefik `ipallowlist` admits only
-  `100.64.0.0/10`, so it works only from tailnet devices. The VM's Tailscale
-  runs with `--snat-subnet-routes=false`; without it Tailscale masquerades
-  forwarded traffic and Traefik sees a Docker gateway IP instead of 100.x.
-- The host firewall drops `185.137.36.0/24` (a password-guessing bot, blocked
-  on 2026-12-03) in `INPUT` and `DOCKER-USER`, persisted in
-  `/etc/iptables/rules.v4`.
+  `100.64.0.0/10`, so it works only from tailnet devices.
 
 Use a dedicated host for the dashboard, not
 `https://llm.tapiavala.com/omniroute/`. OmniRoute is a Next.js app that
