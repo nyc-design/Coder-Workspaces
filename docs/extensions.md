@@ -105,3 +105,8 @@ Its address, model and key are machine settings in `settings.d/10-base.json`. Th
 is written there as `${env:COMMIT_MESSAGE_API_KEY}`, and `26-settings-apply.sh` replaces
 it with the value of that environment variable when the workspace starts. Any other
 machine setting can use `${env:NAME}` in the same way.
+
+The same file hides two other commit message buttons. `gitlens.ai.enabled` turns off
+GitLens's AI features, and `scm.showInputActionButton` hides the button inside the
+message box, which only starts GitHub Copilot setup. Commit Genie cannot use the place
+inside the message box, because VS Code reserves it for extensions it has approved.
