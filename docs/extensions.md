@@ -112,7 +112,8 @@ message box, which only starts GitHub Copilot setup. Commit Genie cannot use the
 inside the message box, because VS Code reserves it for extensions it has approved.
 
 The keybindings in the same file add these shortcuts to code-server. The first two work
-while the message box is focused.
+while the side bar shows Source Control, even when the cursor is in the editor. They then
+replace the editor's own uses of those keys, such as "Insert Line Above".
 
 | Shortcut | What it does |
 |---|---|
