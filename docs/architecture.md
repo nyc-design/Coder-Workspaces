@@ -6,6 +6,7 @@ This repository contains Docker build files and initialization scripts for Coder
 
 ```
 .github/workflows/         # GitHub Actions for automated Docker builds
+├── build-workspace-image.yaml # Shared multi-arch build steps, called by every build-<image>.yaml below
 ├── build-base-dev.yaml   # Multi-arch build for base development image
 ├── build-extensions.yaml # Builds extensions/<id> into GitHub releases
 ├── build-cpp-dev.yaml    # C++ development image build
