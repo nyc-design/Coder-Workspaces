@@ -1,5 +1,27 @@
+locals {
+  # Prints the disk space used by the folders put in place of %s, such as "1.2G".
+  # The host folders mounted inside the home volume, such as ~/.claude, are left out
+  # by name, because they are on the same disk and every workspace shares them.
+  volume_size_script = "findmnt -rno TARGET | sed -nE 's#^/(home/coder|workspaces|var/lib/docker)/.#--exclude=&#p' | sudo -n nice -n 19 xargs du -xsch %s 2>/dev/null | tail -n 1 | cut -f1"
+
+  volume_metadata_items = [
+    for index, volume in [
+      { name = "Workspace Storage (Total)", paths = "/home/coder /workspaces /var/lib/docker" },
+      { name = "Home Volume", paths = "/home/coder" },
+      { name = "Workspaces Volume", paths = "/workspaces" },
+      { name = "Docker Volume", paths = "/var/lib/docker" },
+      ] : {
+      display_name = volume.name
+      key          = "8_${index}_volume_size"
+      script       = format(local.volume_size_script, volume.paths)
+      interval     = 900
+      timeout      = 120
+    }
+  ]
+}
+
 output "agent_metadata_items" {
-  value = [
+  value = concat([
     {
       display_name = "CPU Usage"
       key          = "0_cpu_usage"
@@ -15,7 +37,7 @@ output "agent_metadata_items" {
       timeout      = 1
     },
     {
-      display_name = "Home Disk"
+      display_name = "Disk Usage (Host)"
       key          = "3_home_disk"
       script       = "coder stat disk --path $${HOME}"
       interval     = 60
@@ -49,5 +71,5 @@ output "agent_metadata_items" {
       interval     = 10
       timeout      = 1
     },
-  ]
+  ], local.volume_metadata_items)
 }
