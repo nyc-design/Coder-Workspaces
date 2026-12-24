@@ -115,6 +115,10 @@ The keybindings in the same file add these shortcuts to code-server. The first t
 while the side bar shows Source Control, even when the cursor is in the editor. They then
 replace the editor's own uses of those keys, such as "Insert Line Above".
 
+The shortcuts are refreshed at every workspace start, and shortcuts you add yourself are
+kept. To turn one off for good, add an entry with the same key and a minus sign before
+the command, because a deleted default comes back.
+
 | Shortcut | What it does |
 |---|---|
 | Cmd+Alt+Enter | Writes a commit message with Commit Genie |
