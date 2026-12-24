@@ -19,7 +19,7 @@ output "agent_metadata_items" {
     {
       display_name = "Workspace Storage"
       key          = "2_workspace_storage"
-      script       = "findmnt -rno TARGET | sed -nE 's#^/(home/coder|workspaces|var/lib/docker)/.#--exclude=&#p' | sudo -n nice -n 19 xargs du -xsch /home/coder /workspaces /var/lib/docker 2>/dev/null | tail -n 1 | cut -f1"
+      script       = "findmnt -rno TARGET | sed -nE 's#^/(home/coder|workspaces|var/lib/docker)/.#--exclude=&#p' | sudo -n nice -n 19 xargs du -xsc -B1 /home/coder /workspaces /var/lib/docker 2>/dev/null | awk 'END { printf \"%.3g GiB\", $1 / 1024^3 }'"
       interval     = 900
       timeout      = 120
     },
