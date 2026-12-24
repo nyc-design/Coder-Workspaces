@@ -96,3 +96,10 @@ one release tag per extension (`<id>-v<version>`), and installed through the
 editor as you type, like tree.nathanfriend.com. It is released by
 [VSX-Tree-Outline](https://github.com/nyc-design/VSX-Tree-Outline) with
 `nyc-design.tree-outline-v<version>` tags and installed through the `github` key.
+
+## Commit messages
+
+Commit Genie (`joygqz.commit-genie`) adds a button to the Source Control panel that
+writes a commit message from the diff. It calls Claude Haiku 5.5 through OmniRoute.
+Its address and model are machine settings in `settings.d/10-base.json`, and
+`26-settings-apply.sh` adds the key from `COMMIT_MESSAGE_API_KEY`.

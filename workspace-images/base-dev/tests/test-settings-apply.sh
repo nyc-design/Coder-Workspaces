@@ -38,3 +38,14 @@ for editor in machine-cs machine-web; do
   jq -e '.["markdown.preview.frontMatter"] == "hide"' "$scratch/$editor/settings.json" >/dev/null
 done
 echo "PASS: both editors hide V-NOC metadata in Markdown previews"
+
+# Commit Genie's key comes from the environment, and is left out when it is not set.
+COMMIT_MESSAGE_API_KEY=test-key run_apply
+for editor in machine-cs machine-web; do
+  jq -e '.["commit-genie.apiKey"] == "test-key"' "$scratch/$editor/settings.json" >/dev/null
+  [ "$(stat -c %a "$scratch/$editor/settings.json")" = 600 ] || { echo "FAIL: $editor settings are readable by others"; exit 1; }
+done
+unset COMMIT_MESSAGE_API_KEY
+run_apply
+jq -e 'has("commit-genie.apiKey") | not' "$scratch/machine-cs/settings.json" >/dev/null
+echo "PASS: settings-apply adds the Commit Genie key only when it is set"
