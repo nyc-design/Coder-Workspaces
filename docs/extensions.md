@@ -111,9 +111,20 @@ GitLens's AI features, and `scm.showInputActionButton` hides the button inside t
 message box, which only starts GitHub Copilot setup. Commit Genie cannot use the place
 inside the message box, because VS Code reserves it for extensions it has approved.
 
-Cmd+Shift+Enter runs Commit Genie while the message box is focused. When several
-repositories are open, the shortcut writes to the first one, but the button writes to
-the repository it belongs to.
+The keybindings in the same file add these shortcuts to code-server. The first two work
+while the message box is focused.
+
+| Shortcut | What it does |
+|---|---|
+| Cmd+Alt+Enter | Writes a commit message with Commit Genie |
+| Cmd+Shift+Enter | Saves and stages every file, writes the message, commits and syncs |
+| Ctrl+Cmd+P | Pushes |
+| Ctrl+Cmd+L | Pulls |
+| Ctrl+Cmd+S | Syncs, which pulls and then pushes |
+
+Cmd+Shift+Enter stages first because Commit Genie cannot see new files until they are
+staged. When several repositories are open, both message shortcuts write to the first
+one, but the button writes to the repository it belongs to.
 
 ## Tab style
 
