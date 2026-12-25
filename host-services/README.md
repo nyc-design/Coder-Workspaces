@@ -20,7 +20,7 @@ combined "build everything" workflow.
 
 ## Topology
 
-The LLM stack has one publicly-routed entrypoint and three layers behind it:
+The LLM stack has one publicly-routed entrypoint and two layers behind it:
 
 ```
 client / Coder Agents / workspace CLIs
@@ -28,10 +28,7 @@ client / Coder Agents / workspace CLIs
          ▼
     Traefik :443
    Host=llm.tapiavala.com  ← single public entry for all LLM traffic
-         │                  (root-mounted; no path prefix)
-         ▼
-   headroom :8787  ← centralized compression layer (Headroom)
-         │
+         │                  (root-mounted; only /v1... paths are routed)
          ▼
   omniroute :20128 ← centralized provider router (OmniRoute)
          │
@@ -44,20 +41,36 @@ client / Coder Agents / workspace CLIs
                         (no Traefik exposure; project-scoped via per-call arg)
 ```
 
-**Two roles, never blurred:**
+**OmniRoute = routing.** It picks meridian, cliproxy, Kiro, or a direct-key
+provider per request, based on the requested model and the routing combos
+configured in its dashboard.
 
-- **Headroom = compression.** ContentRouter pipeline + tool-result
-  interceptors. The single source of compression in the stack — OmniRoute's
-  own RTK+Caveman compression is left **disabled** because stacking
-  compressors corrupts Anthropic prompt-cache markers. See the headroom
-  and omniroute READMEs for the verification trail.
-- **OmniRoute = routing.** Picks meridian, cliproxy, Kiro, or a direct-key
-  provider per-request based on requested model and dashboard-configured
-  routing combos.
+meridian and cliproxy stay **internal-only** (no Traefik labels) —
+defense-in-depth for their long-lived OAuth credentials. Only OmniRoute
+reaches them.
 
-This split means meridian and cliproxy can stay **internal-only** (no
-Traefik labels) — defense-in-depth for their long-lived OAuth credentials.
-Only OmniRoute reaches them, only Headroom reaches OmniRoute.
+### No compression layer
+
+Nothing in the stack compresses requests. OmniRoute's own RTK+Caveman
+compression stays **disabled** (see the omniroute README).
+
+Until 2026-12-25 a Headroom proxy sat between Traefik and OmniRoute. It
+replaced tool output with a short marker, and agents called a Headroom MCP
+tool to fetch the output back. It was removed after a measurement over
+2026-12-16 to 2026-12-25:
+
+- On Codex, agents fetched about 62% of the cut text back, and 29% of all
+  model steps did nothing except fetch. Each fetch re-reads the whole
+  conversation, so usage rose by roughly 12% to 19%.
+- On Claude the saving and the cost of fetching back cancelled out.
+- Headroom's own savings figure was misleading. It priced every cut token
+  at the full input price on every request, but almost all of those tokens
+  were old history that the provider serves from its prompt cache at 2.5%
+  to 5% of that price.
+
+Before adding any compression layer again, measure it the same way: count
+the fetch-back tool calls in Coder's `chat_messages` table, not the
+compressor's own counters, and price cached tokens at the cached rate.
 
 agentmemory is on a separate path entirely — workspaces hit it directly
 at `http://agentmemory:3111` over the docker network. It doesn't need
@@ -68,8 +81,7 @@ compression (small JSON payloads) and doesn't need centralized routing
 
 | Service        | Type       | Image                                  | Public via Traefik?            | Purpose                                              |
 |----------------|------------|----------------------------------------|--------------------------------|------------------------------------------------------|
-| `headroom`     | compose    | `ghcr.io/chopratejas/headroom`         | Yes — root of `llm.tapiavala.com` | Centralized compression for all LLM traffic       |
-| `omniroute`    | compose    | `diegosouzapw/omniroute`               | Yes — `omniroute.tapiavala.com` (API + MCP); dashboard tailnet-only | Centralized provider routing                       |
+| `omniroute`    | compose    | `diegosouzapw/omniroute`               | Yes — `llm.tapiavala.com` (inference API), `omniroute.tapiavala.com` (API + MCP); dashboard tailnet-only | Centralized provider routing                       |
 | `meridian`     | compose    | `ghcr.io/rynfar/meridian`              | No — internal only             | Claude Pro/Max subscription proxy                    |
 | `cliproxy`     | built      | `ghcr.io/nyc-design/cliproxy`          | No — internal only             | Claude Code + Codex + Gemini OAuth proxy             |
 | `agentmemory`  | built      | `ghcr.io/nyc-design/agentmemory`       | No — internal only             | Persistent memory backend (iii-engine + agentmemory) |
@@ -99,10 +111,10 @@ Workspaces, Coder Agents, laptop CLIs — they all use the same base URL.
 Three independent API keys, one per boundary in the chain:
 
 ```
-client ──[LLM_GATEWAY_API_KEY]──► headroom (transparent) ──► omniroute
-                                                              │
-                                          [MERIDIAN_API_KEY] ──┼──► meridian
-                                          [CLIPROXY_API_KEY] ──┴──► cliproxy
+client ──[LLM_GATEWAY_API_KEY]──► omniroute
+                                    │
+                [MERIDIAN_API_KEY] ──┼──► meridian
+                [CLIPROXY_API_KEY] ──┴──► cliproxy
 ```
 
 | Key                    | Where it lives          | Validated by                        | Presented by                                       |
@@ -113,8 +125,7 @@ client ──[LLM_GATEWAY_API_KEY]──► headroom (transparent) ──► omn
 
 Generate each with `openssl rand -hex 32`. Same `.env` value goes into
 the matching OmniRoute dashboard config; the upstream service reads it
-from env at startup. Headroom doesn't see or care about any of these —
-it's transparent at this layer.
+from env at startup.
 
 Why three keys, not one: bounded blast radius. A leaked
 `LLM_GATEWAY_API_KEY` can hit the gateway but can't reach meridian or

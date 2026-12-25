@@ -23,18 +23,17 @@ initial `/omniroute`, but it cannot safely rewrite every root-relative
 redirect, asset, API, and websocket URL emitted by the app. A dedicated
 subdomain is the clean fix.
 
-`https://llm.tapiavala.com/*` remains the client LLM entrypoint (root-mounted
-Headroom, which forwards to this OmniRoute on the internal docker network);
-`omniroute.tapiavala.com` exposes OmniRoute's own API and MCP endpoint.
+`https://llm.tapiavala.com/v1...` is the client LLM entrypoint. Traefik routes
+it straight to this OmniRoute, and only paths that start with `/v1` are
+routed. `omniroute.tapiavala.com` exposes OmniRoute's own API and MCP endpoint.
 
 ## Role in the topology
 
 OmniRoute is the **single provider router** for every protocol shape that
-hits the stack. Headroom forwards all compressed traffic here, and
-OmniRoute dispatches based on the requested model:
+hits the stack. OmniRoute dispatches based on the requested model:
 
 ```
-client → Traefik :443 (Host=llm.tapiavala.com) → headroom :8787 → omniroute :20128
+client → Traefik :443 (Host=llm.tapiavala.com) ─────────────────→ omniroute :20128
                                                     │
                                                     ├─→ meridian :3456
                                                     │   (claude-* primary route, Claude Code SDK,
@@ -58,8 +57,8 @@ client → Traefik :443 (Host=llm.tapiavala.com) → headroom :8787 → omnirout
 
 This means three things:
 
-- **Headroom is the only compression layer.** OmniRoute's built-in
-  compression (RTK + Caveman) stays disabled — see "Compression" below.
+- **Nothing compresses requests.** OmniRoute's built-in compression
+  (RTK + Caveman) stays disabled — see "Compression" below.
 - **meridian and cliproxy never face the public internet.** They have no
   Traefik labels; only OmniRoute reaches them over the docker network.
   Defense-in-depth for their long-lived OAuth credentials.
@@ -147,22 +146,20 @@ Gemini upstream-proxy), so OmniRoute presents it on every upstream call.
 ## Compression: keep OmniRoute's pipeline OFF
 
 OmniRoute ships a real compression engine (`open-sse/services/compression/`,
-RTK + Caveman default pipeline). **We do not enable it.** Headroom is the
-single compression layer for the stack.
+RTK + Caveman default pipeline). **We do not enable it.**
 
-Why never stack them:
+Why:
 
-- **Prompt-cache breakage** is the worst harm. OmniRoute's
-  `cachingAware.ts` detects Anthropic `cache_control` markers to back
-  off — but if Headroom rewrote text around those markers upstream,
-  cached prefix hashes change and Anthropic prompt caches miss anyway.
-- **Diminishing returns.** RTK regexes won't re-match Headroom-mangled
-  text; Caveman would re-strip already-stripped content. The "78–95%"
-  marketing number assumes one pass.
-- **Token-budget miscounts.** Both layers re-estimate independently;
-  analytics and cost accounting diverge.
-- **Cumulative semantic loss.** Caveman's "respond in caveman-style"
-  output mode on top of Headroom-mangled input is unpredictable.
+- **Prompt-cache breakage** is the worst harm. A compressor that rewrites
+  text inside the cached part of a conversation changes the prefix the
+  provider cached, so the whole conversation is billed as new input.
+- **Compression has to beat the prompt cache, not the list price.** Old
+  history is already served from the provider's cache at 2.5% to 5% of the
+  input price. See "No compression layer" in
+  [the host-services README](../README.md) for what that did to the
+  compression proxy we used to run.
+- **Semantic loss.** Caveman's "respond in caveman-style" output mode
+  changes what agents read and write.
 
 Verify the master switch is **off** in dashboard → Compression Settings
 on first bootstrap. (Default is off; this is just a sanity check.)
@@ -264,7 +261,7 @@ default changed; verified in upstream `CLAUDE.md`):
 - `GET /v1/models` — model list
 - `GET /` — dashboard
 
-All four protocol shapes work as inbound paths from Headroom; OmniRoute
+All four protocol shapes work as inbound paths from Traefik; OmniRoute
 normalizes through its translator pipeline (verified in
 `open-sse/translator/index.ts:131-156`) and dispatches to the right
 backend based on the model and any combo rules you've configured.

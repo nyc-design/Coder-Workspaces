@@ -157,7 +157,7 @@ python3 -m unittest discover -s coder-agents-config/tests -v
 ## OmniRoute model aliases
 
 Coder Agents sees three provider entries (`anthropic`, `openai`, and disabled
-`google`) that all point at the Headroom → OmniRoute gateway. Distinct backends
+`google`) that all point at the OmniRoute gateway. Distinct backends
 are selected by OmniRoute model aliases, not by separate Coder providers.
 
 Create matching OmniRoute models / combos for every alias in `models.yaml`:
@@ -178,7 +178,7 @@ Create matching OmniRoute models / combos for every alias in `models.yaml`:
 | `openai` | `codestral-free` | OmniRoute Codestral/Mistral route |
 | `openai` | `opencode-zen-free` | OmniRoute OpenCode Zen route |
 
-Coder provider base URLs (Headroom is root-mounted on `llm.tapiavala.com`):
+Coder provider base URLs (OmniRoute answers on `llm.tapiavala.com`):
 
 - Anthropic/Google: `https://llm.tapiavala.com`
 - OpenAI: `https://llm.tapiavala.com/v1` — Coder's OpenAI provider treats
@@ -195,7 +195,7 @@ fetched at workflow runtime via Workload Identity Federation. See
 |---|---|
 | `CODER_URL` | Base URL of the Coder deployment |
 | `CODER_SESSION_TOKEN` | Admin session token (Owner role) |
-| `LLM_GATEWAY_API_KEY` | Substituted into `providers.yaml` for OmniRoute/Headroom gateway providers |
+| `LLM_GATEWAY_API_KEY` | Substituted into `providers.yaml` for OmniRoute gateway providers |
 | `CONTEXT7_API_KEY` | Substituted into `mcp-servers.yaml` (Context7 header) |
 | `GH_PAT_FOR_MCP` | Substituted into `mcp-servers.yaml` (GitHub MCP bearer; mapped to env `GITHUB_PAT` to match the YAML placeholder) |
 
@@ -221,7 +221,7 @@ and `GCP_WIF_SERVICE_ACCOUNT`) for the WIF auth path.
 ```bash
 export CODER_URL=https://coder.tapiavala.com
 export CODER_SESSION_TOKEN=$(coder token create --scope all 2>/dev/null | tail -1)
-export LLM_GATEWAY_API_KEY=...       # client-facing OmniRoute/Headroom gateway key
+export LLM_GATEWAY_API_KEY=...       # client-facing OmniRoute gateway key
 export CONTEXT7_API_KEY=...
 export GITHUB_PAT=...
 
@@ -235,7 +235,7 @@ export GITHUB_PAT=...
   | File | Slot in Coder admin | Reaches | Put here |
   |---|---|---|---|
   | `deployment-system-prompt.txt` | Deployment instructions | Every chat in every organization, after Coder's built-in prompt | Rules that hold whatever the organization has configured (communication style) |
-  | `organization-system-prompt.txt` | Organization instructions | Chats in `CODER_ORGANIZATION`, as a second system message | Anything that names this organization's MCP servers or skills (project memory, Headroom retrieval, workspace creation) |
+  | `organization-system-prompt.txt` | Organization instructions | Chats in `CODER_ORGANIZATION`, as a second system message | Anything that names this organization's MCP servers or skills (project memory, chat handoffs, workspace creation) |
   | `plan-mode-instructions.txt` | Plan instructions | Any chat, only on plan-mode turns | Plan format rules |
 
   The first two are stored in a chat when it is created, so an edit reaches new

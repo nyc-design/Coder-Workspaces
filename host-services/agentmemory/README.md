@@ -68,7 +68,7 @@ Powered by `@xenova/transformers` baked into the image. Model weights
 `/data/.cache/huggingface` and survive image swaps via the named volume.
 
 **Resource footprint on a 4-vCPU / 24-GB Oracle VM** (shared with Coder,
-Headroom, OmniRoute, agentmemory, and active workspaces):
+OmniRoute, agentmemory, and active workspaces):
 
 - Idle RAM: +300-500 MB resident (models held in memory).
 - Recall spike: +100-200 MB transient.
@@ -77,7 +77,7 @@ Headroom, OmniRoute, agentmemory, and active workspaces):
 - Disk: +~350 MB image (transformers + onnxruntime). One-time ~300 MB
   model download into `/data` on first MCP call after a fresh volume.
 
-### LLM-bound phase (routed through Headroom → OmniRoute)
+### LLM-bound phase (routed through OmniRoute)
 
 | Flag | What it enables |
 |---|---|
@@ -91,13 +91,13 @@ All five share one provider config:
 
 ```yaml
 ANTHROPIC_API_KEY: ${LLM_GATEWAY_API_KEY}     # same key chatd uses
-ANTHROPIC_BASE_URL: https://llm.tapiavala.com  # root-mounted Headroom
+ANTHROPIC_BASE_URL: https://llm.tapiavala.com  # OmniRoute
 ANTHROPIC_MODEL: meridian/claude-haiku-4-5
 ```
 
-The Anthropic SDK posts to `${ANTHROPIC_BASE_URL}/v1/messages`. Headroom
-is root-mounted on `llm.tapiavala.com`, so agentmemory's traffic flows
-through the same compression → routing → metering pipeline as user-
+The Anthropic SDK posts to `${ANTHROPIC_BASE_URL}/v1/messages`. OmniRoute
+answers on `llm.tapiavala.com`, so agentmemory's traffic flows
+through the same routing → metering pipeline as user-
 facing chatd traffic. Haiku 4.5 is the right tier for these calls —
 short fixed-shape summarize / extract / cluster-synthesize prompts —
 resolved via OmniRoute's `meridian/` alias to the Claude Code SDK

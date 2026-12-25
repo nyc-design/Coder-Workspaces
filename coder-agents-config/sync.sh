@@ -27,7 +27,7 @@
 # Required env:
 #   CODER_URL              base URL of the Coder deployment
 #   CODER_SESSION_TOKEN    admin session token (Owner role)
-#   LLM_GATEWAY_API_KEY    client-facing OmniRoute/Headroom gateway key (push only)
+#   LLM_GATEWAY_API_KEY    client-facing OmniRoute gateway key (push only)
 #   CONTEXT7_API_KEY       Context7 API key (push only)
 #   GITHUB_PAT             GitHub PAT for the github MCP server (push only)
 #
