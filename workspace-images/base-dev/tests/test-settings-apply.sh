@@ -75,6 +75,15 @@ for editor in machine-cs machine-web; do
 done
 echo "PASS: both editors hide V-NOC metadata in Markdown previews"
 
+# "cmd" is the Windows key outside a Mac, so each "cmd" shortcut needs an entry without "cmd" that
+# runs the same command with the same arguments. Entries that remove a default ("-command") do not count.
+unmatched="$(jq -r '.keybindings | map(select(.command | startswith("-") | not))
+  | map({mac: (.key | contains("cmd")), action: {command, args}, not_mac: ((.when // "") | contains("!isMac"))})
+  | map(select(.mac).action) as $mac | map(select(.mac | not) | select(.not_mac).action) as $other
+  | (($mac - $other) + ($other - $mac))[].command' "$scratch/manifests/10-base.json")"
+[ -z "$unmatched" ] || { echo "FAIL: shortcuts missing for a Mac, or for Windows and Linux: $unmatched"; exit 1; }
+echo "PASS: every default shortcut works on Mac, Windows and Linux"
+
 # "${env:NAME}" takes the variable's value, and the setting is left out when the variable is not set.
 # VS Code's own variables, such as ${branch}, are left as they are.
 COMMIT_MESSAGE_API_KEY=test-key run_apply
