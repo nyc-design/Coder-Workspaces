@@ -107,9 +107,8 @@ mcp_servers:
 
   # Trusted clients share authenticated public retrieval access.
   # force_on makes retrieval available wherever proxy compression is in use.
-  # Slug "mcp" makes chatd name the tool mcp__headroom__headroom_retrieve, an alias
-  # Headroom 0.46 recognises; any other name makes the proxy inject a phantom
-  # headroom_retrieve tool beside it.
+  # Slug "mcp" makes chatd name the tool mcp__headroom__headroom_retrieve, a name
+  # that Headroom recognises as a retrieval tool and that the agent prompt uses.
   - slug: mcp
     display_name: Headroom
     description: Recover original tool output from Headroom compression references.
