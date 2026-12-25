@@ -97,7 +97,9 @@ because the sync never deletes servers.
 
 ### Who answers a retrieval
 
-Coder answers every retrieval, through the MCP tool above. Headroom only compresses.
+Every retrieval goes through the Headroom MCP tool above, which the agent calls
+like any other tool, so the retrieved text is saved in the chat history. The
+Headroom proxy only compresses.
 
 Headroom 0.46.0 would otherwise add its own `headroom_retrieve` tool to any request
 that does not declare a retrieval tool it recognises. Coder leaves MCP tools out of
@@ -115,6 +117,13 @@ an upstream setting that stops Headroom from answering retrievals. The Dockerfil
 also edits `ccr_inject_tool` in Headroom's `cli/proxy.py`, so the same setting stops
 Headroom from adding its tool. Upstream has no setting for that alone:
 `HEADROOM_NO_CCR` also removes the markers, and the original text is then lost.
+
+This leaves one dependency. While the MCP tool is deferred, the agent knows its
+name only from the "Compressed context" paragraph of
+`coder-agents-config/organization-system-prompt.txt`, so keep that paragraph when
+trimming the prompt. Coder runs a direct call to a deferred tool and declares the
+tool from the next request on. Headroom's proactive expansion is also off, because
+it runs only while `ccr_inject_tool` is on.
 
 For `<<ccr:abc123,string,408B>>`, call the tool with `{"hash":"abc123"}`.
 An optional `query` searches the original. Missing/expired hashes return a tool
@@ -197,7 +206,7 @@ and optionally `HEADROOM_TEST_IMAGE=<tag>` to retest an already built image.
 Tests cover every tool named in `HEADROOM_EXCLUDE_TOOLS`, streaming/nonstreaming reports,
 ordinary `execute` compression, HTTP MCP retrieval/query/missing-hash errors,
 invalid arguments, and preservation of retrieved results on the next request. They
-also check that Headroom adds no tool while Coder's is deferred, and that a web
+also check that Headroom adds no tool while the MCP tool is deferred, and that a web
 search and a retrieval in one Claude reply reach the client unchanged.
 Container tests exercise the real image PID 1 and healthcheck: SIGTERM, SIGINT,
 either child killed, and either HTTP process suspended. Test containers are

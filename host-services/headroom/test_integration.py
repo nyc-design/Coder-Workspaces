@@ -277,7 +277,7 @@ def main():
             assert marker, "Anthropic output not compressed"
             assert [tool["name"] for tool in forwarded["tools"]] == ["execute"], \
                 "Phantom tool injected on the Anthropic route"
-            print("PASS: output still compressed, and no tool added, while Coder defers its retrieval tool", flush=True)
+            print("PASS: output still compressed, and no tool added, while Coder defers the Headroom MCP tool", flush=True)
 
             # Claude can search the web and retrieve in one reply. If Headroom answers the
             # retrieval itself, it returns only the continuation: a search result without
