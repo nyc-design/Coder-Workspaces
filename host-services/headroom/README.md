@@ -12,9 +12,11 @@ one derived image, one container, a proxy and a authenticated HTTP MCP bridge. T
 Dockerfile extends `ghcr.io/chopratejas/headroom:latest` and copies three small
 runtime files. Upstream stopped publishing images after 0.27.0 while PyPI kept
 releasing, so the Dockerfile also installs the pinned `headroom-ai` release
-(`ARG HEADROOM_VERSION`, currently 0.46.0) with upstream's own image extras. It
-does not fork, patch, or vendor Headroom code. `check-upstream-releases.yaml`
-bumps the pin daily from PyPI and dispatches this image's build.
+(`ARG HEADROOM_VERSION`, currently 0.46.0) with upstream's own image extras. The
+Dockerfile changes one line of Headroom, described in "Who answers a retrieval"
+below. `check-upstream-releases.yaml` bumps the pin daily from PyPI and dispatches
+this image's build. If a new release changes that line, the build fails and the
+published `latest` image stays on the previous version until the edit is updated.
 `mcp-http-bridge.py` adapts the installed MCP SDK 2.x `MCPServer` to Streamable
 HTTP and delegates retrieval to the proxy.
 
@@ -89,11 +91,30 @@ It has no local compression store and no access to workspace files.
 
 The central MCP entry uses slug `mcp`, `enabled: true`, and
 `availability: force_on`. Coder names tools `<slug>__<tool>`, so chatd exposes
-`mcp__headroom__headroom_retrieve`. Headroom 0.46.0 removed
-`--no-ccr-inject-tool` and injects its own `headroom_retrieve` unless the request
-already carries a tool it recognises. That name is one of its recognised
-aliases, so only Coder's tool is advertised. The old `headroom` slug stays in
-`mcp-servers.yaml` with `enabled: false`, because the sync never deletes servers.
+`mcp__headroom__headroom_retrieve`, a name Headroom recognises as a retrieval
+tool. The old `headroom` slug stays in `mcp-servers.yaml` with `enabled: false`,
+because the sync never deletes servers.
+
+### Who answers a retrieval
+
+Coder answers every retrieval, through the MCP tool above. Headroom only compresses.
+
+Headroom 0.46.0 would otherwise add its own `headroom_retrieve` tool to any request
+that does not declare a retrieval tool it recognises. Coder leaves MCP tools out of
+a request until the agent searches for them, so Headroom added its tool to Coder's
+requests. Headroom then answered the calls itself, inside the proxy, and returned
+only Claude's continuation to Coder.
+
+That broke chats on December 25, 2026. When Claude searched the web and called
+`headroom_retrieve` in one reply, Coder received the search result without the
+search call. Coder refuses to replay such a reply, so the chat stopped with
+`provider_tool_guard_postcondition_failed` and could not be retried.
+
+The image prevents this with two changes. `HEADROOM_NO_CCR_RESPONSE_HANDLING=1` is
+an upstream setting that stops Headroom from answering retrievals. The Dockerfile
+also edits `ccr_inject_tool` in Headroom's `cli/proxy.py`, so the same setting stops
+Headroom from adding its tool. Upstream has no setting for that alone:
+`HEADROOM_NO_CCR` also removes the markers, and the original text is then lost.
 
 For `<<ccr:abc123,string,408B>>`, call the tool with `{"hash":"abc123"}`.
 An optional `query` searches the original. Missing/expired hashes return a tool
@@ -175,7 +196,9 @@ model endpoint. No real model API calls are made. Set `HEADROOM_SKIP_BUILD=1`
 and optionally `HEADROOM_TEST_IMAGE=<tag>` to retest an already built image.
 Tests cover every tool named in `HEADROOM_EXCLUDE_TOOLS`, streaming/nonstreaming reports,
 ordinary `execute` compression, HTTP MCP retrieval/query/missing-hash errors,
-invalid arguments, and preservation of retrieved results on the next request.
+invalid arguments, and preservation of retrieved results on the next request. They
+also check that Headroom adds no tool while Coder's is deferred, and that a web
+search and a retrieval in one Claude reply reach the client unchanged.
 Container tests exercise the real image PID 1 and healthcheck: SIGTERM, SIGINT,
 either child killed, and either HTTP process suspended. Test containers are
 removed automatically; local tests do not publish images or change deployment.

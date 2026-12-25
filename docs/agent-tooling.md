@@ -168,15 +168,16 @@ for OpenAI (the `/v1` is required because Coder's OpenAI provider appends
 `host-services/headroom/docker-compose.snippet.yml` runs one derived image,
 `ghcr.io/nyc-design/headroom:latest`, matching agentmemory's packaging pattern.
 It extends the last upstream image (0.27.0) and installs the pinned PyPI release
-(`HEADROOM_VERSION`, bumped daily by `check-upstream-releases.yaml`) without
-forking or patching code. A Python entrypoint supervises the proxy and the MCP
+(`HEADROOM_VERSION`, bumped daily by `check-upstream-releases.yaml`). The Dockerfile
+edits one line, so that Headroom neither adds its own retrieve tool nor answers
+retrievals; the [Headroom README](../host-services/headroom/README.md) explains why. A Python entrypoint supervises the proxy and the MCP
 SDK 2.x HTTP retrieval adapter;
 either child exiting stops the container, shutdown signals stop both process
 groups, and the healthcheck probes both listeners.
 
 Central MCP uses `https://llm.tapiavala.com/mcp`, slug `mcp`, and
 `availability: force_on`; chatd exposes `mcp__headroom__headroom_retrieve`, a
-name Headroom recognises, so the proxy does not inject its own retrieve tool. The adapter
+name Headroom recognises as a retrieval tool. The adapter
 retrieves through `http://127.0.0.1:8787/v1/retrieve`, sharing the proxy CCR store.
 MCP requires `HEADROOM_MCP_SECRET` bearer authentication, with fail-closed startup
 and constant-time comparison. Central config fetches that secret from GCP.

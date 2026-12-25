@@ -14,11 +14,53 @@ from mcp.client.streamable_http import create_mcp_http_client, streamable_http_c
 
 
 captured = []
+# Content block lists the mock model returns for the next Messages requests, in order.
+scripted_replies = []
+
+
+def message_events(content, stop_reason):
+    """Return the server-sent events with which Anthropic streams a message.
+
+    content is the list of finished content blocks. stop_reason is the reason the
+    closing message_delta event reports, such as "tool_use".
+    """
+    events = [{"type": "message_start", "message": {
+        "id": "msg_test", "type": "message", "role": "assistant", "model": "claude", "content": [],
+        "stop_reason": None, "usage": {"input_tokens": 1, "output_tokens": 1}}}]
+    for index, block in enumerate(content):
+        start, deltas = dict(block), []
+        if block["type"] in ("tool_use", "server_tool_use"):
+            start["input"] = {}
+            deltas = [{"type": "input_json_delta", "partial_json": json.dumps(block["input"])}]
+        elif block["type"] == "text":
+            start["text"] = ""
+            deltas = [{"type": "text_delta", "text": block["text"]}]
+        elif block["type"] == "thinking":
+            start.update(thinking="", signature="")
+            deltas = [{"type": "thinking_delta", "thinking": block["thinking"]},
+                      {"type": "signature_delta", "signature": block["signature"]}]
+        events.append({"type": "content_block_start", "index": index, "content_block": start})
+        events += [{"type": "content_block_delta", "index": index, "delta": delta} for delta in deltas]
+        events.append({"type": "content_block_stop", "index": index})
+    events += [{"type": "message_delta", "delta": {"stop_reason": stop_reason}, "usage": {"output_tokens": 1}},
+               {"type": "message_stop"}]
+    return "".join(f"event: {event['type']}\ndata: {json.dumps(event)}\n\n" for event in events).encode()
 
 
 class Upstream(BaseHTTPRequestHandler):
     def do_POST(self):
         captured.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+        if self.path.endswith("/messages") and scripted_replies:
+            content = scripted_replies.pop(0)
+            stop_reason = "tool_use" if any(block["type"] == "tool_use" for block in content) else "end_turn"
+            streaming = captured[-1].get("stream")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream" if streaming else "application/json")
+            self.end_headers()
+            self.wfile.write(message_events(content, stop_reason) if streaming else json.dumps(
+                {"id": "msg_test", "type": "message", "role": "assistant", "model": "claude", "content": content,
+                 "stop_reason": stop_reason, "usage": {"input_tokens": 1, "output_tokens": 1}}).encode())
+            return
         if self.path.endswith("/messages"):
             response = {"id": "msg_test", "type": "message", "role": "assistant", "model": "claude",
                         "content": [{"type": "text", "text": "ok"}], "stop_reason": "end_turn",
@@ -82,6 +124,22 @@ def anthropic_payload(name, content):
                                                        "content": [{"type": "text", "text": content}]}]}],
             "tools": [{"name": name, "input_schema": {"type": "object"}},
                       {"name": RETRIEVE_TOOL, "input_schema": {"type": "object", "properties": {"hash": {"type": "string"}}}}]}
+
+
+def without_retrieve_tool(body):
+    """Return body as Coder sends it while the Headroom MCP tool is deferred, so not declared."""
+    return dict(body, tools=[tool for tool in body["tools"] if tool["name"] != RETRIEVE_TOOL])
+
+
+def stream_blocks(body, headers):
+    """Post a streaming Messages request and return the content blocks that start in the reply."""
+    request = urllib.request.Request(
+        "http://127.0.0.1:18788/v1/messages", data=json.dumps(dict(body, stream=True)).encode(),
+        headers={"Content-Type": "application/json", **headers})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        lines = response.read().decode().splitlines()
+    events = [json.loads(line[5:]) for line in lines if line.startswith("data:")]
+    return [event["content_block"] for event in events if event["type"] == "content_block_start"]
 
 
 async def retrieve(hash_key):
@@ -204,6 +262,44 @@ def main():
                 assert sorted(t["name"] for t in forwarded["tools"]) == sorted(t["name"] for t in body["tools"]), \
                     "Phantom tool injected on the Anthropic route"
             print("PASS: Anthropic list-form tool results compressed, read_memory excluded, no phantom tool", flush=True)
+
+            # Coder hides MCP tools until the agent searches for them, so a request can
+            # hold markers without declaring the retrieval tool. Headroom must still
+            # compress, and must not declare a tool that Coder does not know.
+            body = without_retrieve_tool(payload("execute", original))
+            forwarded = post(body)
+            assert re.search(r"<<ccr:|hash=", forwarded["input"][-1]["output"]), "Responses output not compressed"
+            assert forwarded.get("tools", []) == body["tools"], "Phantom tool injected on the Responses route"
+            body = without_retrieve_tool(anthropic_payload("execute", original))
+            forwarded = post(body, "/v1/messages", anthropic_headers)
+            sent_text = json.dumps(forwarded["messages"][-1]["content"])
+            marker = re.search(r"<<ccr:([a-f0-9]+)", sent_text)
+            assert marker, "Anthropic output not compressed"
+            assert [tool["name"] for tool in forwarded["tools"]] == ["execute"], \
+                "Phantom tool injected on the Anthropic route"
+            print("PASS: output still compressed, and no tool added, while Coder defers its retrieval tool", flush=True)
+
+            # Claude can search the web and retrieve in one reply. If Headroom answers the
+            # retrieval itself, it returns only the continuation: a search result without
+            # its search call. Coder then refuses to continue the chat.
+            search_id = "srvtoolu_test"
+            search_call = {"type": "server_tool_use", "id": search_id, "name": "web_search", "input": {"query": "node"}}
+            search_result = {"type": "web_search_tool_result", "tool_use_id": search_id, "content": [
+                {"type": "web_search_result", "url": "https://example.com", "title": "Node", "encrypted_content": "abc"}]}
+            for tool_name in ("headroom_retrieve", RETRIEVE_TOOL):
+                for request_body in (body, anthropic_payload("execute", original)):
+                    first_reply = [
+                        {"type": "thinking", "thinking": "Search and retrieve.", "signature": "signed"}, search_call,
+                        {"type": "tool_use", "id": "toolu_retrieve", "name": tool_name, "input": {"hash": marker[1]}}]
+                    scripted_replies[:] = [first_reply, [search_result, {"type": "text", "text": "Done."}]]
+                    requests_before = len(captured)
+                    blocks = stream_blocks(request_body, anthropic_headers)
+                    assert [block["type"] for block in blocks] == [block["type"] for block in first_reply], \
+                        (tool_name, blocks)
+                    assert blocks[-1]["name"] == tool_name, blocks
+                    assert len(captured) == requests_before + 1, "Headroom sent its own continuation request"
+            scripted_replies.clear()
+            print("PASS: a web search and a retrieval in one reply reach the client unchanged", flush=True)
         finally:
             proxy.terminate()
             proxy.wait(timeout=15)
