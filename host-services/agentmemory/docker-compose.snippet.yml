@@ -77,12 +77,10 @@ services:
 
       # LLM provider routing.
       # Agentmemory's internal LLM calls flow through the existing
-      # Headroom (compression) -> OmniRoute (routing) gateway, root-mounted
-      # on llm.tapiavala.com. Same LLM_GATEWAY_API_KEY chatd uses, so no
-      # new secret to provision. Anthropic SDK posts to
-      # ${ANTHROPIC_BASE_URL}/v1/messages; Headroom is the first hop and
-      # inherits the same compression / metering / fallback policy as
-      # user-facing traffic.
+      # OmniRoute gateway on llm.tapiavala.com. Same LLM_GATEWAY_API_KEY
+      # chatd uses, so no new secret to provision. Anthropic SDK posts to
+      # ${ANTHROPIC_BASE_URL}/v1/messages and gets the same metering /
+      # fallback policy as user-facing traffic.
       #
       # Model: meridian/claude-haiku-4-5 — OmniRoute resolves the alias
       # to its meridian provider (Claude Code SDK, Pro/Max OAuth-backed).

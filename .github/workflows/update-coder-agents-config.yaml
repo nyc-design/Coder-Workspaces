@@ -69,7 +69,6 @@ jobs:
             LLM_GATEWAY_API_KEY:coder-nt/LLM_GATEWAY_API_KEY
             CONTEXT7_API_KEY:coder-nt/CONTEXT7_API_KEY
             GH_PAT_FOR_MCP:coder-nt/GH_PAT_FOR_MCP
-            HEADROOM_MCP_SECRET:coder-nt/HEADROOM_MCP_SECRET
             OMNIROUTE_MCP_API_KEY:coder-nt/OMNIROUTE_MCP_API_KEY
             MACDEV_MCP_URL:coder-nt/MACDEV_MCP_URL
             XCODEBUILDMCP_API_KEY:coder-nt/XCODEBUILDMCP_API_KEY

@@ -15,7 +15,7 @@ Meridian is **internal-only** in our stack. Only OmniRoute reaches it —
 no Traefik labels, no public URL. Public traffic flows:
 
 ```
-client → headroom → omniroute → meridian → api.anthropic.com
+client → omniroute → meridian → api.anthropic.com
 ```
 
 OmniRoute registers meridian as `anthropic-compatible-cc-meridian`
@@ -100,7 +100,7 @@ Mismatch shows up immediately as 401 in OmniRoute logs.
 ## Passthrough mode
 
 `MERIDIAN_PASSTHROUGH=1` is set so tool_use blocks flow back to the caller
-(through OmniRoute, then Headroom, then to the originating workspace)
+(through OmniRoute, then to the originating workspace)
 instead of being executed inside the container. Do not unset — internal
 execution would run tools against the meridian container's filesystem,
 not the calling workspace.

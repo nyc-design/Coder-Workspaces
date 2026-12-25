@@ -105,39 +105,6 @@ mcp_servers:
     allow_in_plan_mode: false
     forward_coder_headers: false
 
-  # Trusted clients share authenticated public retrieval access.
-  # force_on makes retrieval available wherever proxy compression is in use.
-  # Slug "mcp" makes chatd name the tool mcp__headroom__headroom_retrieve, a name
-  # that Headroom recognises as a retrieval tool and that the agent prompt uses.
-  - slug: mcp
-    display_name: Headroom
-    description: Recover original tool output from Headroom compression references.
-    icon_url: https://cdn.jsdelivr.net/gh/chopratejas/headroom@3fc26bae0e49a135eb09870c383af44c6caeba4f/docs/public/assets/headroom-logomark.svg
-    transport: streamable_http
-    url: https://llm.tapiavala.com/mcp
-    auth_type: custom_headers
-    custom_headers:
-      Authorization: Bearer ${HEADROOM_MCP_SECRET}
-    enabled: true
-    availability: force_on
-    allow_in_plan_mode: true
-    forward_coder_headers: false
-
-  # Retired slug for the same Headroom bridge. The sync never deletes MCP
-  # servers, so this entry stays only to disable the old registration.
-  - slug: headroom
-    display_name: Headroom (retired)
-    description: Replaced by the "mcp" entry above.
-    transport: streamable_http
-    url: https://llm.tapiavala.com/mcp
-    auth_type: custom_headers
-    custom_headers:
-      Authorization: Bearer ${HEADROOM_MCP_SECRET}
-    enabled: false
-    availability: default_off
-    allow_in_plan_mode: false
-    forward_coder_headers: false
-
   # Official CodePen MCP. API keys only reach Pens in the key owner's account,
   # so reference Pens are forked first. Opt-in per chat; workspaces use `cdpn`.
   - slug: codepen

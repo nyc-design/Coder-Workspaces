@@ -14,9 +14,9 @@ whatever was only said in the conversation. A handoff writes that down first.
 
 - **The user asks.** Do it right away, even in the middle of a task.
 - **At a natural checkpoint, on your own initiative**, when the chat is long.
-  The chat is long when it has many tool calls (roughly 150 or more), when it
-  has already been compacted, or when earlier turns now show as `<<ccr:...>>`
-  markers. A natural checkpoint is a point with no work half done, such as:
+  The chat is long when it has many tool calls (roughly 150 or more) or when
+  it has already been compacted. A natural checkpoint is a point with no work
+  half done, such as:
   - a task or pull request finished, pushed and checked;
   - waiting on the user, a review, CI or a deploy;
   - the next step is a different task or a different repository.

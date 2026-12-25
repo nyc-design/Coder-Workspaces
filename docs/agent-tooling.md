@@ -152,48 +152,20 @@ See "Skill levels" in `coder-agents-config/README.md`.
 The central prompts are intentionally minimal and split by scope, like the
 resources they refer to: `deployment-system-prompt.txt` (deployment) holds only general
 behaviour, `organization-system-prompt.txt` holds the pointers to those skills,
-the project memory note and the Headroom retrieval note. They stack on top of (a) Coder's built-in default prompt and (b) the
+the project memory note and the chat handoff note. They stack on top of (a) Coder's built-in default prompt and (b) the
 per-workspace `~/.coder/AGENTS.md` injected by the workspace agent.
 
 **OpenAI sidecar base URL gotcha:** Coder's OpenAI provider path handling comes
 from `fantasy/providers/openai`, which treats a custom base URL as the full API
-root and appends `/responses` directly. Headroom is root-mounted on
+root and appends `/responses` directly. OmniRoute answers on
 `llm.tapiavala.com`, so the public provider base URLs are
 `https://llm.tapiavala.com` for Anthropic/Google and `https://llm.tapiavala.com/v1`
 for OpenAI (the `/v1` is required because Coder's OpenAI provider appends
 `/responses` directly to the configured base).
 
-## Headroom retrieval for native Coder Agents
-
-`host-services/headroom/docker-compose.snippet.yml` runs one derived image,
-`ghcr.io/nyc-design/headroom:latest`, matching agentmemory's packaging pattern.
-It extends the last upstream image (0.27.0) and installs the pinned PyPI release
-(`HEADROOM_VERSION`, bumped daily by `check-upstream-releases.yaml`). The Dockerfile
-edits one line, so that Headroom neither adds its own retrieve tool nor answers
-retrievals; the [Headroom README](../host-services/headroom/README.md) explains why. A Python entrypoint supervises the proxy and the MCP
-SDK 2.x HTTP retrieval adapter;
-either child exiting stops the container, shutdown signals stop both process
-groups, and the healthcheck probes both listeners.
-
-Central MCP uses `https://llm.tapiavala.com/mcp`, slug `mcp`, and
-`availability: force_on`; chatd exposes `mcp__headroom__headroom_retrieve`, a
-name Headroom recognises as a retrieval tool. The adapter
-retrieves through `http://127.0.0.1:8787/v1/retrieve`, sharing the proxy CCR store.
-MCP requires `HEADROOM_MCP_SECRET` bearer authentication, with fail-closed startup
-and constant-time comparison. Central config fetches that secret from GCP.
-Explicit-priority Traefik routing sends `/mcp` to 8788, uses a model API allowlist (including `/p/<name>` aliases) on 8787, and
-sends all unmatched public paths to a 404 deny backend. Public dashboard and
-operational endpoints are intentionally unavailable; LLM authentication is unchanged. Localhost REST retrieval and internal healthchecks still work.
-All external clients share trusted retrieval access; provision the secret before
-deploying, as documented in the Headroom README.
-Native delegation, read (`read_memory`, `read_skill`, `read_skill_file`) and
-retrieval results are excluded from compression, and document compaction is disabled.
-
-`build-headroom.yaml` runs native AMD64/ARM64 regression and lifecycle tests.
-PRs and feature-branch manual dispatches do not publish. Main-branch runs publish
-GHCR images; weekly rebuilds refresh the base image and pin publication to the
-tested base digest. See `host-services/headroom/README.md` for migration steps,
-cache persistence, test commands, and deployment validation limits.
+Requests are not compressed on the way. The Headroom compression proxy and its
+retrieval MCP tool were removed on 2026-12-25; "No compression layer" in
+[host-services/README.md](../host-services/README.md) gives the measurement.
 
 ## Base agent tools and diagram skills
 

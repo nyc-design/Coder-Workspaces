@@ -28,7 +28,7 @@ cliproxy is **internal-only** in our stack. Only OmniRoute reaches it —
 no Traefik labels, no public URL. Public traffic flows:
 
 ```
-client → headroom → omniroute → cliproxy → chatgpt.com / generativelanguage.googleapis.com / api.anthropic.com
+client → omniroute → cliproxy → chatgpt.com / generativelanguage.googleapis.com / api.anthropic.com
 ```
 
 OmniRoute registers cliproxy in three ways:

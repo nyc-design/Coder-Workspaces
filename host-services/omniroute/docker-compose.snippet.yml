@@ -2,12 +2,12 @@
 #
 # OmniRoute (https://github.com/diegosouzapw/OmniRoute) — multi-provider
 # AI gateway. In our topology it is the SINGLE provider router for every
-# protocol shape; Headroom forwards all compressed traffic here, and
-# OmniRoute dispatches to meridian, cliproxy, Kiro, or any direct-key
-# provider depending on the requested model.
+# protocol shape; clients reach it at llm.tapiavala.com, and OmniRoute
+# dispatches to meridian, cliproxy, Kiro, or any direct-key provider
+# depending on the requested model.
 #
 # Topology:
-#   headroom → omniroute :20128
+#   client → Traefik (llm.tapiavala.com) → omniroute :20128
 #                  ├─→ meridian :3456                 (claude-* primary / Claude Code SDK)
 #                  ├─→ cliproxy :8317  /v1/messages    (claude-* fallback / Claude Code OAuth)
 #                  ├─→ cliproxy :8317  /v1/responses   (gpt-* / Codex subscription)
@@ -24,10 +24,10 @@
 #   - OAuth providers we don't use here (Claude/Codex/Gemini direct) are
 #     redundant — those quotas are reached through cliproxy / meridian
 #
-# Compression: keep the dashboard compression toggle OFF. Headroom is the
-# single compression layer for the stack — OmniRoute's RTK+Caveman
-# pipeline duplicates Headroom's work and corrupts Anthropic prompt-cache
-# markers (verified in OmniRoute open-sse/services/compression/cachingAware.ts).
+# Compression: keep the dashboard compression toggle OFF. Nothing in the
+# stack compresses requests — OmniRoute's RTK+Caveman pipeline corrupts
+# Anthropic prompt-cache markers (verified in OmniRoute
+# open-sse/services/compression/cachingAware.ts).
 #
 # OmniRoute is SQLite-only (no Postgres adapter). DATA_DIR=/app/data
 # inside the container; the host bind mount preserves it across image
@@ -46,6 +46,7 @@
 #                            meridian service; configure on the meridian
 #                            provider entry in the OmniRoute dashboard.
 #
+# LLM clients: https://llm.tapiavala.com/v1... — key-protected inference API only
 # Public URL: https://omniroute.tapiavala.com/ — key-protected API + MCP only
 # Dashboard:  https://omniroute-admin.tapiavala.com/ — tailnet only (DNS A
 #             record → the VM's Tailscale IP)
@@ -60,8 +61,8 @@ services:
     # checkpoint cleanly before shutdown.
     stop_grace_period: 40s
     # Four times the default weight (1024), so OmniRoute's short JSON bursts on
-    # large requests get a core first when Headroom's compression saturates the
-    # VM. The weight only matters while the CPUs are contended.
+    # large requests get a core first when other containers saturate the VM.
+    # The weight only matters while the CPUs are contended.
     cpu_shares: 4096
     environment:
       # ── Network / public URL ───────────────────────────────────────────
@@ -135,6 +136,12 @@ services:
       - "traefik.http.routers.omniroute-api.entrypoints=websecure"
       - "traefik.http.routers.omniroute-api.tls.certresolver=le"
       - "traefik.http.routers.omniroute-api.service=omniroute"
+      # The address every LLM client is configured with. Only the inference
+      # API (/v1 and /v1beta) is routed; other paths get a Traefik 404.
+      - "traefik.http.routers.omniroute-llm.rule=Host(`llm.tapiavala.com`) && PathPrefix(`/v1`)"
+      - "traefik.http.routers.omniroute-llm.entrypoints=websecure"
+      - "traefik.http.routers.omniroute-llm.tls.certresolver=le"
+      - "traefik.http.routers.omniroute-llm.service=omniroute"
       # Dashboard: DNS points at the Tailscale IP, and the allowlist rejects
       # anything not from the tailnet.
       - "traefik.http.routers.omniroute.rule=Host(`omniroute-admin.tapiavala.com`)"

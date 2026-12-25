@@ -45,7 +45,7 @@ providers:
     enabled: true
 
   # Canonical OpenAI Responses-API entrypoint. Codex models use `/v1/responses`
-  # end-to-end through Headroom and OmniRoute.
+  # end-to-end through OmniRoute.
   - name: openai
     type: openai
     display_name: ChatGPT Subscription (OmniRoute)

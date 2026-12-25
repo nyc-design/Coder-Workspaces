@@ -52,7 +52,6 @@ host-services/             # docker-compose snippets that run on the host VM
 ├── agentmemory/           # Persistent memory backend (built image, GHCR)
 ├── cliproxy/              # Claude Code + Codex + Gemini OAuth proxy (built image, GHCR)
 ├── codexbar/              # CodexBar `serve` usage dashboard for Codex/Claude/Alibaba (built image, GHCR)
-├── headroom/              # Upstream compression proxy + authenticated HTTP retrieval MCP (built image, GHCR)
 ├── meridian/              # Claude Pro/Max subscription proxy (compose-only)
 └── omniroute/             # Multi-provider AI gateway incl. Kiro (compose-only)
 

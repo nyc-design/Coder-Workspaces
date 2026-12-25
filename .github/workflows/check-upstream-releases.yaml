@@ -25,7 +25,6 @@ jobs:
 
           UPDATED_CLIPROXY=false
           UPDATED_AGENTMEMORY=false
-          UPDATED_HEADROOM=false
 
           CLIPROXY_LATEST=$(curl -fsSL \
             -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
@@ -54,33 +53,20 @@ jobs:
             UPDATED_AGENTMEMORY=true
           fi
 
-          # Upstream stopped publishing Headroom images after 0.27.0; PyPI is the release feed.
-          HEADROOM_LATEST=$(curl -fsSL "https://pypi.org/pypi/headroom-ai/json" | jq -r '.info.version')
-          HEADROOM_CURRENT=$(grep -oP '(?<=ARG HEADROOM_VERSION=)\S+' host-services/headroom/Dockerfile)
-          echo "headroom current: ${HEADROOM_CURRENT} latest: ${HEADROOM_LATEST}"
-
-          if [ "${HEADROOM_CURRENT}" != "${HEADROOM_LATEST}" ]; then
-            sed -i "s|^ARG HEADROOM_VERSION=.*|ARG HEADROOM_VERSION=${HEADROOM_LATEST}|" \
-              host-services/headroom/Dockerfile
-            UPDATED_HEADROOM=true
-          fi
-
           echo "updated_cliproxy=${UPDATED_CLIPROXY}" >> "$GITHUB_OUTPUT"
           echo "updated_agentmemory=${UPDATED_AGENTMEMORY}" >> "$GITHUB_OUTPUT"
           echo "cliproxy_latest=${CLIPROXY_LATEST}" >> "$GITHUB_OUTPUT"
           echo "agentmemory_latest=${AGENTMEMORY_TAG_LATEST}" >> "$GITHUB_OUTPUT"
-          echo "updated_headroom=${UPDATED_HEADROOM}" >> "$GITHUB_OUTPUT"
-          echo "headroom_latest=${HEADROOM_LATEST}" >> "$GITHUB_OUTPUT"
 
       - name: Commit version bumps
-        if: steps.bump.outputs.updated_cliproxy == 'true' || steps.bump.outputs.updated_agentmemory == 'true' || steps.bump.outputs.updated_headroom == 'true'
+        if: steps.bump.outputs.updated_cliproxy == 'true' || steps.bump.outputs.updated_agentmemory == 'true'
         run: |
           set -euo pipefail
 
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          git add host-services/cliproxy/Dockerfile host-services/agentmemory/Dockerfile host-services/headroom/Dockerfile
+          git add host-services/cliproxy/Dockerfile host-services/agentmemory/Dockerfile
 
           parts=()
           if [ "${{ steps.bump.outputs.updated_cliproxy }}" = "true" ]; then
@@ -88,10 +74,6 @@ jobs:
           fi
           if [ "${{ steps.bump.outputs.updated_agentmemory }}" = "true" ]; then
             parts+=("agentmemory to ${{ steps.bump.outputs.agentmemory_latest }}")
-          fi
-
-          if [ "${{ steps.bump.outputs.updated_headroom }}" = "true" ]; then
-            parts+=("headroom to ${{ steps.bump.outputs.headroom_latest }}")
           fi
 
           message="chore(host-services): bump upstream releases"
@@ -113,9 +95,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run build-agentmemory.yaml --ref main
-
-      - name: Trigger headroom image rebuild
-        if: steps.bump.outputs.updated_headroom == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run build-headroom.yaml --ref main
