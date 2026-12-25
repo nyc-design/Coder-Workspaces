@@ -68,7 +68,7 @@
     "todoforge.tree.groupBy": "tag",
     "todoforge.scanning.mode": "currentFile"
   },
-  "_comment_keybindings": "Written to code-server's User/keybindings.json only when that file does not exist yet, like .user. Code Feedback's default for Add Note, Cmd+Option+N, is taken by Safari, so it moves to Cmd+Shift+W. Go to Symbol in Workspace (default Cmd+T, a new tab in the browser) also gets Cmd+Shift+J.",
+  "_comment_keybindings": "Refreshed in code-server's User/keybindings.json at every start. The first group is for a Mac. The second group, with !isMac, has the same commands for Windows and Linux, where cmd means the Windows key. The computer running the browser decides which group applies. Code Feedback's default for Add Note is taken by Safari on a Mac (Cmd+Option+N) and by other extensions elsewhere (Ctrl+Alt+N), so it moves. Go to Symbol in Workspace gets a key because its default opens a new browser tab. docs/extensions.md says why some letters differ.",
   "keybindings": [
     {"key": "cmd+shift+w", "command": "codeFeedback.addNote", "when": "editorTextFocus"},
     {"key": "cmd+alt+n", "command": "-codeFeedback.addNote", "when": "editorTextFocus"},
@@ -81,6 +81,7 @@
       "args": {
         "commands": [
           "workbench.action.files.saveAll",
+          "git.refresh",
           "git.stageAll",
           "commit-genie.generate",
           "git.commit",
@@ -90,6 +91,29 @@
     },
     {"key": "ctrl+cmd+p", "command": "git.push"},
     {"key": "ctrl+cmd+l", "command": "git.pull"},
-    {"key": "ctrl+cmd+s", "command": "git.sync"}
+    {"key": "ctrl+cmd+s", "command": "git.sync"},
+
+    {"key": "ctrl+alt+w", "command": "codeFeedback.addNote", "when": "!isMac && editorTextFocus"},
+    {"key": "ctrl+alt+n", "command": "-codeFeedback.addNote", "when": "editorTextFocus"},
+    {"key": "ctrl+alt+j", "command": "workbench.action.showAllSymbols", "when": "!isMac"},
+    {"key": "ctrl+alt+enter", "command": "commit-genie.generate", "when": "!isMac && sideBarVisible && activeViewlet == 'workbench.view.scm'"},
+    {
+      "key": "ctrl+shift+enter",
+      "command": "runCommands",
+      "when": "!isMac && sideBarVisible && activeViewlet == 'workbench.view.scm'",
+      "args": {
+        "commands": [
+          "workbench.action.files.saveAll",
+          "git.refresh",
+          "git.stageAll",
+          "commit-genie.generate",
+          "git.commit",
+          "git.sync"
+        ]
+      }
+    },
+    {"key": "ctrl+alt+p", "command": "git.push", "when": "!isMac"},
+    {"key": "ctrl+alt+u", "command": "git.pull", "when": "!isMac"},
+    {"key": "ctrl+alt+x", "command": "git.sync", "when": "!isMac"}
   ]
 }

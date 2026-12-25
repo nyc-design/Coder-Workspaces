@@ -119,16 +119,27 @@ The shortcuts are refreshed at every workspace start, and shortcuts you add your
 kept. To turn one off for good, add an entry with the same key and a minus sign before
 the command, because a deleted default comes back.
 
-| Shortcut | What it does |
-|---|---|
-| Cmd+Alt+Enter | Writes a commit message with Commit Genie |
-| Cmd+Shift+Enter | Saves and stages every file, writes the message, commits and syncs |
-| Ctrl+Cmd+P | Pushes |
-| Ctrl+Cmd+L | Pulls |
-| Ctrl+Cmd+S | Syncs, which pulls and then pushes |
+| Mac | Windows and Linux | What it does |
+|---|---|---|
+| Cmd+Alt+Enter | Ctrl+Alt+Enter | Writes a commit message with Commit Genie |
+| Cmd+Shift+Enter | Ctrl+Shift+Enter | Saves and stages every file, writes the message, commits and syncs |
+| Ctrl+Cmd+P | Ctrl+Alt+P | Pushes |
+| Ctrl+Cmd+L | Ctrl+Alt+U | Pulls |
+| Ctrl+Cmd+S | Ctrl+Alt+X | Syncs, which pulls and then pushes |
+| Cmd+Shift+J | Ctrl+Alt+J | Searches all symbols |
+| Cmd+Shift+W | Ctrl+Alt+W | Adds a Code Feedback note |
 
-Cmd+Shift+Enter stages first because Commit Genie cannot see new files until they are
-staged. When several repositories are open, both message shortcuts write to the first
+The computer running the browser decides which column applies, not the workspace. In a
+manifest, `cmd` means the Windows key outside a Mac, so every shortcut needs a second entry
+with `!isMac` in its `when`. `tests/test-settings-apply.sh` fails when one is missing.
+
+Some letters differ from the Mac ones. Several Linux desktops lock the screen with
+Ctrl+Alt+L, and Background Video uses Ctrl+Alt+S. Chrome and Edge close the window with
+Ctrl+Shift+W and open developer tools with Ctrl+Shift+J.
+
+The commit shortcut refreshes Git before it stages, because VS Code only stages changes it
+has already noticed and could miss an edit made a moment ago. It stages before it writes the
+message, because Commit Genie cannot see new files until they are staged. When several repositories are open, both message shortcuts write to the first
 one, but the button writes to the repository it belongs to.
 
 ## Tab style
