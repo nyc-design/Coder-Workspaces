@@ -66,6 +66,9 @@ PY'
 chk "an ambiguous name is refused with the choices" '! python3 "$tool" place "$T/drawing.excalidraw" "Search field" > /dev/null 2> "$T/error" && grep -q -- "--library" "$T/error"'
 chk "--library chooses between items of the same name" 'python3 "$tool" place "$T/drawing.excalidraw" "Search field" --library lo-fi-wireframing-kit > /dev/null'
 
+python3 "$tool" place "$T/frame.excalidraw" "iPhone 8 frame" --drop-text > /dev/null
+chk "--drop-text leaves out the text of an item" '! grep -q "\"type\": \"text\"" "$T/frame.excalidraw" && grep -q "\"type\": \"rectangle\"" "$T/frame.excalidraw"'
+
 # A version 1 library: a list of element lists, without ids or names.
 echo '{"type":"excalidrawlib","version":1,"library":[[{"type":"ellipse","id":"a","x":0,"y":0,"width":9,"height":9}]]}' > "$T/old-kit.excalidrawlib"
 before="$(count)"

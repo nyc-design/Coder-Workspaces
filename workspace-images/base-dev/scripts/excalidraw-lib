@@ -219,6 +219,8 @@ def command_place(arguments: argparse.Namespace) -> None:
         json.loads(drawing.read_text()) if drawing.exists() else {"type": "excalidraw", "version": 2, "elements": []}
     )
     copies = copy_elements(item["elements"], arguments.x, arguments.y, scale)
+    if arguments.drop_text:
+        copies = [copy for copy in copies if copy["type"] != "text"]
     scene["elements"] = scene.get("elements", []) + copies
     drawing.write_text(json.dumps(scene, indent=1))
     placed = {
@@ -329,6 +331,7 @@ def main() -> None:
     place.add_argument("--y", type=float, default=0, help="top edge of the item in the drawing")
     place.add_argument("--width", type=float, help="scale the item to this width")
     place.add_argument("--height", type=float, help="scale the item to this height, when --width is not given")
+    place.add_argument("--drop-text", action="store_true", help="leave out the item's text, such as a frame's name")
     place.set_defaults(run=command_place)
 
     sheet = commands.add_parser("sheet", help="draw the items side by side with their names, to look at them")
