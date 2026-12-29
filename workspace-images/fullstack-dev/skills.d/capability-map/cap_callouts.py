@@ -10,6 +10,9 @@ of a CAP line's text such as `rename a save slot`, or `unmapped` for every line 
 endpoint. This script keeps the first line and replaces the lines under it with the matching CAP lines of the
 note, so a callout is never numbered and never typed twice. Everything else in the drawing is left as it is.
 
+A text element whose first line starts with `COMMENT:` is a review comment the user left in the editor. The
+script prints every such comment, so whoever runs it sees them, and leaves the element as it is.
+
 The script exits with status 1 when a CAP line of a page is in no callout, when a callout matches no CAP line,
 when a page has no drawing, and with `--check` when a callout's text is out of date.
 """
@@ -29,6 +32,7 @@ ENDPOINT_LABEL = re.compile(r"^#.+: ([A-Z]+ /\S*)$")
 ENDPOINT_KEY = re.compile(r"^[A-Z]+ /")
 WIREFRAME_LINK = re.compile(r"^Wireframe: \[[^\]]*\]\(([^)]+)\)")
 CALLOUT_KEY = re.compile(r"^CAP: *(.+)$")
+COMMENT = re.compile(r"^comments?:", re.IGNORECASE)
 WRAP_AT = 64
 
 
@@ -37,9 +41,7 @@ class Capability:
     """One CAP line of the note."""
 
     text: str
-    endpoints: list[
-        str
-    ]  # such as ["GET /library"]; empty for a line without an endpoint
+    endpoints: list[str]  # such as ["GET /library"]; empty for a line without an endpoint
     shown: bool = False
 
 
@@ -48,9 +50,7 @@ class Page:
     """One consumer of the note, which is one page or modal of the web app."""
 
     name: str
-    drawing: (
-        Path | None
-    )  # the file its "Wireframe:" line links to, or None without such a line
+    drawing: Path | None  # the file its "Wireframe:" line links to, or None without such a line
     capabilities: list[Capability]
 
 
@@ -66,11 +66,7 @@ def read_pages(note: Path) -> list[Page]:
             pages[-1].drawing = (note.parent / link.group(1)).resolve()
         elif pages and (cap := CAP_LINE.match(line)):
             labels = [label.strip() for label in cap.group(1).split(",")][1:]
-            endpoints = [
-                found.group(1)
-                for label in labels
-                if (found := ENDPOINT_LABEL.match(label))
-            ]
+            endpoints = [found.group(1) for label in labels if (found := ENDPOINT_LABEL.match(label))]
             pages[-1].capabilities.append(Capability(cap.group(2).strip(), endpoints))
     return [page for page in pages if page.capabilities]
 
@@ -79,24 +75,12 @@ def matching(page: Page, key: str) -> list[Capability]:
     """Return the capabilities of `page` that the callout key `key` selects."""
     key, _, only = (part.strip() for part in key.partition("|"))
     if key.lower() == "unmapped":
-        found = [
-            capability for capability in page.capabilities if not capability.endpoints
-        ]
+        found = [capability for capability in page.capabilities if not capability.endpoints]
     elif ENDPOINT_KEY.match(key):
-        found = [
-            capability
-            for capability in page.capabilities
-            if key in capability.endpoints
-        ]
+        found = [capability for capability in page.capabilities if key in capability.endpoints]
     else:
-        found = [
-            capability
-            for capability in page.capabilities
-            if key.lower() in capability.text.lower()
-        ]
-    return [
-        capability for capability in found if only.lower() in capability.text.lower()
-    ]
+        found = [capability for capability in page.capabilities if key.lower() in capability.text.lower()]
+    return [capability for capability in found if only.lower() in capability.text.lower()]
 
 
 def callout_text(first_line: str, capabilities: list[Capability]) -> str:
@@ -122,9 +106,7 @@ def measure(texts: list[dict]) -> list[dict]:
     skeletons = [{"type": "text", "x": 0, "y": 0} | text for text in texts]
     with tempfile.TemporaryDirectory() as folder:
         source, target = Path(folder, "in.json"), Path(folder, "out.excalidraw")
-        source.write_text(
-            json.dumps({"type": "excalidraw", "version": 2, "elements": skeletons})
-        )
+        source.write_text(json.dumps({"type": "excalidraw", "version": 2, "elements": skeletons}))
         subprocess.run(
             ["excalidraw", "render", str(source), "--out", str(target)],
             check=True,
@@ -148,18 +130,16 @@ def update_drawing(page: Page, note: Path, check_only: bool) -> list[str]:
     problems, changed = [], []
     for element in scene["elements"]:
         first_line = (element.get("text") or "").split("\n")[0].strip()
-        key = (
-            CALLOUT_KEY.match(first_line)
-            if element["type"] == "text" and not element.get("isDeleted")
-            else None
-        )
+        if element["type"] != "text" or element.get("isDeleted"):
+            continue
+        if COMMENT.match(first_line):
+            print(f"comment in {page.drawing.name}: " + " ".join(element["text"].split()))
+        key = CALLOUT_KEY.match(first_line)
         if not key:
             continue
         capabilities = matching(page, key.group(1))
         if not capabilities:
-            problems.append(
-                where + f'the callout "{first_line}" matches no CAP line of this page'
-            )
+            problems.append(where + f'the callout "{first_line}" matches no CAP line of this page')
             continue
         for capability in capabilities:
             capability.shown = True
@@ -173,9 +153,7 @@ def update_drawing(page: Page, note: Path, check_only: bool) -> list[str]:
         if not capability.shown
     ]
     if changed and check_only:
-        problems.append(
-            where + f"{len(changed)} callouts of {page.drawing.name} are out of date"
-        )
+        problems.append(where + f"{len(changed)} callouts of {page.drawing.name} are out of date")
     elif changed:
         sizes = measure(
             [
@@ -201,9 +179,7 @@ def main() -> None:
         raise SystemExit("usage: cap_callouts.py [--check] <capability note>")
     note = Path(arguments[0]).resolve()
     problems = [
-        problem
-        for page in read_pages(note)
-        for problem in update_drawing(page, note, "--check" in sys.argv[1:])
+        problem for page in read_pages(note) for problem in update_drawing(page, note, "--check" in sys.argv[1:])
     ]
     print("\n".join(problems) if problems else "every CAP line is in a callout")
     sys.exit(1 if problems else 0)

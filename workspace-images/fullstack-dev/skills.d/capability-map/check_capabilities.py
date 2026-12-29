@@ -39,28 +39,19 @@ def check(path: Path) -> list[str]:
         cap = CAP_LINE.match(line)
         if not cap:
             problems.append(
-                where
-                + "TodoForge cannot parse this CAP line (checkbox, parentheses or over 200 characters)"
+                where + "TodoForge cannot parse this CAP line (checkbox, parentheses or over 200 characters)"
             )
             continue
         if SUBTAG.search(cap.group(2)):
-            problems.append(
-                where
-                + "the task text has an @word, which TodoForge takes as the subtag"
-            )
+            problems.append(where + "the task text has an @word, which TodoForge takes as the subtag")
         labels = [item.strip() for item in cap.group(1).split(",")][1:]
-        endpoints = [
-            found for label in labels if (found := ENDPOINT_LABEL.match(label))
-        ]
+        endpoints = [found for label in labels if (found := ENDPOINT_LABEL.match(label))]
         if has_endpoints_section and not endpoints and "#unmapped" not in labels:
-            problems.append(
-                where + "the line has neither an endpoint label nor #unmapped"
-            )
+            problems.append(where + "the line has neither an endpoint label nor #unmapped")
         used.update(f"{found.group(1)}: {found.group(2)}" for found in endpoints)
     if declared:
         problems += [
-            f"{path}: endpoint label not listed under # Endpoints: {label}"
-            for label in sorted(used - declared)
+            f"{path}: endpoint label not listed under # Endpoints: {label}" for label in sorted(used - declared)
         ]
         problems += [
             f"{path}: endpoint listed under # Endpoints but used by no CAP line: {label}"

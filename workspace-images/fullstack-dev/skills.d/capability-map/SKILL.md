@@ -63,7 +63,13 @@ Then run `python3 <this skill's folder>/cap_callouts.py <note>`. It writes the m
 
 Never type a capability's text into a drawing and never number capabilities, because both go out of date when a line is added, removed or moved. After the note changes, run `cap_callouts.py` again. It changes only the callouts, so what you or the user drew or commented in the editor stays. `--check` reports out-of-date callouts without writing.
 
-Look at every drawing before showing it. Render it with `excalidraw render <file>.excalidraw --out <file>.png`, serve the folder with `python3 -m http.server`, and take a screenshot of the PNG with the Playwright MCP. Then run `excalidraw check <file>.excalidraw` on each drawing, one file per command. If the user has commented on a drawing, read the file again before you change it, and answer the comment in the note or the drawing.
+Look at every drawing before showing it. Render it with `excalidraw render <file>.excalidraw --out <file>.png`, serve the folder with `python3 -m http.server`, and take a screenshot of the PNG with the Playwright MCP. Then run `excalidraw check <file>.excalidraw` on each drawing, one file per command.
+
+### Comments from the user
+
+The user reviews a drawing in the Excalidraw editor and leaves a comment as a text box beside the thing it is about, with `COMMENT:` as its first word. `cap_callouts.py` prints every comment of every drawing each time it runs, so run it and read its output before you change a drawing or the note.
+
+Handle a comment where it belongs: a missing or wrong capability is changed in the note, and a layout problem is changed in the drawing. Then delete the comment's text box, and tell the user what you changed for each comment. Leave a comment in place when you have a question about it, and ask the question.
 
 ## Group capabilities into routes and endpoints
 
