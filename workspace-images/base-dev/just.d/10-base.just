@@ -2,6 +2,21 @@
 # Recipe names must be unique across all just.d fragments, because just
 # rejects duplicates. Every public recipe runs in the caller's directory.
 
+# Open the workspace guide in the editor, or print it outside an editor terminal
+[group('help')]
+guide:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    guide="$HOME/WORKSPACE-GUIDE.md"
+    # Editor terminals set VSCODE_IPC_HOOK_CLI. Without it, code-server would start a second server.
+    if [[ -z "${VSCODE_IPC_HOOK_CLI:-}" ]]; then
+        cat "$guide"
+    elif command -v code > /dev/null; then
+        code "$guide"
+    else
+        code-server "$guide"
+    fi
+
 # Stage everything, commit with the message and push
 [group('git'), no-cd, positional-arguments]
 push +message:
