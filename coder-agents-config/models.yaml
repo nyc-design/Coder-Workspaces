@@ -23,7 +23,7 @@
 #
 # context_limit values are the live `context_length` reported by OmniRoute.
 # compression_threshold is a percentage of context; Alibaba targets ~200k tokens,
-# capped at 90% for smaller windows. Fable and Opus target ~250k tokens and
+# capped at 90% for smaller windows. Claude models target ~300k tokens and
 # GPT-6.3 Astra ~220k. Other providers retain their existing settings.
 
 models:
@@ -35,7 +35,7 @@ models:
     enabled: true
     is_default: true
     context_limit: 1000000
-    compression_threshold: 25
+    compression_threshold: 30
     model_config:
       reasoning_effort:
         default: high
@@ -56,7 +56,7 @@ models:
     enabled: true
     is_default: false
     context_limit: 1000000
-    compression_threshold: 25
+    compression_threshold: 30
     model_config:
       reasoning_effort:
         default: high
@@ -121,7 +121,7 @@ models:
     enabled: true
     is_default: false
     context_limit: 1000000
-    compression_threshold: 25
+    compression_threshold: 30
     model_config:
       reasoning_effort:
         default: high
@@ -142,7 +142,7 @@ models:
     enabled: true
     is_default: false
     context_limit: 1000000
-    compression_threshold: 25
+    compression_threshold: 30
     model_config:
       reasoning_effort:
         default: high
