@@ -10,6 +10,9 @@ of a CAP line's text such as `rename a save slot`, or `unmapped` for every line 
 endpoint. This script keeps the first line and replaces the lines under it with the matching CAP lines of the
 note, so a callout is never numbered and never typed twice. Everything else in the drawing is left as it is.
 
+A text element whose first line starts with `COMMENT:` is a review comment the user left in the editor. The
+script prints every such comment, so whoever runs it sees them, and leaves the element as it is.
+
 The script exits with status 1 when a CAP line of a page is in no callout, when a callout matches no CAP line,
 when a page has no drawing, and with `--check` when a callout's text is out of date.
 """
@@ -29,6 +32,7 @@ ENDPOINT_LABEL = re.compile(r"^#.+: ([A-Z]+ /\S*)$")
 ENDPOINT_KEY = re.compile(r"^[A-Z]+ /")
 WIREFRAME_LINK = re.compile(r"^Wireframe: \[[^\]]*\]\(([^)]+)\)")
 CALLOUT_KEY = re.compile(r"^CAP: *(.+)$")
+COMMENT = re.compile(r"^comments?:", re.IGNORECASE)
 WRAP_AT = 64
 
 
@@ -126,7 +130,11 @@ def update_drawing(page: Page, note: Path, check_only: bool) -> list[str]:
     problems, changed = [], []
     for element in scene["elements"]:
         first_line = (element.get("text") or "").split("\n")[0].strip()
-        key = CALLOUT_KEY.match(first_line) if element["type"] == "text" and not element.get("isDeleted") else None
+        if element["type"] != "text" or element.get("isDeleted"):
+            continue
+        if COMMENT.match(first_line):
+            print(f"comment in {page.drawing.name}: " + " ".join(element["text"].split()))
+        key = CALLOUT_KEY.match(first_line)
         if not key:
             continue
         capabilities = matching(page, key.group(1))
