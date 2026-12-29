@@ -1,11 +1,11 @@
 ---
 name: endpoint-scaffold
-description: Turn the endpoint lists of the capability notes into code that can be reviewed but does nothing yet. The database models come first, then the request and response contracts, then one route file per route with a stub function per endpoint that answers 501. Use in a full-stack project after the capabilities are grouped into endpoints, when the user asks to scaffold routes, endpoints, models or contracts, and when an endpoint list changes.
+description: Turn the endpoint lists of the capability notes into code that can be reviewed but does nothing yet. The database models come first, then the request and response contracts, then one route file per route with a stub function per endpoint that answers 501. Use in a full-stack project after the capabilities are grouped into endpoints and the LikeC4 model is set up, when the user asks to scaffold routes, endpoints, models or contracts, and when an endpoint list changes.
 ---
 
 # Scaffold models, contracts and route files
 
-The input is each service's capability note with its `# Endpoints` section (see `capability-map`). The output is every route file, with one stub per endpoint, and the models and contracts those stubs name. Nothing is implemented in this step, so the user can review names, fields and shapes cheaply.
+The input is each service's capability note with its `# Endpoints` section (see `capability-map`) and the LikeC4 model built from the notes (see `likec4-modeling`). If `.likec4/` has no element for the service's routes and endpoints yet, do that step first. The output is every route file, with one stub per endpoint, and the models and contracts those stubs name. Nothing is implemented in this step, so the user can review names, fields and shapes cheaply.
 
 Work on one service at a time and in this order, because each part names the part before it. Show the user the models before the contracts, and the contracts before the route files.
 
@@ -16,7 +16,7 @@ The object labels of the CAP lines, such as `#SaveSlot`, are the model class nam
 - Write the models as Pydantic classes in `app/models/database_models.py`, or the project's place for them. A service owns the models it stores; a label that belongs to another service's data is not a model here.
 - Take the fields from what the capabilities read and change. Give every field a type and a short description, and write in the class docstring what one document stands for and what identifies it.
 - When a label was a proposed name, settle the name now and change the label in every note that uses it, then rerun `check_capabilities.py`.
-- If the project has a LikeC4 model, add the collections there too (see `likec4-modeling`).
+- Every model has a `collection` element in the LikeC4 model, and the reverse. When you settle or change a name here, or find a model the LikeC4 model lacks, change the LikeC4 model in the same commit.
 
 ## 2. Contracts
 
@@ -41,7 +41,7 @@ async def create_save_slot(
     raise HTTPException(status_code=501, detail="Not implemented")
 ```
 
-- The function name is a verb and the object, and the same name appears in the stage marker. The method and path are exactly those of the endpoint list.
+- The function name is the identifier of the endpoint's element in the LikeC4 model, a verb and the object, and the same name appears in the stage marker. The method and path are exactly those of the endpoint list.
 - Write no step comments and no helper functions yet. The `implementation-outline` skill adds those per endpoint, and moves the marker from `STUB` to `OUTLINED`, `IMPLEMENTED` and `REVIEWED`.
 - Add one test per route that asserts every endpoint is registered and answers 501, so a missing or misspelled path fails.
 
@@ -50,6 +50,6 @@ async def create_save_slot(
 1. Run the service's tests and linters.
 2. Compare the routes of the running app with the note. Every `METHOD /path` of the `# Endpoints` section must exist in the app's OpenAPI document, and the app must have no other path except the health check.
 3. If clients or frontend types are generated from OpenAPI, regenerate them (`openapi-typescript` for the frontend).
-4. If the project has a LikeC4 model, add the routes and endpoints as elements, with the function name as the endpoint's identifier.
+4. Run `likec4 validate --json .likec4`, and check that every stub's function name is an `endpoint` identifier of the model and every model class is a `collection`.
 
-When an endpoint list changes later, change the note first, then the models, contracts and stubs in the same order. Remove the stub of a removed endpoint in the same change. The next step is one task per endpoint on the board (`endpoint-backlog`).
+When an endpoint list changes later, change the note first, then the LikeC4 model, then the models, contracts and stubs in the same order. Remove the stub of a removed endpoint in the same change. The next step is one task per endpoint on the board (`endpoint-backlog`).

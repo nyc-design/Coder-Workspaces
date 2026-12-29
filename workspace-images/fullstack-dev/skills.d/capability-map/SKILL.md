@@ -94,4 +94,6 @@ Run `python3 <this skill's folder>/check_capabilities.py <notes>`. It reports a 
 
 ## Keep it current
 
-When a capability or endpoint changes later, change the note first, then rerun `check_capabilities.py` and `cap_callouts.py`, and redraw the screens the change affects, and only then the route files and tasks that follow from the note (see `endpoint-scaffold` and `endpoint-backlog`). Record the CAP format and the two check commands in the project's `AGENTS.md` in one or two lines.
+When a capability or endpoint changes later, change the note first, then rerun `check_capabilities.py` and `cap_callouts.py`, and redraw the screens the change affects. Only then change what follows from the note, in this order: the LikeC4 model (`likec4-modeling`), the route files (`endpoint-scaffold`) and the tasks (`endpoint-backlog`). Record the CAP format and the two check commands in the project's `AGENTS.md` in one or two lines.
+
+Once the user has agreed the routes and endpoints of every service, the next step is setting up the LikeC4 model from the notes and the flow diagrams (see "First model of a full-stack project" in `likec4-modeling`).
