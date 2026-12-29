@@ -15,7 +15,7 @@ A full-stack project is designed from the user's descriptions down to endpoints 
 | 2 | List the services. The user writes the list, or you propose one. | `docs/services.md`: file tree and status table | `service-scaffold` |
 | 3 | Scaffold the services folder. | Every service starts, answers a health check and has one test; no routes | `service-scaffold` |
 | 4 | Draw the major user flows as simple sequence diagrams. | `docs/user-flows/<flow>.md`, one Mermaid diagram each | `user-flow-diagrams` |
-| 5 | List capabilities per consumer, draw wireframes with the capabilities as callouts, then group the capabilities into routes and endpoints. | One capability note per service with CAP lines and an `# Endpoints` section; `.excalidraw/` drawings generated from the notes | `capability-map` |
+| 5 | List capabilities per consumer, draw wireframes with the capabilities as callouts, then group the capabilities into routes and endpoints. | One capability note per service with CAP lines and an `# Endpoints` section; `.excalidraw/` drawings whose callouts are filled from the notes | `capability-map` |
 | 6 | Scaffold database models, then contracts, then route files with one stub per endpoint. | Models, contracts and `# STUB:` functions that answer 501 | `endpoint-scaffold` |
 | 7 | Put the endpoints on the board. | One Backlog.md task per endpoint, labelled by service and route, with a milestone per stage | `endpoint-backlog`, on top of `backlog-md` |
 | 8 | Outline, implement and review each endpoint. | Markers move from `STUB` to `OUTLINED`, `IMPLEMENTED` and `REVIEWED` | `implementation-outline` |
@@ -40,9 +40,9 @@ Tell the user which step you found and why, before starting work on it. Services
 
 - **Each step feeds the next, not the reverse.** Capabilities come from the descriptions and flows, and endpoints come from capabilities. Do not derive capabilities from route files or pull requests that already exist; use those only to check that nothing was forgotten.
 - **Show the user each artifact before deriving the next from it.** The steps are cheap to review on purpose. A changed capability costs one line now and several files after step 6.
-- **A change enters at the earliest artifact it affects** and is carried forward from there. For example, a new action on a page is added to the capability note, then the wireframe is regenerated, then the endpoint list, the stub, the contract and the task follow. Do not restart the workflow for a small change, and do not patch only the last artifact.
+- **A change enters at the earliest artifact it affects** and is carried forward from there. For example, a new action on a page is added to the capability note, then drawn on the wireframe, then the endpoint list, the stub, the contract and the task follow. Do not restart the workflow for a small change, and do not patch only the last artifact.
 - **The web app calls one service, the backend for frontend, whose routes follow the pages and their actions.** Internal services follow their resources. Never copy the internal routes into the backend for frontend.
-- **Generated artifacts are regenerated, never edited by hand.** That applies to the wireframes, to clients and to frontend types.
+- **Generated text is regenerated, never edited by hand.** That applies to the callouts of the wireframes, to clients and to frontend types.
 - **Record the project's choices in its `AGENTS.md`** in a line or two each: where the service list, the flows and the capability notes are, and the commands that check them.
 
 A project that is not full-stack, such as one service or a command-line tool, does not need this workflow. Use the phases of the base prompt there.

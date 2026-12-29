@@ -1,6 +1,6 @@
 ---
 name: capability-map
-description: List what each consumer needs from each service as CAP lines, draw mobile wireframes of the web app's pages and modals with those lines as callouts, then group the lines into routes and endpoints. Use in the design phase of a full-stack project, after the user flows exist and before route files are scaffolded, and when the user asks for capabilities, CAP lines, a task note per service, wireframes linked to capabilities, or for endpoints to be grouped or regrouped.
+description: List what each consumer needs from each service as CAP lines, draw wireframes of the web app's pages and modals from the shared Excalidraw library with those lines as callouts, then group the lines into routes and endpoints. Use in the design phase of a full-stack project, after the user flows exist and before route files are scaffolded, and when the user asks for capabilities, CAP lines, a task note per service, wireframes linked to capabilities, or for endpoints to be grouped or regrouped.
 ---
 
 # Capability map
@@ -12,7 +12,7 @@ Work in this order, and show the user each result before the next step:
 1. Write the capabilities of every service, per consumer.
 2. Draw the wireframes of the web app's pages and modals from the capabilities of the service the web app calls.
 3. Group the capabilities into routes and endpoints.
-4. Regenerate the wireframes, so their callouts show the endpoints.
+4. Refresh the wireframes' callouts, so they show the endpoints.
 
 ## One capability note per service
 
@@ -46,16 +46,24 @@ TodoForge lists these lines in the editor. It reads the consumer as the owner an
 
 ## Wireframes
 
-The wireframes show the user where each capability appears in the app, so that a missing or misplaced capability is visible. Draw mobile screens unless the user asks for desktop.
+The wireframes show the user where each capability appears in the app, so that a missing or misplaced capability is visible. You design every screen yourself, from the user's descriptions and the page's capabilities; no tool lays a page out for you. Draw mobile screens unless the user asks for desktop, and ask the user for the app's navigation tabs if no document names them.
 
-Copy `wireframe_kit.py` and `example_pages.py` from this skill's folder into the project's `.excalidraw/` folder, and rename the second to `pages.py`. In `pages.py`, set the note's path, the output folder and the app's bottom tabs in `setup`, then write one function per page or modal of the note. The docstrings in `wireframe_kit.py` describe the widgets. Ask the user for the app's tabs if no document names them; do not take them from an old drawing.
+Draw one `.excalidraw` file per page or modal, in `.excalidraw/mobile/` or `.excalidraw/desktop/`, with one device frame per state of the page that matters, such as the list and the list in selection mode.
 
-- A callout names its capabilities by part of their text, such as `Calls("list and search games")`, or by endpoint once they have one, such as `Calls("DELETE /library/{game_id}")`. Never number capabilities, because numbers change whenever a line is added, removed or moved.
-- Run `python3 .excalidraw/pages.py` to write the drawings. The kit reads the capability text from the note, so the drawings are regenerated after the note changes and are never edited by hand. `python3 .excalidraw/pages.py --check` reports drawings that no longer match the note.
-- The kit stops with a message when a capability of a page is on no screen, when a callout matches no capability, and when the note has a page without a drawing. Fix the pages file or the note; do not remove the capability to make the message go away.
-- Under each page's heading in the note, add a link to its drawing: `Wireframe: [library-page.excalidraw](<relative path>)`. The drawing's callouts link back to the note.
-- Look at every drawing before showing it. Render it with `excalidraw render <file>.excalidraw --out <file>.png`, serve the folder with `python3 -m http.server`, and take a screenshot of the PNG with the Playwright MCP. Then run `excalidraw check <file>.excalidraw` on each drawing, one file per command.
-- If the user has commented on or edited the drawings, read their changes and carry them into the note or the pages file before regenerating, because regenerating overwrites the drawings.
+- **Use the shared library for frames and components.** `excalidraw-lib list --search <word>` finds an item, `excalidraw-lib sheet --out /tmp/items.png` draws the items with their names so you can look at them, and `excalidraw-lib place <drawing> "<name>" --x <x> --y <y> --width <w>` copies one into the drawing. `--drop-text` leaves out an item's sample text, such as the name written inside a device frame. The library has device and desktop frames, form controls, lists, charts, dashboard charts, maps, media players and icons, and the user sees the same library in the editor.
+- **Draw the rest as element skeletons** (rectangles with a label, text, arrows) with `excalidraw render <skeletons>.json --out <drawing>.excalidraw`, as the base prompt describes. Write the skeletons first and place library items into the resulting file afterwards, because `excalidraw render` writes a whole file.
+- **Add one callout beside each element that serves a capability.** A callout is a text element whose only line is `CAP: <key>`, placed outside the device frame, with an arrow to the element. The key is one of:
+  - an endpoint, `CAP: GET /library`, for every capability of the page with that endpoint;
+  - an endpoint and part of the text, `CAP: GET /save-slots/{slot_id} | versions`, when several elements share one endpoint;
+  - part of a capability's text, `CAP: rename a save slot`, which also works before endpoints exist;
+  - `CAP: unmapped`, for every capability of the page without an endpoint.
+- **Link the drawing from the note.** Under the page's `## <consumer>` heading, add the line `Wireframe: [library-page.excalidraw](<path relative to the note>)`.
+
+Then run `python3 <this skill's folder>/cap_callouts.py <note>`. It writes the matching CAP lines of the note under each callout's key and links the callout to the note. It reports a capability of a page that no callout shows, a callout that matches nothing, and a page without a drawing. Fix the drawing or the note; do not remove a capability to make a message go away.
+
+Never type a capability's text into a drawing and never number capabilities, because both go out of date when a line is added, removed or moved. After the note changes, run `cap_callouts.py` again. It changes only the callouts, so what you or the user drew or commented in the editor stays. `--check` reports out-of-date callouts without writing.
+
+Look at every drawing before showing it. Render it with `excalidraw render <file>.excalidraw --out <file>.png`, serve the folder with `python3 -m http.server`, and take a screenshot of the PNG with the Playwright MCP. Then run `excalidraw check <file>.excalidraw` on each drawing, one file per command. If the user has commented on a drawing, read the file again before you change it, and answer the comment in the note or the drawing.
 
 ## Group capabilities into routes and endpoints
 
@@ -76,8 +84,8 @@ Then write the result into the note. Put the lines under `### <Route> Route` hea
 - [ ] DELETE /library/{game_id}
 ```
 
-Run `python3 <this skill's folder>/check_capabilities.py <notes>`. It reports a line TodoForge cannot parse, an endpoint label the list does not have, and a listed endpoint no capability uses. Regenerate the wireframes afterwards, and change text callouts to endpoint callouts where that reads better.
+Run `python3 <this skill's folder>/check_capabilities.py <notes>`. It reports a line TodoForge cannot parse, an endpoint label the list does not have, and a listed endpoint no capability uses. Then run `cap_callouts.py` again, so the callouts show the endpoints, and change a text key to an endpoint key where that reads better.
 
 ## Keep it current
 
-When a capability or endpoint changes later, change the note first, then rerun `check_capabilities.py` and the wireframes, and only then the route files and tasks that follow from the note (see `endpoint-scaffold` and `endpoint-backlog`). Record the format and the generator command in the project's `AGENTS.md` in one or two lines.
+When a capability or endpoint changes later, change the note first, then rerun `check_capabilities.py` and `cap_callouts.py`, and redraw the screens the change affects, and only then the route files and tasks that follow from the note (see `endpoint-scaffold` and `endpoint-backlog`). Record the CAP format and the two check commands in the project's `AGENTS.md` in one or two lines.
