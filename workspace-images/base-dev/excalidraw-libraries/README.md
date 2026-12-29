@@ -1,8 +1,8 @@
 # Shipped Excalidraw libraries
 
-These files are the starting set of the shared Excalidraw library. The image copies them to `/usr/local/share/workspace-excalidraw-libraries`, and `excalidraw-lib seed` adds their items to `~/.excalidraw/library.excalidrawlib` at workspace start. See "Excalidraw library" in `docs/image-notes.md`.
+These files are the starting set of the shared Excalidraw library. The image copies them to `/usr/local/share/workspace-excalidraw-libraries`, and `15-excalidraw-library.sh` adds their items to `~/.excalidraw/library.excalidrawlib` at workspace start. See "Excalidraw library" in `docs/image-notes.md`.
 
-Every file comes from [excalidraw-libraries](https://github.com/excalidraw/excalidraw-libraries), which is MIT licensed, and keeps the name of its upstream file. An item must have a name, because agents choose items by name. Upstream files in the old version 1 format have no names, so their items were named here after looking at them with `excalidraw-lib sheet`.
+Every file comes from [excalidraw-libraries](https://github.com/excalidraw/excalidraw-libraries), which is MIT licensed, and keeps the name of its upstream file. An item must have a name, because agents choose items by name. Upstream files in the old version 1 format have no names, so their items were named here after rendering and looking at them.
 
 | File | Upstream | Items | Author |
 |---|---|---|---|
@@ -25,4 +25,4 @@ Every file comes from [excalidraw-libraries](https://github.com/excalidraw/excal
 
 `dashboard-charts` leaves out the three map items and the credit item of the upstream file, because the maps alone are over 3 MB.
 
-To add a library to the starting set, import the upstream file with `excalidraw-lib import <owner>/<name>` in a workspace and name its items. Then save those items here as one version 2 file, and add a row above. To change only your own library, use the editor's library panel or `excalidraw-lib`, and leave these files alone.
+To add a library to the starting set, import the upstream file in a workspace and name its items, as the `excalidraw-library` skill describes. Then save those items here as one version 2 file, and add a row above. To change only your own library, use the editor's Library panel or the skill's commands, and leave these files alone.
