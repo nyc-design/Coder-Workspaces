@@ -191,6 +191,8 @@ read-only credential dirs; `usage.tapiavala.com` is the "AI Usage" workspace app
 (`workspace-apps` `ai_usage_url`), replacing the per-vendor usage links.
 The in-workspace `codexbar` CLI is available for deliberate usage checks using existing credentials, with the host's provider config (`CODEXBAR_CONFIG`); the `subscription-usage` skill tells agents when and how to check. The host service is installed independently.
 
+The fullstack-dev image adds the skills of the full-stack design workflow (`workspace-images/fullstack-dev/skills.d/`), and its prompt extension points to the first of them. `fullstack-workflow` gives the order of the steps and how to find the step a project is at. `service-scaffold` writes the service list and scaffolds the services folder. `user-flow-diagrams` draws one Mermaid sequence diagram per major user flow. `capability-map` lists capabilities per consumer as TodoForge `CAP` lines, has the agent draw wireframes from the shared Excalidraw library (base `excalidraw-library` skill), fills their callouts from those lines and checks that every line is drawn (`cap_callouts.py`), then groups the lines into routes and endpoints and checks the result (`check_capabilities.py`). `endpoint-scaffold` writes database models, then contracts, then one stub per endpoint. `endpoint-backlog` adds one Backlog.md task per endpoint on top of the base `backlog-md` skill. The base `implementation-outline` skill then takes each endpoint to finished code.
+
 Repo instruction files: `AGENTS.md` is canonical (short, links to detailed docs);
 the base prompt tells agents never to create a separate `CLAUDE.md`. In this repo
 `CLAUDE.md` is a symlink to `AGENTS.md`, and the detail lives in `docs/`.
