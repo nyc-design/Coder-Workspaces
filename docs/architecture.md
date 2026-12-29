@@ -145,11 +145,10 @@ workspace is on an envbuilder template version.
 - Configurations only apply to new shell sessions (not current init context)
 - Changes to `.bashrc` require `exec bash` or workspace restart to see effects
 - `just -g justfile-template <filename>` downloads a selected shared Just template from `shared-assets/justfile-templates/` into the current directory (no filename lists them)
-- `just -g excalidraw-template <filename>` manually syncs a selected shared Excalidraw library file from `shared-assets/excalidraw/` to `/home/coder/.excalidraw/library.excalidrawlib`
+- The shared Excalidraw library is `/home/coder/.excalidraw/library.excalidrawlib`; see "Excalidraw library" in `docs/image-notes.md`
 - Project `.devcontainer/devcontainer.json` customizations are applied by `28-project-customizations.sh`: `customizations.vscode.settings` deep-merges over base/image machine settings for code-server and VS Code Web; project extensions and recommendations still install into the shared OpenVSX cache. User settings remain untouched.
 - The `neils-themes` extension (source in `extensions/nyc-design.neils-themes/`) contributes `Lunar Dark` and `Solarized Moon`
 - `Solarized Moon` intentionally no longer overrides the integrated terminal ANSI palette, so Starship and other shell prompts that use ANSI named colors keep their own prompt styling
-- Workspace creation no longer force-syncs Excalidraw library content from this repo; users opt in by running `just -g excalidraw-template`
 
 ## Environment Variables
 

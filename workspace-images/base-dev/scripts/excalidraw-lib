@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""List, place and manage the items of the shared Excalidraw library.
+
+The shared library is one file, ~/.excalidraw/library.excalidrawlib, which is mounted from the host into every
+workspace. The Excalidraw editor loads the same file, because the machine setting `excalidraw.workspaceLibraryPath`
+names it, so an item added or removed in the editor's library panel is added or removed here too.
+
+`excalidraw-lib list` prints the items, `place` copies one item into a drawing, and `sheet` draws every item
+with its name so an agent can look at them. `import`, `rename` and `remove` change the library, and `seed` adds
+the libraries that the image ships. Run `excalidraw-lib <command> --help` for the arguments of one command.
+"""
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import random
+import re
+import signal
+import string
+import subprocess
+import sys
+import tempfile
+import urllib.request
+from pathlib import Path
+
+LIBRARY = Path(os.environ.get("EXCALIDRAW_LIBRARY") or Path.home() / ".excalidraw/library.excalidrawlib")
+SEED_DIR = Path(os.environ.get("EXCALIDRAW_SEED_DIR") or "/usr/local/share/workspace-excalidraw-libraries")
+# The ids of every shipped item that `seed` has added once. An item the user deleted is not added again.
+SEEDED_IDS = LIBRARY.with_name("seeded-item-ids.json")
+UPSTREAM = "https://raw.githubusercontent.com/excalidraw/excalidraw-libraries/main/libraries/"
+# The single library this repository shipped before the libraries were split. `seed` replaces a shared file
+# that is still byte-identical to it, because 127 of its 242 items have no name.
+REPLACED_LIBRARY_SHA256 = "5459d3bfd56c408dcb16586dbc45ff3a5747480b3a4b77fa59397d996bb13cc7"
+SHEET_CELL, SHEET_ITEM, SHEET_COLUMNS = 260, 200, 6
+
+
+def fail(message: str):
+    """Print `message` and exit with status 1."""
+    raise SystemExit(f"excalidraw-lib: {message}")
+
+
+def items_of(path: Path) -> list[dict]:
+    """Return the items of the library file `path`, each with `id`, `name` and `elements`.
+
+    A version 1 library is a list of element lists without ids or names. Its items get an id made from the
+    file name and the item's position, and an empty name.
+    """
+    data = json.loads(path.read_text())
+    items = data.get("libraryItems") or data.get("library") or []
+    result = []
+    for position, item in enumerate(items, start=1):
+        if isinstance(item, list):
+            item = {"id": f"{path.stem}-{position}", "status": "published", "elements": item}
+        result.append(item | {"name": (item.get("name") or "").strip()})
+    return result
+
+
+def read_library() -> list[dict]:
+    """Return the items of the shared library, or an empty list when the file does not exist."""
+    return items_of(LIBRARY) if LIBRARY.exists() else []
+
+
+def write_library(items: list[dict]) -> None:
+    """Replace the shared library with `items`. The file is written beside the library and then renamed over it."""
+    LIBRARY.parent.mkdir(parents=True, exist_ok=True)
+    document = {"type": "excalidrawlib", "version": 2, "source": "excalidraw-lib", "libraryItems": items}
+    scratch = LIBRARY.with_name(LIBRARY.name + ".tmp")
+    scratch.write_text(json.dumps(document))
+    scratch.replace(LIBRARY)
+
+
+def seed_library_of() -> dict[str, str]:
+    """Return, for each shipped item id, the name of the shipped library file that holds the item."""
+    return {item["id"]: path.stem for path in sorted(SEED_DIR.glob("*.excalidrawlib")) for item in items_of(path)}
+
+
+def find_item(items: list[dict], key: str, library: str | None = None) -> dict:
+    """Return the item whose id or name is `key`, or the only item whose name contains `key`.
+
+    `library` limits the search to the items of one shipped library, such as "forms", for a name that
+    several libraries have. None searches every item.
+    """
+    libraries = seed_library_of()
+    if library:
+        items = [item for item in items if libraries.get(item["id"]) == library]
+    wanted = key.strip().lower()
+    exact = [item for item in items if item["id"] == key or item["name"].lower() == wanted]
+    partial = [item for item in items if wanted in item["name"].lower()]
+    found = exact or partial
+    if not found:
+        fail(f"no library item matches '{key}'; run `excalidraw-lib list --search <word>`")
+    if len(found) > 1:
+        choices = ", ".join(
+            f"{item['name']} in {libraries.get(item['id'], 'added by a user')} (id {item['id']})" for item in found[:12]
+        )
+        fail(f"'{key}' matches {len(found)} items, so pass --library or an id: {choices}")
+    return found[0]
+
+
+def bounds(elements: list[dict]) -> tuple[float, float, float, float]:
+    """Return the left, top, right and bottom of `elements`, ignoring rotation."""
+    left = top = math.inf
+    right = bottom = -math.inf
+    for element in elements:
+        points = element.get("points") or [[0, 0], [element.get("width", 0), element.get("height", 0)]]
+        for point in points:
+            left, right = min(left, element["x"] + point[0]), max(right, element["x"] + point[0])
+            top, bottom = min(top, element["y"] + point[1]), max(bottom, element["y"] + point[1])
+    return left, top, right, bottom
+
+
+def new_id() -> str:
+    return "".join(random.choices(string.ascii_letters + string.digits, k=20))
+
+
+def copy_elements(elements: list[dict], x: float, y: float, scale: float) -> list[dict]:
+    """Return copies of `elements` with their top left corner at `x`, `y`, sized by `scale`, in one new group.
+
+    Every id is replaced, and the references between the elements (groups, a text inside a shape, an arrow
+    bound to a shape) are rewritten to the new ids, so the same item can be placed any number of times.
+    """
+    left, top, _, _ = bounds(elements)
+    renamed: dict[str, str] = {}
+
+    def renamed_id(old: str | None) -> str | None:
+        return None if old is None else renamed.setdefault(old, new_id())
+
+    group = new_id()
+    copies = []
+    for element in elements:
+        if element.get("isDeleted"):
+            continue
+        copy = json.loads(json.dumps(element))
+        copy["id"] = renamed_id(element["id"])
+        copy["x"] = x + (element["x"] - left) * scale
+        copy["y"] = y + (element["y"] - top) * scale
+        for size in ("width", "height", "fontSize"):
+            if size in copy:
+                copy[size] = copy[size] * scale
+        if copy.get("points"):
+            copy["points"] = [[value * scale for value in point] for point in copy["points"]]
+        copy["groupIds"] = [renamed_id(old) for old in element.get("groupIds") or []] + [group]
+        for reference in ("containerId", "frameId"):
+            if copy.get(reference):
+                copy[reference] = renamed_id(copy[reference])
+        for bound in copy.get("boundElements") or []:
+            bound["id"] = renamed_id(bound["id"])
+        for binding in ("startBinding", "endBinding"):
+            if copy.get(binding):
+                copy[binding]["elementId"] = renamed_id(copy[binding]["elementId"])
+        # Excalidraw gives every element a fresh order key when the file is opened without one.
+        copy.pop("index", None)
+        copies.append(copy)
+    return copies
+
+
+def run_excalidraw(*arguments: str) -> None:
+    """Run the `excalidraw` command line with `arguments`, and stop with its error when it fails."""
+    try:
+        result = subprocess.run(["excalidraw", *arguments], check=False, capture_output=True, text=True)
+    except FileNotFoundError:
+        fail("this command needs the `excalidraw` command line, which the vite-dev and fullstack-dev images have")
+    if result.returncode:
+        fail(f"excalidraw {arguments[0]} failed: {result.stderr.strip() or result.stdout.strip()}")
+
+
+def measured(skeletons: list[dict]) -> list[dict]:
+    """Return `skeletons` as full Excalidraw elements, in the same order.
+
+    A skeleton is a short element such as `{"type": "text", "x": 0, "y": 0, "text": "Save"}`. The `excalidraw`
+    command line measures its text and fills in the other fields. A skeleton must not carry an `id`, because
+    the command line leaves an element with an id as it is.
+    """
+    if not skeletons:
+        return []
+    with tempfile.TemporaryDirectory() as folder:
+        source, target = Path(folder, "in.json"), Path(folder, "out.excalidraw")
+        source.write_text(json.dumps({"type": "excalidraw", "version": 2, "elements": skeletons}))
+        run_excalidraw("render", str(source), "--out", str(target))
+        return json.loads(target.read_text())["elements"]
+
+
+def command_list(arguments: argparse.Namespace) -> None:
+    libraries = seed_library_of()
+    rows = []
+    for item in read_library():
+        if arguments.search and arguments.search.lower() not in item["name"].lower():
+            continue
+        left, top, right, bottom = bounds(item["elements"])
+        rows.append(
+            {
+                "name": item["name"] or "(no name)",
+                "id": item["id"],
+                "width": round(right - left),
+                "height": round(bottom - top),
+                "library": libraries.get(item["id"], "added by a user"),
+            }
+        )
+    if arguments.json:
+        print(json.dumps(rows, indent=1))
+        return
+    for row in sorted(rows, key=lambda row: (row["library"], row["name"].lower())):
+        print(f"{row['library']}\t{row['name']}\t{row['width']}x{row['height']}\t{row['id']}")
+    print(f"{len(rows)} items in {LIBRARY}", file=sys.stderr)
+
+
+def command_place(arguments: argparse.Namespace) -> None:
+    item = find_item(read_library(), arguments.item, arguments.library)
+    left, top, right, bottom = bounds(item["elements"])
+    scale = 1.0
+    if arguments.width:
+        scale = arguments.width / (right - left)
+    elif arguments.height:
+        scale = arguments.height / (bottom - top)
+    drawing = Path(arguments.drawing)
+    scene = (
+        json.loads(drawing.read_text()) if drawing.exists() else {"type": "excalidraw", "version": 2, "elements": []}
+    )
+    copies = copy_elements(item["elements"], arguments.x, arguments.y, scale)
+    scene["elements"] = scene.get("elements", []) + copies
+    drawing.write_text(json.dumps(scene, indent=1))
+    placed = {
+        "item": item["name"],
+        "x": arguments.x,
+        "y": arguments.y,
+        "width": round((right - left) * scale, 1),
+        "height": round((bottom - top) * scale, 1),
+        "group": copies[0]["groupIds"][-1] if copies else None,
+    }
+    print(json.dumps(placed))
+
+
+def command_sheet(arguments: argparse.Namespace) -> None:
+    items = [item for item in read_library() if (arguments.search or "").lower() in item["name"].lower()]
+    if arguments.library:
+        libraries = seed_library_of()
+        items = [item for item in items if libraries.get(item["id"]) == arguments.library]
+    if not items:
+        fail("no library item matches")
+    elements, labels = [], []
+    for position, item in enumerate(items):
+        cell_x = (position % SHEET_COLUMNS) * SHEET_CELL
+        cell_y = (position // SHEET_COLUMNS) * (SHEET_CELL + 30)
+        left, top, right, bottom = bounds(item["elements"])
+        scale = min(1.0, SHEET_ITEM / max(right - left, bottom - top, 1))
+        elements += copy_elements(item["elements"], cell_x, cell_y, scale)
+        label = {"type": "text", "x": cell_x, "y": cell_y + SHEET_ITEM + 8, "fontSize": 14, "strokeColor": "#1971c2"}
+        labels.append(label | {"text": (item["name"] or f"(no name) {item['id']}")[:34]})
+    scene = {"type": "excalidraw", "version": 2, "elements": elements + measured(labels)}
+    target = Path(arguments.out)
+    if target.suffix == ".excalidraw":
+        target.write_text(json.dumps(scene))
+    else:
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder, "sheet.excalidraw")
+            source.write_text(json.dumps(scene))
+            run_excalidraw("render", str(source), "--out", str(target))
+    print(f"drew {len(items)} items to {target}")
+
+
+def command_import(arguments: argparse.Namespace) -> None:
+    source = arguments.source
+    if re.fullmatch(r"[\w.-]+/[\w.-]+", source):
+        source = UPSTREAM + source + ("" if source.endswith(".excalidrawlib") else ".excalidrawlib")
+    with tempfile.TemporaryDirectory() as folder:
+        local = Path(source)
+        if "://" in source:
+            local = Path(folder, source.rsplit("/", 1)[-1])
+            urllib.request.urlretrieve(source, local)
+        incoming = items_of(local)
+    items = read_library()
+    present = {item["id"] for item in items}
+    added = [item for item in incoming if item["id"] not in present]
+    write_library(items + added)
+    unnamed = sum(1 for item in added if not item["name"])
+    print(f"added {len(added)} of {len(incoming)} items; {unnamed} have no name")
+    if unnamed:
+        print("Look at them with `excalidraw-lib sheet`, then name each with `excalidraw-lib rename <id> <name>`.")
+
+
+def command_rename(arguments: argparse.Namespace) -> None:
+    items = read_library()
+    find_item(items, arguments.item)["name"] = arguments.name
+    write_library(items)
+
+
+def command_remove(arguments: argparse.Namespace) -> None:
+    items = read_library()
+    removed = find_item(items, arguments.item)
+    write_library([item for item in items if item is not removed])
+    print(f"removed {removed['name'] or removed['id']}")
+
+
+def command_seed(_: argparse.Namespace) -> None:
+    shipped = [item for path in sorted(SEED_DIR.glob("*.excalidrawlib")) for item in items_of(path)]
+    if not shipped:
+        print(f"no shipped libraries in {SEED_DIR}")
+        return
+    items = read_library()
+    if LIBRARY.exists() and hashlib.sha256(LIBRARY.read_bytes()).hexdigest() == REPLACED_LIBRARY_SHA256:
+        items = []
+    offered = set(json.loads(SEEDED_IDS.read_text())) if SEEDED_IDS.exists() else set()
+    present = {item["id"] for item in items}
+    added = [item for item in shipped if item["id"] not in offered and item["id"] not in present]
+    if added or not LIBRARY.exists() or not items:
+        write_library(items + added)
+    SEEDED_IDS.write_text(json.dumps(sorted(offered | {item["id"] for item in shipped})))
+    print(f"added {len(added)} shipped items to {LIBRARY}")
+
+
+def main() -> None:
+    # Let a reader that stops early, such as `| head`, end the command quietly.
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    parser = argparse.ArgumentParser(prog="excalidraw-lib", description=__doc__.split("\n\n")[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    listing = commands.add_parser("list", help="print every item: library, name, size and id, separated by tabs")
+    listing.add_argument("--search", help="only items whose name contains this text")
+    listing.add_argument("--json", action="store_true", help="print a JSON list instead")
+    listing.set_defaults(run=command_list)
+
+    place = commands.add_parser("place", help="copy one item into a drawing, which is created if it is missing")
+    place.add_argument("drawing", help="the .excalidraw file to add the item to")
+    place.add_argument("item", help="the item's name, part of its name, or its id")
+    place.add_argument("--library", help="only look in this shipped library, as `list` names it")
+    place.add_argument("--x", type=float, default=0, help="left edge of the item in the drawing")
+    place.add_argument("--y", type=float, default=0, help="top edge of the item in the drawing")
+    place.add_argument("--width", type=float, help="scale the item to this width")
+    place.add_argument("--height", type=float, help="scale the item to this height, when --width is not given")
+    place.set_defaults(run=command_place)
+
+    sheet = commands.add_parser("sheet", help="draw the items side by side with their names, to look at them")
+    sheet.add_argument("--out", required=True, help="a .png, .svg or .excalidraw file to write")
+    sheet.add_argument("--search", help="only items whose name contains this text")
+    sheet.add_argument("--library", help="only the items of this shipped library, as `list` names it")
+    sheet.set_defaults(run=command_sheet)
+
+    importing = commands.add_parser("import", help="add the items of another library to the shared library")
+    importing.add_argument("source", help="owner/name on libraries.excalidraw.com, a URL, or a local file")
+    importing.set_defaults(run=command_import)
+
+    rename = commands.add_parser("rename", help="give an item a name")
+    rename.add_argument("item", help="the item's id, name or part of its name")
+    rename.add_argument("name", help="the new name")
+    rename.set_defaults(run=command_rename)
+
+    remove = commands.add_parser("remove", help="delete an item from the shared library")
+    remove.add_argument("item", help="the item's id, name or part of its name")
+    remove.set_defaults(run=command_remove)
+
+    seed = commands.add_parser("seed", help="add the image's shipped items that were never added before")
+    seed.set_defaults(run=command_seed)
+
+    arguments = parser.parse_args()
+    arguments.run(arguments)
+
+
+if __name__ == "__main__":
+    main()

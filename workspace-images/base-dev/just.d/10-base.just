@@ -25,10 +25,6 @@ rebase-onto-main:
 [group('templates'), no-cd]
 justfile-template name="": (_shared-asset "justfile-templates" name "./" + name)
 
-# Install a shared Excalidraw library as ~/.excalidraw/library.excalidrawlib (no name lists them)
-[group('templates'), no-cd]
-excalidraw-template name="": (_shared-asset "excalidraw" name home_directory() / ".excalidraw/library.excalidrawlib")
-
 # Start the LikeC4 dev server on all interfaces
 [group('tools'), no-cd]
 likec4-dev port="4010":

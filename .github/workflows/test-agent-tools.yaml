@@ -37,6 +37,7 @@ jobs:
           bash workspace-images/base-dev/tests/test-init-runner.sh
           bash workspace-images/base-dev/tests/test-global-justfile.sh
           bash workspace-images/base-dev/tests/test-settings-apply.sh
+          bash workspace-images/base-dev/tests/test-excalidraw-lib.sh
       - name: Smoke-test pinned CodexBar release without credentials
         run: bash host-services/codexbar/tests/smoke-release.sh
       - name: Smoke-test native CLI packages without credentials
