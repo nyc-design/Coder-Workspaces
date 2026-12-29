@@ -1,6 +1,6 @@
 ---
 name: likec4-modeling
-description: Author and maintain LikeC4 architecture models — system context, container, component, and dynamic (sequence) views. Invoke when adding/renaming/removing functions, endpoints, or services so the corresponding `.likec4/` files stay in sync with the code, or when authoring a new C4 view from scratch.
+description: Author and maintain LikeC4 architecture models — system context, container, component, and dynamic (sequence) views. Invoke when setting up a project's first model, in a full-stack project from its capability notes and user-flow diagrams, when adding/renaming/removing functions, routes, endpoints, database models, pages or services so the corresponding `.likec4/` files stay in sync with the code, or when authoring a new C4 view from scratch.
 ---
 
 # Authoring & maintaining LikeC4 models
@@ -14,13 +14,19 @@ Read the upstream `likec4-dsl` skill for DSL syntax and references; this skill d
 
 ## When to invoke
 
+- Setting up the first model of a project. For a full-stack project, see
+  "First model of a full-stack project" below.
 - Adding, renaming, or removing a function, endpoint, service, scanner,
-  or router that's represented as an `fn` element.
+  or router that's represented as an `fn` element, or a route, endpoint,
+  page or database model of a full-stack project.
+- Changing what an endpoint or function calls, reads or writes, because
+  that changes a relationship of the model.
 - Authoring a new C4 view (context, container, component, sequence).
 - Reviewing a PR that touches files referenced by `.likec4/` elements.
 
-After any change, run the LikeC4 MCP (or `likec4 validate`) to verify
-the model parses.
+Change the model in the same commit or pull request as the code, so
+the two never disagree on `main`. After any change, run
+`likec4 validate --json .likec4` to verify the model parses.
 
 ## C4 view layers
 
@@ -63,6 +69,74 @@ Use category prefixes so the views dropdown stays organized:
 - `API:`, `Scanner:`, `Service:`, `DB:`, `Client:`, `Ext:`, `WebDAV:`, …
   — component drill-downs
 - `Flow:` — dynamic sequence views
+
+## First model of a full-stack project
+
+In a full-stack project (see the `fullstack-workflow` skill), the model
+is set up once the capability notes have their `# Endpoints` sections
+and the user has agreed the routes, and before any model, contract or
+route file is written. The model is derived from the artifacts that
+already exist, so do not invent structure the notes do not have:
+
+| Artifact | Becomes in `.likec4/` |
+|---|---|
+| Each service of the service list | An `api` element (`webapp` for the web app), in `models/backend/<service>/base.c4` |
+| Each `## <Route> Route` of a note's `# Endpoints` section | A `route` element, one file per route: `models/backend/<service>/api/<route>-route.c4` |
+| Each `METHOD /path` of that route | An `endpoint` element inside the route |
+| Each page or modal the backend for frontend serves | A `page` element inside the web app, in `models/frontend/` |
+| Each distinct object label of the CAP lines, such as `#SaveSlot` | A `collection` element inside the owning service's `database`, in `models/database/` |
+| Each CAP line | A relationship from the consumer to the endpoint the line names, and from the endpoint to the collections the line labels |
+| Each diagram of `docs/user-flows/` | One `dynamic view` with a `Flow:` title, in `views/flows/` |
+
+Keep element kinds in `specs/`, and add one `view of` per service in
+`views/backend/` plus one system view.
+
+An endpoint's identifier is the name its route function will have, a
+verb and the object such as `create_save_slot`. Choose the name here;
+the scaffolding step takes it from the model. Its title is
+`'<Route>: METHOD /path'`:
+
+```
+model {
+    extend Backend.SavesAPI {
+        route SavesRoute {
+            title 'Saves Route'
+            description 'Save slots and their versions.'
+
+            endpoint create_save_slot 'Saves: POST /saves/slots' {
+                -> Database.SavesDatabase.SaveSlots 'inserts the slot'
+            }
+        }
+    }
+}
+```
+
+A relationship starts at the endpoint that makes the call. For
+example, the backend for frontend's `create_slot` endpoint points at
+`Backend.SavesAPI.SavesRoute.create_save_slot`, not at the Saves API as
+a whole. When a note says a consumer uses a capability "through"
+another service, model both hops.
+
+Build each dynamic view from its Mermaid diagram, step for step, but
+with the endpoints in place of the diagram's plain-language arrows. A
+step whose arrow has no endpoint to point at means a capability is
+missing: add it to the note first, then to the model.
+
+Descriptions are single-quoted, so an apostrophe ends the string early
+and the file no longer parses. Write "the slot of the user" or escape
+the apostrophe.
+
+Finish with `likec4 validate --json .likec4`, then compare counts:
+every endpoint of every `# Endpoints` section has one `endpoint`
+element, and every diagram has one `Flow:` view. Show the user the
+system view and one flow before scaffolding code. Record the model's
+location and the validate command in the project's `AGENTS.md`.
+
+After this step the order of a change is: capability note, then the
+model, then models, contracts and route files. Once code exists, a
+change that starts in code (a renamed function, a new helper call, a
+new collection field that changes what an endpoint writes) updates the
+model in the same change.
 
 ## Implementation-outline coupling
 
