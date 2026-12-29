@@ -52,6 +52,7 @@
     "likec4.mcp.enabled": true,
     "markdown.preview.frontMatter": "hide",
     "remote.autoForwardPortsSource": "process",
+    "excalidraw.workspaceLibraryPath": "../../../../../../../../../../home/coder/.excalidraw/library.excalidrawlib",
     "betterWorktrees.worktreePathTemplate": "/workspaces/worktrees/${branch}/${repoName}",
     "todoforge.general.tags": ["BUG", "HACK", "FIXME", "TODO", "XXX", "STUB", "OUTLINED", "IMPLEMENTED", "REVIEWED", "CAP"],
     "todoforge.general.strictTags": ["BUG", "STUB", "OUTLINED", "IMPLEMENTED", "REVIEWED", "CAP"],

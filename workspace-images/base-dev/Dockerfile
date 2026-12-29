@@ -158,5 +158,8 @@ COPY workspace-images/base-dev/continue.d/ /usr/local/share/workspace-continue.d
 
 COPY workspace-images/base-dev/scripts/run-workspace-inits /usr/local/bin/run-workspace-inits
 RUN chmod +x /usr/local/bin/run-workspace-inits
+# The starting set of the shared Excalidraw library, which 15-excalidraw-library.sh
+# adds to ~/.excalidraw/library.excalidrawlib at workspace start.
+COPY workspace-images/base-dev/excalidraw-libraries/ /usr/local/share/workspace-excalidraw-libraries/
 
 USER coder
