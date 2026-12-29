@@ -87,6 +87,12 @@ agent's expected read path so Coder Agents (chatd) and in-workspace CLIs
   editing the Dockerfile first; Docker layer inheritance stacks base →
   language/framework → fullstack by copying into the same `/usr/local/share/workspace-*`
   destinations.
+- An image folder can also have a `guide.md`, a few lines that tell the user, not
+  agents, how to do something in the workspace. `install-workspace-layer` copies it
+  to `/usr/local/share/workspace-guide.d/`, and `16-workspace-guide.sh` joins the
+  files, base first, into `~/WORKSPACE-GUIDE.md` on every start. `just -g guide`
+  opens it, and `workbench.editorAssociations` shows it as a rendered preview. Keep
+  each entry to one line, because the user wants a quick reminder, not documentation.
 - Skill catalogs are unified under one canonical at `~/.agents/skills`. The
   canonical is **ephemeral per workspace** — rebuilt on every start by
   `workspace-images/base-dev/init.d/13-agent-skills.sh` from two image-layer

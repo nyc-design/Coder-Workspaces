@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # install-workspace-layer: base-dev, vite-dev and fullstack-dev stack their files,
 # and mcp.json holds every image's MCP servers, with later images winning on a name.
+# 16-workspace-guide.sh then joins their guide.md files into ~/WORKSPACE-GUIDE.md in the same order.
 set -euo pipefail
 
 readonly repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -35,4 +36,16 @@ jq -e '.mcpServers.extra.command == "extra-mcp" and .mcpServers.playwright.comma
 [ -x "$T/share/workspace-init.d/$(ls "$images/base-dev/init.d" | grep '\.sh$' | head -1)" ] \
   || fail "init scripts are not executable"
 
-echo "PASS: install-workspace-layer stacks folders and merges MCP fragments"
+# guide.md is optional: cpp-dev has none, so installing it adds no part.
+sh "$install" "$images/cpp-dev" 20-cpp
+[ ! -e "$T/share/workspace-guide.d/20-cpp.md" ] || fail "an image without guide.md added a guide part"
+mkdir "$T/home"
+echo "old guide" > "$T/home/WORKSPACE-GUIDE.md"
+HOME="$T/home" WORKSPACE_GUIDE_PARTS_DIR="$T/share/workspace-guide.d" \
+  bash "$images/base-dev/init.d/16-workspace-guide.sh" >/dev/null
+expected_headings="$(cat "$images/base-dev/guide.md" "$images/vite-dev/guide.md" "$images/fullstack-dev/guide.md" | grep '^#')"
+[ "$(grep '^#' "$T/home/WORKSPACE-GUIDE.md")" = "$expected_headings" ] \
+  || fail "guide parts are missing or out of order: $(cat "$T/home/WORKSPACE-GUIDE.md")"
+! grep -q "old guide" "$T/home/WORKSPACE-GUIDE.md" || fail "the old guide was not replaced"
+
+echo "PASS: install-workspace-layer stacks folders, merges MCP fragments and joins the guide"

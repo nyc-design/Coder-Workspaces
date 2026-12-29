@@ -51,6 +51,7 @@
     "commit-genie.model": "cliproxy-claude/claude-haiku-5-5",
     "likec4.mcp.enabled": true,
     "markdown.preview.frontMatter": "hide",
+    "workbench.editorAssociations": { "WORKSPACE-GUIDE.md": "vscode.markdown.preview.editor" },
     "remote.autoForwardPortsSource": "process",
     "excalidraw.workspaceLibraryPath": "../../../../../../../../../../home/coder/.excalidraw/library.excalidrawlib",
     "betterWorktrees.worktreePathTemplate": "/workspaces/worktrees/${branch}/${repoName}",

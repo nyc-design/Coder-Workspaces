@@ -101,6 +101,7 @@ base-dev (core tools, Docker, Git, GCP, AI CLIs)
 | `11-agent-prompts.sh` | Assemble per-image system prompt → write to `~/.coder/AGENTS.md`; symlink `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md` to it; symlink `~/.coder/skills` to `~/.claude/skills` |
 | `13-agent-skills.sh` | Rebuild `~/.agents/skills` from image skills and publish them to each agent |
 | `14-global-justfile.sh` | Write `~/.config/just/justfile` (`just -g`) importing every image's `just.d/*.just` |
+| `16-workspace-guide.sh` | Join every image's `guide.md` into `~/WORKSPACE-GUIDE.md`, the user's short guide (`just -g guide` opens it) |
 | `28-project-customizations.sh` | Layer project devcontainer settings and install project extension recommendations |
 
 ## Workspace container (project-workspace)

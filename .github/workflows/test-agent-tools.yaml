@@ -5,6 +5,7 @@ on:
     paths:
       - 'workspace-images/base-dev/**'
       - 'workspace-images/*/just.d/**'
+      - 'workspace-images/*/guide.md'
       - 'host-services/codexbar/**'
       - '.github/workflows/test-agent-tools.yaml'
   workflow_dispatch:
@@ -36,6 +37,7 @@ jobs:
           bash workspace-images/base-dev/tests/test-extensions-github.sh
           bash workspace-images/base-dev/tests/test-init-runner.sh
           bash workspace-images/base-dev/tests/test-global-justfile.sh
+          bash workspace-images/base-dev/tests/test-install-workspace-layer.sh
           bash workspace-images/base-dev/tests/test-settings-apply.sh
           bash workspace-images/base-dev/tests/test-excalidraw-library.sh
       - name: Smoke-test pinned CodexBar release without credentials

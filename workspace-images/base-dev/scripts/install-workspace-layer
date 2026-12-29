@@ -1,7 +1,8 @@
 #!/bin/sh
 # Usage: install-workspace-layer <image-folder> <prompt-name>
 # Copies an image folder's workspace contributions (init.d, extensions.d, settings.d,
-# skills.d, skills-install.d, just.d, mcp.d and its system prompt) into /usr/local/share.
+# skills.d, skills-install.d, just.d, mcp.d, its system prompt and its optional guide.md)
+# into /usr/local/share.
 # Dockerfiles run it from a bind mount, so each folder adds one image layer instead
 # of eight: sysbox cannot start images with about 70 layers or more.
 set -eu
@@ -19,6 +20,10 @@ mkdir -p "$share_dir/workspace-prompts"
 prompt_file="$image_folder/system_prompt_extension.txt"
 [ -f "$prompt_file" ] || prompt_file="$image_folder/system_prompt.txt"
 cp "$prompt_file" "$share_dir/workspace-prompts/$prompt_name.txt"
+if [ -f "$image_folder/guide.md" ]; then
+  mkdir -p "$share_dir/workspace-guide.d"
+  cp "$image_folder/guide.md" "$share_dir/workspace-guide.d/$prompt_name.md"
+fi
 find "$share_dir/workspace-init.d" -type f -name '*.sh' -exec chmod +x {} +
 
 # Coder Agents reads one MCP file (CODER_AGENT_EXP_MCP_CONFIG_FILES), so every layer

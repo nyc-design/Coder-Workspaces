@@ -25,6 +25,7 @@ This repository builds the Coder workspace images, the workspace templates and t
 ## Rules that are easy to break
 
 - An image folder adds its files through `init.d/`, `extensions.d/`, `settings.d/`, `skills.d/`, `skills-install.d/`, `just.d/`, `mcp.d/` and its system prompt file. Put new files there instead of adding `COPY` lines, because `install-workspace-layer` installs the whole folder as one layer.
+- When a change needs the user to do or remember something in a workspace, such as a shortcut or a keyword to type, add one short line to that image's `guide.md`. `~/WORKSPACE-GUIDE.md` is built from those files.
 - Keep each image under about 60 layers. Sysbox cannot start an image with about 70 or more.
 - Init scripts run in sorted file name order, so the number prefix decides when a script runs. The ranges are in [docs/architecture.md](docs/architecture.md).
 - Image builds must not call `api.github.com` without a token, because runners are rate limited. Resolve versions from a `releases/latest` redirect or `git ls-remote`.

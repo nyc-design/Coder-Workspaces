@@ -33,6 +33,12 @@ chmod +x "$T/bin/uv"
 (cd "$T/repo" && PATH="$T/bin:$PATH" just -g uv-sync) > "$T/uv-call"
 diff -u <(printf '%s\n' "$T/repo" sync --all-packages) "$T/uv-call"
 
+echo "guide text" > "$HOME/WORKSPACE-GUIDE.md"
+printf '#!/bin/sh\necho "opened $1"\n' > "$T/bin/code"
+chmod +x "$T/bin/code"
+printed_guide="$(cd "$T/repo" && env -u VSCODE_IPC_HOOK_CLI PATH="$T/bin:$PATH" just -g guide)"
+opened_guide="$(cd "$T/repo" && VSCODE_IPC_HOOK_CLI=/tmp/editor.sock PATH="$T/bin:$PATH" just -g guide)"
+
 printf 'hand-written:\n    echo mine\n' > "$justfile"
 bash "$INIT" >/dev/null
 
@@ -63,6 +69,8 @@ chk "imports every fragment"           '[ "$import_count" -eq "$(ls "$T"/fragmen
 chk "bare just -g lists recipes"       'grep -q "push +message" <<< "$recipes" && grep -q "pen-template" <<< "$recipes"'
 chk "private helpers stay hidden"      '! grep -Eq "^[[:space:]]+(_shared-asset|default)([[:space:]]|$)" <<< "$recipes"'
 chk "push commits in the caller repo"  '[ "$(git -C "$T/remote.git" log -1 --format=%s main)" = "$message" ]'
+chk "guide prints outside an editor"   '[ "$printed_guide" = "guide text" ]'
+chk "guide opens in the editor"        '[ "$opened_guide" = "opened $HOME/WORKSPACE-GUIDE.md" ]'
 chk "hand-written justfile kept"       'grep -q "hand-written" "$justfile"'
 chk "new shell gets refreshed secrets" '[ "$new_shell" = "1|value-2|token value" ]'
 chk "secrets block written once"       '[ "$(grep -c "GCP Secrets Auto-Generated" "$HOME/.bashrc")" -eq 1 ]'
