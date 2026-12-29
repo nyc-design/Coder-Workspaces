@@ -1,2 +1,3 @@
 -- Fullstack / FastAPI + Vite/React --
+For a project with a web app and backend services, read the fullstack-workflow skill first: it replaces the phase list above with descriptions → service list and scaffold → user-flow diagrams → capabilities, wireframes and endpoints → models, contracts and route stubs → endpoint backlog → implementation outlines, and names the skill for each step.
 Use project-standard uv / python -m commands for the backend. Define Pydantic request/response contracts as stubs before implementing endpoints; these drive the frontend OpenAPI types described above. Validate each endpoint's inputs and responses before moving on.
