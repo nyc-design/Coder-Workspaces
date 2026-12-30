@@ -1,6 +1,6 @@
 ---
 name: capability-map
-description: List what each consumer needs from each service as CAP lines, draw wireframes of the web app's pages and modals from the shared Excalidraw library with those lines as callouts, then group the lines into routes and endpoints. Use in the design phase of a full-stack project, after the user flows exist and before route files are scaffolded, and when the user asks for capabilities, CAP lines, a task note per service, wireframes linked to capabilities, or for endpoints to be grouped or regrouped.
+description: List what each consumer needs from each service as CAP lines, draw wireframes of the web app's pages and modals from the shared Excalidraw library with those lines as callouts, then group the lines into routes and endpoints, and map the third-party APIs and runtime dependencies of each endpoint as DEP lines. Use in the design phase of a full-stack project, after the user flows exist and before route files are scaffolded, and when the user asks for capabilities, CAP lines, a task note per service, wireframes linked to capabilities, third parties or dependencies of a service, or for endpoints to be grouped or regrouped.
 ---
 
 # Capability map
@@ -13,6 +13,9 @@ Work in this order, and show the user each result before the next step:
 2. Draw the wireframes of the web app's pages and modals from the capabilities of the service the web app calls.
 3. Group the capabilities into routes and endpoints.
 4. Refresh the wireframes' callouts, so they show the endpoints.
+5. Map the third-party APIs and runtime dependencies of each endpoint.
+
+Keep this order. Do not group capabilities into endpoints before the wireframes exist, because drawing the screens usually adds, removes or moves capabilities, and the grouping would be redone.
 
 ## One capability note per service
 
@@ -92,8 +95,25 @@ Then write the result into the note. Put the lines under `### <Route> Route` hea
 
 Run `python3 <this skill's folder>/check_capabilities.py <notes>`. It reports a line TodoForge cannot parse, an endpoint label the list does not have, and a listed endpoint no capability uses. Then run `cap_callouts.py` again, so the callouts show the endpoints, and change a text key to an endpoint key where that reads better.
 
+## Third-party APIs and runtime dependencies
+
+A third party is anything the service needs at run time that the project does not own: a web service someone else runs, data the project downloads, or a package or program that runs inside the service. Map them after the endpoints are grouped, because each line names an endpoint. While you write capabilities or draw wireframes, note a third party you notice as a candidate under its heading, and add its lines once the endpoints exist.
+
+When an endpoint needs a third party, write that down in a second note on the service's folder, titled "<Service> third-party services and dependencies". The note has one `## <third party>` heading per third party with a sentence on what it is, and under it one line per endpoint that uses it:
+
+```markdown
+- DEP(<third party>, #<Route>: <METHOD /path>, #<DatabaseModel>, …, #<kind>): <what the third party does for this endpoint>
+```
+
+- The third party is the owner, so the user filters with `owner:"IGDB"`. The endpoint label is written exactly as in the CAP lines, and the endpoint must be in the `# Endpoints` section of the service's capability note.
+- The object labels are the database models the third party's answer fills or changes.
+- The last label is the kind: `#public-api` for a web service someone else runs, `#dataset` for data the project downloads and keeps, and `#library` for a package or program that runs inside the service, such as rclone or FFmpeg.
+- The parsing rules of CAP lines apply. An endpoint that only reads what an earlier call stored gets no line.
+
+Say in the note which choices are proposals, and what has not been checked, such as rate limits and terms of use.
+
 ## Keep it current
 
-When a capability or endpoint changes later, change the note first, then rerun `check_capabilities.py` and `cap_callouts.py`, and redraw the screens the change affects. Only then change what follows from the note, in this order: the LikeC4 model (`likec4-modeling`), the route files (`endpoint-scaffold`) and the tasks (`endpoint-backlog`). Record the CAP format and the two check commands in the project's `AGENTS.md` in one or two lines.
+When a capability or endpoint changes later, change the note first, then rerun `check_capabilities.py` and `cap_callouts.py`, and redraw the screens the change affects. Only then change what follows from the note, in this order: the DEP lines of the third-party note, the LikeC4 model (`likec4-modeling`), the route files (`endpoint-scaffold`) and the tasks (`endpoint-backlog`). Record the CAP format and the two check commands in the project's `AGENTS.md` in one or two lines.
 
-Once the user has agreed the routes and endpoints of every service, the next step is setting up the LikeC4 model from the notes and the flow diagrams (see "First model of a full-stack project" in `likec4-modeling`).
+Once the user has agreed the routes, endpoints and third parties of every service, the next step is setting up the LikeC4 model from the notes and the flow diagrams (see "First model of a full-stack project" in `likec4-modeling`).

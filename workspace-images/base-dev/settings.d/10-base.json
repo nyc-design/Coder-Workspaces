@@ -55,8 +55,8 @@
     "remote.autoForwardPortsSource": "process",
     "excalidraw.workspaceLibraryPath": "../../../../../../../../../../home/coder/.excalidraw/library.excalidrawlib",
     "betterWorktrees.worktreePathTemplate": "/workspaces/worktrees/${branch}/${repoName}",
-    "todoforge.general.tags": ["BUG", "HACK", "FIXME", "TODO", "XXX", "STUB", "OUTLINED", "IMPLEMENTED", "REVIEWED", "CAP"],
-    "todoforge.general.strictTags": ["BUG", "STUB", "OUTLINED", "IMPLEMENTED", "REVIEWED", "CAP"],
+    "todoforge.general.tags": ["BUG", "HACK", "FIXME", "TODO", "XXX", "STUB", "OUTLINED", "IMPLEMENTED", "REVIEWED", "CAP", "DEP"],
+    "todoforge.general.strictTags": ["BUG", "STUB", "OUTLINED", "IMPLEMENTED", "REVIEWED", "CAP", "DEP"],
     "todoforge.highlighting.tags": {
       "BUG": { "icon": "bug" },
       "HACK": { "icon": "tools" },
@@ -66,7 +66,8 @@
       "OUTLINED": { "icon": "checklist", "foreground": "#e0a800" },
       "IMPLEMENTED": { "icon": "tools", "foreground": "#3b82f6" },
       "REVIEWED": { "icon": "check", "foreground": "#22c55e" },
-      "CAP": { "icon": "zap" }
+      "CAP": { "icon": "zap" },
+      "DEP": { "icon": "link" }
     },
     "todoforge.tree.groupBy": "tag",
     "todoforge.scanning.mode": "currentFile"
