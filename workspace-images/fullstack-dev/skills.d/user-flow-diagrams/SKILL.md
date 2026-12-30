@@ -1,6 +1,6 @@
 ---
 name: user-flow-diagrams
-description: Turn the user's page and action descriptions and the service list into simple Mermaid sequence diagrams, one per major user flow, that show which service does what and in which order. Use in the design phase of a full-stack project after the service list exists, when the user asks for user flows, flow diagrams or sequence diagrams of how the services work together, and when a flow or the service list changes.
+description: Turn the user's page and action descriptions and the service list into simple Mermaid sequence diagrams, one per major user flow, that show which service does what and in which order. Use in the design phase of a full-stack project after the service list exists, when the user asks for user flows, flow diagrams or sequence diagrams of how the services work together, and when a flow or the service list changes before the LikeC4 model exists.
 ---
 
 # User flow diagrams
@@ -49,4 +49,6 @@ An expired or used code requires a new one. After removal, the agent can no long
 
 Render every diagram once, for example with `excalidraw mermaid <file>.mmd --out /tmp/<file>.excalidraw`, because a Mermaid syntax error shows nothing in the editor preview. Then list for the user the flows drawn and the questions the diagrams raised.
 
-Every arrow into a service becomes at least one capability of that service during `capability-map`, the next step. When a flow changes later, change the diagram first and then the capabilities that came from the changed arrows. Once the capabilities are grouped into endpoints, each diagram becomes one `Flow:` dynamic view of the LikeC4 model, with the endpoints in place of the plain-language arrows (see `likec4-modeling`). From then on, a changed diagram changes its dynamic view in the same commit.
+Every arrow into a service becomes at least one capability of that service during `capability-map`, the next step. If a flow changes during the design, change the diagram first.
+
+The diagrams are design sketches. Once the LikeC4 model has a `Flow:` view for each of them, those views replace them (see `likec4-modeling`). From then on, change or add flows only in the model, and leave the diagrams as they are.

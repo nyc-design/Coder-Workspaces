@@ -132,11 +132,12 @@ element, and every diagram has one `Flow:` view. Show the user the
 system view and one flow before scaffolding code. Record the model's
 location and the validate command in the project's `AGENTS.md`.
 
-After this step the order of a change is: capability note, then the
-model, then models, contracts and route files. Once code exists, a
-change that starts in code (a renamed function, a new helper call, a
-new collection field that changes what an endpoint writes) updates the
-model in the same change.
+From then on, the `Flow:` views replace the diagrams of
+`docs/user-flows/`, which are no longer updated. The order of a change
+is: capability note and wireframe, then the model, then models,
+contracts and route files. A change that starts in code (a renamed
+function, a new helper call, a new collection field that changes what
+an endpoint writes) updates the model in the same change.
 
 ## Implementation-outline coupling
 

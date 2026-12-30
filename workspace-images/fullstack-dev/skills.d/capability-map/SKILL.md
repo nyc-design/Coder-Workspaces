@@ -122,6 +122,8 @@ Say in the note which choices are proposals, and what has not been checked, such
 
 ## Keep it current
 
-When a capability or endpoint changes later, change the notes and drawings first, in the order of the steps, and rerun both scripts. Then change what follows from them, in this order: the DEP lines of the third-party note, the LikeC4 model (`likec4-modeling`), the route files (`endpoint-scaffold`) and the tasks (`endpoint-backlog`). Record the CAP format and the two check commands in the project's `AGENTS.md` in one or two lines.
+The notes, wireframes and LikeC4 model stay correct after the design is finished. When work on a service or page changes a capability, an endpoint, a third party, or a screen element that serves a capability, update them in the same pull request as the code. Styling does not count, and an internal code change affects only the model.
+
+Change the notes and drawings first, in the order of the steps, and rerun both scripts. Then change what follows from them, in this order: the DEP lines, the LikeC4 model (`likec4-modeling`), the route files (`endpoint-scaffold`) and the tasks (`endpoint-backlog`). If the code came first, correct the rest to match it and tell the user what changed. Record the CAP format and the two check commands in the project's `AGENTS.md`.
 
 After step 7, set up the LikeC4 model (see "First model of a full-stack project" in `likec4-modeling`).
