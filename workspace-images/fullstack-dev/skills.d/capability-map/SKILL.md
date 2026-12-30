@@ -1,31 +1,39 @@
 ---
 name: capability-map
-description: List what each consumer needs from each service as CAP lines, draw wireframes of the web app's pages and modals from the shared Excalidraw library with those lines as callouts, then group the lines into routes and endpoints, and map the third-party APIs and runtime dependencies of each endpoint as DEP lines. Use in the design phase of a full-stack project, after the user flows exist and before route files are scaffolded, and when the user asks for capabilities, CAP lines, a task note per service, wireframes linked to capabilities, third parties or dependencies of a service, or for endpoints to be grouped or regrouped.
+description: List what each page needs from the Client API as CAP lines, draw wireframes with those lines as callouts, list what the internal services must provide, group the services' lines into routes and endpoints, then the Client API's, show those endpoints on the wireframes, and map third-party APIs and runtime dependencies as DEP lines. The user checks each step before the next one starts. Use in the design phase of a full-stack project, after the user flows exist and before route files are scaffolded, and when the user asks for capabilities, CAP lines, a task note per service, wireframes linked to capabilities, third parties or dependencies of a service, or for endpoints to be grouped or regrouped.
 ---
 
 # Capability map
 
 A capability is one thing a consumer needs from a service, written as one line. The capabilities come first, and the endpoints are derived from them by grouping. Do not start from route files or a pull request that already exists, because the capability list is meant to correct those and not to repeat them.
 
-Work in this order, and show the user each result before the next step:
+The Client API is the service the web app calls, which is a backend for frontend. A project may use another name for it. Every other service is an internal service.
 
-1. Write the capabilities of every service, per consumer.
-2. Draw the wireframes of the web app's pages and modals from the capabilities of the service the web app calls.
-3. Group the capabilities into routes and endpoints.
-4. Refresh the wireframes' callouts, so they show the endpoints.
-5. Map the third-party APIs and runtime dependencies of each endpoint.
+Work in this order. It starts at what the user sees, goes down to the internal services, and comes back up to the screens:
 
-Keep this order. Do not group capabilities into endpoints before the wireframes exist, because drawing the screens usually adds, removes or moves capabilities, and the grouping would be redone.
+1. **Client API capabilities.** Write what each page and modal needs from the Client API.
+2. **Wireframes.** Draw each page and modal, with its capabilities as callouts.
+3. **Internal service capabilities.** Work out which services each Client API capability needs, and write what each of those services must provide.
+4. **Internal service endpoints.** Group each internal service's capabilities into routes and endpoints.
+5. **Client API endpoints.** Work back from the internal endpoints to the Client API's routes and endpoints.
+6. **Endpoints on the wireframes.** Refresh the callouts, so each one shows its Client API endpoint.
+7. **Third parties.** Map the third-party APIs and runtime dependencies of each endpoint.
+
+**The user checks every step before the next one starts.** At the end of a step, show the user the result, list your open questions and proposals, and end your turn. Start the next step only when the user has said that this one is right. An answer to one question, or a request for a change, is not yet that agreement: make the change and show the result again. Do not prepare a later step in the meantime, because a correction would undo it.
+
+When a step shows that an earlier one was wrong, such as a drawing that needs a capability nobody wrote down, correct the earlier result first and show the user that correction too.
 
 ## One capability note per service
 
 Each service has one note, attached to the service's folder as a V-NOC note: `vnoc doc new --no-marker --title <service>-capabilities <service folder>`. If the project already uses another name for these notes, keep that name.
 
-A consumer is whoever asks the service for something. For an internal service, the consumers are the services and programs that call it, such as `Client API` or `Arcade Agent`. For the service the web app calls, which is a backend for frontend, the consumers are the app's pages and modals, such as `Library Page` or `Save Slot Modal`.
+A consumer is whoever asks the service for something. For an internal service, the consumers are the services and programs that call it, such as `Client API` or `Arcade Agent`. For the Client API, the consumers are the app's pages and modals, such as `Library Page` or `Save Slot Modal`.
 
-Derive the capabilities from the user's page and action descriptions and from the sequence diagrams in `docs/user-flows/`. Every arrow into a service in a diagram is at least one capability of that service, with the arrow's sender as the consumer. A capability of the backend for frontend that needs another service ends with "through <Service>", and that service's note then needs a capability with the backend for frontend as consumer.
+**The Client API's note comes first (step 1).** Derive its capabilities from the user's page and action descriptions, and from the arrows into the Client API in the sequence diagrams in `docs/user-flows/`. Go through the app page by page. End a capability with "through <Service>" when a diagram already shows which internal service it needs, and leave that out when no diagram does. Do not write the notes of the internal services yet.
 
-Write the note with one `## <consumer>` heading per consumer. Until the capabilities are grouped, each line has `#unmapped` where the endpoint will go:
+**The internal services' notes follow the wireframes (step 3).** Go through the Client API's capabilities one by one, and add "through <Service>" to each one that needs an internal service and does not say so yet. Each of them needs at least one capability in that service's note, with the Client API as consumer. Then add what other callers need, such as another internal service or a desktop agent, from the remaining arrows in the diagrams. Every arrow into a service is at least one capability of that service, with the arrow's sender as the consumer. Ask the user when no service clearly owns a capability. Run `cap_callouts.py` again afterwards, because the callouts repeat the lines you changed.
+
+Write each note with one `## <consumer>` heading per consumer. Until the capabilities are grouped, each line has `#unmapped` where the endpoint will go:
 
 ```markdown
 ## Library Page
@@ -49,7 +57,7 @@ TodoForge lists these lines in the editor. It reads the consumer as the owner an
 
 ## Wireframes
 
-The wireframes show the user where each capability appears in the app, so that a missing or misplaced capability is visible. You design every screen yourself, from the user's descriptions and the page's capabilities; no tool lays a page out for you. Draw mobile screens unless the user asks for desktop, and ask the user for the app's navigation tabs if no document names them.
+Draw the wireframes in step 2, from the Client API's note. They show the user where each capability appears in the app, so that a missing or misplaced capability is visible. You design every screen yourself, from the user's descriptions and the page's capabilities; no tool lays a page out for you. Draw mobile screens unless the user asks for desktop, and ask the user for the app's navigation tabs if no document names them.
 
 Draw one `.excalidraw` file per page or modal, in `.excalidraw/mobile/` or `.excalidraw/desktop/`, with one device frame per state of the page that matters, such as the list and the list in selection mode.
 
@@ -76,10 +84,10 @@ Handle a comment where it belongs: a missing or wrong capability is changed in t
 
 ## Group capabilities into routes and endpoints
 
-Group one service at a time, and propose the grouping to the user before writing it into every line.
+Group the internal services first (step 4) and the Client API after them (step 5). Take one service at a time, and propose its grouping to the user before writing it into every line.
 
 - **An internal service follows its resources.** A route is one resource or a small family of resources, such as a Saves Route for save slots and their versions. Capabilities that read or change the same object in the same way share an endpoint, whichever consumer asks.
-- **The backend for frontend follows the pages.** A route is one page or modal. The route's first endpoint returns everything the page shows when it opens, and each other endpoint is one action the user takes on that page. Do not copy the internal services' routes into the backend for frontend.
+- **The Client API follows the pages, and is worked out from the internal endpoints.** For each Client API capability, name the internal endpoints that serve it. If there is none and the Client API cannot serve it alone, a capability or an endpoint is missing in an internal service, so correct that service first. Then group the capabilities by page. A route is one page or modal. The route's first endpoint returns everything the page shows when it opens, and each other endpoint is one action the user takes on that page. Show the user which internal endpoints each Client API endpoint calls. Do not copy the internal services' routes into the Client API.
 - Keep two capabilities in separate endpoints when they have different effects, different permissions or different callers that must not see each other's data. Merge them when one request with one response serves both.
 - Several capabilities may share one endpoint, and one capability may need several endpoints, in which case the line carries several endpoint labels.
 
@@ -93,11 +101,13 @@ Then write the result into the note. Put the lines under `### <Route> Route` hea
 - [ ] DELETE /library/{game_id}
 ```
 
-Run `python3 <this skill's folder>/check_capabilities.py <notes>`. It reports a line TodoForge cannot parse, an endpoint label the list does not have, and a listed endpoint no capability uses. Then run `cap_callouts.py` again, so the callouts show the endpoints, and change a text key to an endpoint key where that reads better.
+Run `python3 <this skill's folder>/check_capabilities.py <notes>`. It reports a line TodoForge cannot parse, an endpoint label the list does not have, and a listed endpoint no capability uses.
+
+Once the user has agreed the Client API's endpoints, put them on the wireframes (step 6). Run `cap_callouts.py` again, so the callouts show the endpoints, and change a text key to an endpoint key where that reads better. Then show the user the drawings again.
 
 ## Third-party APIs and runtime dependencies
 
-A third party is anything the service needs at run time that the project does not own: a web service someone else runs, data the project downloads, or a package or program that runs inside the service. Map them after the endpoints are grouped, because each line names an endpoint. While you write capabilities or draw wireframes, note a third party you notice as a candidate under its heading, and add its lines once the endpoints exist.
+A third party is anything the service needs at run time that the project does not own: a web service someone else runs, data the project downloads, or a package or program that runs inside the service. Map them last (step 7), because each line names an endpoint. During the earlier steps, note a third party you notice as a candidate under its heading, and add its lines once the endpoints exist.
 
 When an endpoint needs a third party, write that down in a second note on the service's folder, titled "<Service> third-party services and dependencies". The note has one `## <third party>` heading per third party with a sentence on what it is, and under it one line per endpoint that uses it:
 
@@ -114,6 +124,6 @@ Say in the note which choices are proposals, and what has not been checked, such
 
 ## Keep it current
 
-When a capability or endpoint changes later, change the note first, then rerun `check_capabilities.py` and `cap_callouts.py`, and redraw the screens the change affects. Only then change what follows from the note, in this order: the DEP lines of the third-party note, the LikeC4 model (`likec4-modeling`), the route files (`endpoint-scaffold`) and the tasks (`endpoint-backlog`). Record the CAP format and the two check commands in the project's `AGENTS.md` in one or two lines.
+When a capability or endpoint changes later, change the notes first, in the order of the steps above, then rerun `check_capabilities.py` and `cap_callouts.py`, and redraw the screens the change affects. Only then change what follows from the note, in this order: the DEP lines of the third-party note, the LikeC4 model (`likec4-modeling`), the route files (`endpoint-scaffold`) and the tasks (`endpoint-backlog`). Record the CAP format and the two check commands in the project's `AGENTS.md` in one or two lines.
 
 Once the user has agreed the routes, endpoints and third parties of every service, the next step is setting up the LikeC4 model from the notes and the flow diagrams (see "First model of a full-stack project" in `likec4-modeling`).
