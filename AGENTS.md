@@ -36,6 +36,7 @@ This repository builds the Coder workspace images, the workspace templates and t
 - The `coder-agents-config` sync only adds and updates. Removing an item from a file does not remove it from Coder.
 - LLM requests go from Traefik straight to OmniRoute and nothing compresses them. Headroom, a compression proxy, was removed on 2026-12-25 because agents fetched most of the cut text back. Read "No compression layer" in [host-services/README.md](host-services/README.md) before adding one.
 - Secrets are never baked into an image or committed. The repository is public, so also keep firewall rules and Tailscale names out of it.
+- When you add to a skill, prune it in the same change: merge the new rule into the text it affects, and remove what it replaces, repeats or no longer needs. Compare `wc -w` before and after, and explain any growth in the pull request.
 - Keep Logic Review details in `implementation-outline/logic-review.md` so agents load them only when outlining. The upstream V-NOC skills refresh on install, so put tour-specific guidance in the local wrappers.
 
 ## Tests
