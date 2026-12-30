@@ -36,7 +36,7 @@ From step 6 on, the LikeC4 model is the canonical picture of the architecture. E
 
 A project's `AGENTS.md` usually names the phase. If it does not, look for the artifacts in order and stop at the first one that is missing or incomplete:
 
-1. Is there a service list, and does `services/` have a folder for every service in it?
+1. Is there a service list, and does every service in it have a folder with code?
 2. Does `docs/user-flows/` have a diagram for each major action of the user's descriptions?
 3. Which of the results of steps 5a to 5g exist? Lines that still say `#unmapped` and a missing `# Endpoints` section mean that a note is not grouped yet.
 4. Does `.likec4/` have an element for every route and endpoint of the notes and a `Flow:` view for every flow diagram, and does `likec4 validate --json .likec4` pass?

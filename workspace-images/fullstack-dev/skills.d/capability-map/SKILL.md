@@ -7,7 +7,7 @@ description: List what each page needs from the Client API as CAP lines, draw wi
 
 A capability is one thing a consumer needs from a service, written as one line. Endpoints are derived from capabilities by grouping. Do not start from route files or a pull request that already exists, because the capability list is meant to correct those.
 
-The Client API is the service the web app calls, which is a backend for frontend. A project may use another name for it. Every other service is an internal service.
+The Client API is the backend for frontend, the one service the web app calls. Its name may differ. Every other service is internal.
 
 Work in this order:
 
@@ -23,7 +23,7 @@ Work in this order:
 
 ## One capability note per service
 
-Each service has one note, attached to the service's folder as a V-NOC note: `vnoc doc new --no-marker --title <service>-capabilities <service folder>`. If the project already uses another name for these notes, keep that name.
+Each service has one note, attached to the service's folder as a V-NOC note: `vnoc doc new --no-marker --title <service>-capabilities <service folder>`. Keep the project's own name for these notes if it has one. If the command answers "no file", follow step 5 of the scaffold in `service-scaffold`, because V-NOC sees no code in the folder.
 
 A consumer is whoever asks the service for something. The consumers of the Client API are the app's pages and modals, such as `Library Page` or `Save Slot Modal`. The consumers of an internal service are the services and programs that call it, such as `Client API` or `Arcade Agent`.
 
