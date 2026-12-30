@@ -92,6 +92,21 @@ Then write the result into the note. Put the lines under `### <Route> Route` hea
 
 Run `python3 <this skill's folder>/check_capabilities.py <notes>`. It reports a line TodoForge cannot parse, an endpoint label the list does not have, and a listed endpoint no capability uses. Then run `cap_callouts.py` again, so the callouts show the endpoints, and change a text key to an endpoint key where that reads better.
 
+## Third parties
+
+When an endpoint needs something we do not own, write that down in a second note on the service's folder, titled "<Service> third-party services and dependencies". The note has one `## <third party>` heading per third party with a sentence on what it is, and under it one line per endpoint that uses it:
+
+```markdown
+- DEP(<third party>, #<Route>: <METHOD /path>, #<DatabaseModel>, …, #<kind>): <what the third party does for this endpoint>
+```
+
+- The third party is the owner, so the user filters with `owner:"IGDB"`. The endpoint label is written exactly as in the CAP lines, and the endpoint must be in the `# Endpoints` section of the service's capability note.
+- The object labels are the database models the third party's answer fills or changes.
+- The last label is the kind: `#public-api` for a web service someone else runs, `#dataset` for data the project downloads and keeps, and `#library` for a package that runs inside the service.
+- The parsing rules of CAP lines apply. An endpoint that only reads what an earlier call stored gets no line.
+
+Say in the note which choices are proposals, and what has not been checked, such as rate limits and terms of use.
+
 ## Keep it current
 
 When a capability or endpoint changes later, change the note first, then rerun `check_capabilities.py` and `cap_callouts.py`, and redraw the screens the change affects. Only then change what follows from the note, in this order: the LikeC4 model (`likec4-modeling`), the route files (`endpoint-scaffold`) and the tasks (`endpoint-backlog`). Record the CAP format and the two check commands in the project's `AGENTS.md` in one or two lines.
