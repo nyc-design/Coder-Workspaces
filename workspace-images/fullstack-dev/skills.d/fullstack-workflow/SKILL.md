@@ -5,7 +5,7 @@ description: The order in which a full-stack project (web app, backend for front
 
 # Full-stack workflow
 
-A full-stack project is designed from the user's descriptions down to endpoints before any endpoint is implemented. Each step produces a small artifact the user can review, and the next step is derived from that artifact. This skill gives the order and says how to find the step a project is at. Each step's own skill has the details, so read that skill before doing the step.
+A full-stack project is designed from the user's descriptions down to endpoints before any endpoint is implemented. Each step's own skill has the details, so read that skill before doing the step.
 
 ## The steps
 
@@ -28,11 +28,9 @@ A full-stack project is designed from the user's descriptions down to endpoints 
 | 9 | Outline, implement and review each endpoint. | Markers move from `STUB` to `OUTLINED`, `IMPLEMENTED` and `REVIEWED` | `implementation-outline` |
 | 10 | Build each page against its route, then test the flows end to end. | Pages that use types generated from the OpenAPI document | the frontend rules of the base prompt |
 
-Step 5 keeps this order. It starts with the pages, because the user can judge best what a page must do. The wireframes come before the internal services, because seeing the capabilities on the screens usually adds, removes or moves some, and the services' notes would have to follow. The internal endpoints come before the Client API's, because each Client API endpoint is built from the internal endpoints it calls. The third parties come last, because a DEP line names an endpoint. Write down a third party you notice in an earlier step as a candidate in the third-party note, without a line.
+**The user checks each of the steps 5a to 5g before the next one starts**, because a correction to a page or a wireframe changes everything after it. Record the agreed step in the phase line of the project's `AGENTS.md`, because the notes and drawings do not show whether the user has agreed them.
 
-**The user checks each of the steps 5a to 5g before the next one starts.** Show the result, end your turn, and go on only when the user has said that it is right. Then record the agreed step in the phase line of the project's `AGENTS.md`, because the notes and drawings do not show whether the user has agreed them.
-
-The LikeC4 model is not set up before step 6, because until the routes and endpoints are agreed it would be redrawn with every regrouping. From step 6 on it is the canonical picture of the architecture and stays in step with the repository: every later change to a service, route, endpoint, collection or flow changes the model in the same commit or pull request. `likec4-modeling` says how.
+From step 6 on, the LikeC4 model is the canonical picture of the architecture. Every later change to a service, route, endpoint, collection or flow changes the model in the same commit or pull request. Do not set it up earlier, because every regrouping would redraw it.
 
 ## Find the current step
 
@@ -40,7 +38,7 @@ A project's `AGENTS.md` usually names the phase. If it does not, look for the ar
 
 1. Is there a service list, and does `services/` have a folder for every service in it?
 2. Does `docs/user-flows/` have a diagram for each major action of the user's descriptions?
-3. Does the Client API have a capability note? Does every page and modal in it have a wireframe? Does every internal service have a capability note? Do the internal services' notes have an `# Endpoints` section, or do their lines still say `#unmapped`? Does the Client API's note have one? Do the callouts name its endpoints? Does every service that needs something the project does not own have a third-party note?
+3. Which of the results of steps 5a to 5g exist? Lines that still say `#unmapped` and a missing `# Endpoints` section mean that a note is not grouped yet.
 4. Does `.likec4/` have an element for every route and endpoint of the notes and a `Flow:` view for every flow diagram, and does `likec4 validate --json .likec4` pass?
 5. Does every endpoint of the notes have a `# STUB:` function, and do the models and contracts those functions name exist?
 6. Does the board have a task for every endpoint?
@@ -50,9 +48,9 @@ Tell the user which step you found and why, before starting work on it. If it is
 
 ## Rules that hold in every step
 
-- **Each step feeds the next, not the reverse.** Capabilities come from the descriptions and flows, and endpoints come from capabilities. Do not derive capabilities from route files or pull requests that already exist; use those only to check that nothing was forgotten.
-- **Show the user each artifact before deriving the next from it.** The steps are cheap to review on purpose. A changed capability costs one line now and several files after step 7.
-- **A change enters at the earliest artifact it affects** and is carried forward from there. For example, a new action on a page is added to the Client API's capability note, then drawn on the wireframe, then the internal service's capability and endpoint, the Client API's endpoint and the callout, the third-party note when the action needs a third party, the LikeC4 model, the stub, the contract and the task follow. Do not restart the workflow for a small change, and do not patch only the last artifact.
+- **Each step feeds the next, not the reverse.** Do not derive capabilities from route files or pull requests that already exist; use those only to check that nothing was forgotten.
+- **Show the user each artifact before deriving the next from it.** A changed capability costs one line now and several files after step 7.
+- **A change enters at the earliest artifact it affects** and is carried forward through the steps from there. For example, a new action on a page starts in the Client API's capability note. Do not restart the workflow for a small change, and do not patch only the last artifact.
 - **The web app calls one service, the Client API, whose routes follow the pages and their actions.** Internal services follow their resources. Never copy the internal routes into the Client API.
 - **Generated text is regenerated, never edited by hand.** That applies to the callouts of the wireframes, to clients and to frontend types.
 - **Record the project's choices in its `AGENTS.md`** in a line or two each: where the service list, the flows, the capability notes and the LikeC4 model are, and the commands that check them.
