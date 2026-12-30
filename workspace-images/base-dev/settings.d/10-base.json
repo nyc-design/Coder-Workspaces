@@ -67,7 +67,7 @@
       "IMPLEMENTED": { "icon": "tools", "foreground": "#3b82f6" },
       "REVIEWED": { "icon": "check", "foreground": "#22c55e" },
       "CAP": { "icon": "zap" },
-      "DEP": { "icon": "plug" }
+      "DEP": { "icon": "link" }
     },
     "todoforge.tree.groupBy": "tag",
     "todoforge.scanning.mode": "currentFile"
