@@ -27,7 +27,7 @@ pyproject.toml                  uv workspace; every Python service is a member
 services/
   frontend/
   backend/
-    <project>_shared/           README.md, pyproject.toml, src/<project>_shared/__init__.py
+    <project>_shared/           the shared package
     <service>_api/
       README.md                 what the service owns, who calls it, how to run it
       pyproject.toml
@@ -37,10 +37,10 @@ services/
 ```
 
 1. Create the folders in your own worktree (see `git-worktrees`). Create the frontend with `pnpm create vite services/frontend --template react-ts`, then add Biome and Vitest and the scripts `typecheck`, `check`, `test` and `build`.
-2. Give every backend service the same files, and add it to the workspace members and to the linter's source list in the root `pyproject.toml`.
+2. Create the shared package with `uv init --lib services/backend/<project>_shared`. Then create each backend service with `just -g scaffold-service <service>_api "<what it owns and who calls it>"`. The command registers the service with uv and Ruff, runs its test and checks that V-NOC sees it. It keeps existing files, so it also completes a folder that has only a README.
 3. Keep it light and add nothing else yet. Routes, models and contracts come from `capability-map` and `endpoint-scaffold`. Settings, authentication, database access, clients and Dockerfiles come with the first endpoint that needs them.
-4. Run `uv sync --all-packages`, `uv run pytest` in each service, `uvx ruff check` and `uvx ruff format --check`, and the frontend's `pnpm typecheck`, `pnpm check` and `pnpm build`.
-5. Run `vnoc show <folder>` for every service, the frontend and the shared package. "no file" means that V-NOC sees no code there, so add the missing files. V-NOC does not read Go, Rust, C# or Swift, so put the notes of such a service on the `services` folder, with its name in the title.
+4. Run `uvx ruff check` and `uvx ruff format --check`, and the frontend's `pnpm typecheck`, `pnpm check` and `pnpm build`.
+5. Run `vnoc show <folder>` for the frontend, the shared package and any service the command did not create. "no file" means that V-NOC sees no code there, so add the missing files. V-NOC does not read Go, Rust, C# or Swift, so put the notes of such a service on the `services` folder, with its name in the title.
 6. Add to `AGENTS.md`, in a few lines, where the service list is, the layout of a service and the commands that check one.
 
 When a service is added later, repeat steps 1 to 5 for that service alone and add its row to the service list. When a service is folded into another, remove its folder, its row, its client and its mentions in the documents in the same change.

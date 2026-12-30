@@ -1,3 +1,7 @@
+## Services
+
+- **Scaffold a backend service:** `just -g scaffold-service saves_api "Owns the save files"` creates `services/backend/saves_api`, or completes that folder if it exists.
+
 ## Wireframes and capabilities
 
 - **Comment on a wireframe:** add a text box that starts with `COMMENT:` beside the thing it is about.

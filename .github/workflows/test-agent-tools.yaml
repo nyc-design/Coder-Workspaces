@@ -26,6 +26,7 @@ jobs:
         with:
           node-version: '22'
       - uses: extractions/setup-just@v4
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Test initialization and installers
         run: |
           node --test host-services/codexbar/tests/*.test.mjs
@@ -37,6 +38,7 @@ jobs:
           bash workspace-images/base-dev/tests/test-extensions-github.sh
           bash workspace-images/base-dev/tests/test-init-runner.sh
           bash workspace-images/base-dev/tests/test-global-justfile.sh
+          bash workspace-images/base-dev/tests/test-scaffold-service.sh
           bash workspace-images/base-dev/tests/test-install-workspace-layer.sh
           bash workspace-images/base-dev/tests/test-settings-apply.sh
           bash workspace-images/base-dev/tests/test-excalidraw-library.sh
