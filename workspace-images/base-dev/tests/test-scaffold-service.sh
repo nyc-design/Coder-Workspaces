@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# scaffold-service (fullstack-dev's just.d): creates a service that passes its test, completes a folder that has
+# scaffold-service (python-shared's just.d): creates a service that passes its test, completes a folder that has
 # only a README, depends on the shared package, and changes nothing when it runs again. Needs uv and the network.
 set -euo pipefail
 
 readonly repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-readonly fragment="$repo_root/workspace-images/fullstack-dev/just.d/30-fullstack.just"
+readonly fragment="$repo_root/workspace-images/python-shared/just.d/25-python.just"
 readonly T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 
