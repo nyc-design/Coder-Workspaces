@@ -7,7 +7,7 @@ description: List what each page needs from the Client API as CAP lines, draw wi
 
 A capability is one thing a consumer needs from a service, written as one line. Endpoints are derived from capabilities by grouping. Do not start from route files or a pull request that already exists, because the capability list is meant to correct those.
 
-The Client API is the service the web app calls, which is a backend for frontend. A project may use another name for it. Every other service is an internal service.
+The Client API is the backend for frontend, the one service the web app calls. Its name may differ. Every other service is internal.
 
 Work in this order:
 
@@ -23,7 +23,7 @@ Work in this order:
 
 ## One capability note per service
 
-Each service has one note, attached to the service's folder as a V-NOC note: `vnoc doc new --no-marker --title <service>-capabilities <service folder>`. If the project already uses another name for these notes, keep that name.
+Each service has one note, attached to the service's folder as a V-NOC note: `vnoc doc new --no-marker --title <service>-capabilities <service folder>`. Keep the project's own name for these notes if it has one. If the command answers "no file", follow step 5 of the scaffold in `service-scaffold`, because V-NOC sees no code in the folder.
 
 A consumer is whoever asks the service for something. The consumers of the Client API are the app's pages and modals, such as `Library Page` or `Save Slot Modal`. The consumers of an internal service are the services and programs that call it, such as `Client API` or `Arcade Agent`.
 
@@ -122,6 +122,8 @@ Say in the note which choices are proposals, and what has not been checked, such
 
 ## Keep it current
 
-When a capability or endpoint changes later, change the notes and drawings first, in the order of the steps, and rerun both scripts. Then change what follows from them, in this order: the DEP lines of the third-party note, the LikeC4 model (`likec4-modeling`), the route files (`endpoint-scaffold`) and the tasks (`endpoint-backlog`). Record the CAP format and the two check commands in the project's `AGENTS.md` in one or two lines.
+The notes, wireframes and LikeC4 model stay correct after the design is finished. When work on a service or page changes a capability, an endpoint, a third party, or a screen element that serves a capability, update them in the same pull request as the code. Styling does not count, and an internal code change affects only the model.
+
+Change the notes and drawings first, in the order of the steps, and rerun both scripts. Then change what follows from them, in this order: the DEP lines, the LikeC4 model (`likec4-modeling`), the route files (`endpoint-scaffold`) and the tasks (`endpoint-backlog`). If the code came first, correct the rest to match it and tell the user what changed. Record the CAP format and the two check commands in the project's `AGENTS.md`.
 
 After step 7, set up the LikeC4 model (see "First model of a full-stack project" in `likec4-modeling`).

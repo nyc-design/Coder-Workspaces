@@ -30,16 +30,18 @@ A full-stack project is designed from the user's descriptions down to endpoints 
 
 **The user checks each of the steps 5a to 5g before the next one starts**, because a correction to a page or a wireframe changes everything after it. Record the agreed step in the phase line of the project's `AGENTS.md`, because the notes and drawings do not show whether the user has agreed them.
 
-From step 6 on, the LikeC4 model is the canonical picture of the architecture. Every later change to a service, route, endpoint, collection or flow changes the model in the same commit or pull request. Do not set it up earlier, because every regrouping would redraw it.
+Do not set up the LikeC4 model before step 6, because every regrouping would redraw it.
+
+**The capability notes, wireframes and LikeC4 model stay current for the life of the project**, also when an agent works on a single service or page (see "Keep it current" in `capability-map`). The diagrams of step 4 do not, because the model's `Flow:` views replace them.
 
 ## Find the current step
 
 A project's `AGENTS.md` usually names the phase. If it does not, look for the artifacts in order and stop at the first one that is missing or incomplete:
 
-1. Is there a service list, and does `services/` have a folder for every service in it?
-2. Does `docs/user-flows/` have a diagram for each major action of the user's descriptions?
+1. Is there a service list, and does every service in it have a folder with code?
+2. Before the LikeC4 model exists: does `docs/user-flows/` have a diagram for each major action of the user's descriptions?
 3. Which of the results of steps 5a to 5g exist? Lines that still say `#unmapped` and a missing `# Endpoints` section mean that a note is not grouped yet.
-4. Does `.likec4/` have an element for every route and endpoint of the notes and a `Flow:` view for every flow diagram, and does `likec4 validate --json .likec4` pass?
+4. Does `.likec4/` have an element for every route and endpoint of the notes and a `Flow:` view for every major flow, and does `likec4 validate --json .likec4` pass?
 5. Does every endpoint of the notes have a `# STUB:` function, and do the models and contracts those functions name exist?
 6. Does the board have a task for every endpoint?
 7. Which stage markers do the route files carry? `grep -rhoE "^# (STUB|OUTLINED|IMPLEMENTED|REVIEWED):" services/ | sort | uniq -c` counts them.
