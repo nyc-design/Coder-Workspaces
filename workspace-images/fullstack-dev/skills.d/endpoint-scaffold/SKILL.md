@@ -1,55 +1,73 @@
 ---
 name: endpoint-scaffold
-description: Turn the endpoint lists of the capability notes into code that can be reviewed but does nothing yet. The database models come first, then the request and response contracts, then one route file per route with a stub function per endpoint that answers 501. Use in a full-stack project after the capabilities are grouped into endpoints and the LikeC4 model is set up, when the user asks to scaffold routes, endpoints, models or contracts, and when an endpoint list changes.
+description: Turn the capability notes into typed stubs in one pass, with an empty class per database model, an empty request and response model per endpoint, and a route file per route whose stub functions answer 501. Then fill in the fields of a service's models and contracts. Use in a full-stack project after the capabilities are grouped into endpoints and the LikeC4 model is set up, when the user asks to scaffold routes, endpoints, models or contracts, when a task says to fill them in, and when an endpoint list changes.
 ---
 
 # Scaffold models, contracts and route files
 
-The input is each service's capability note with its `# Endpoints` section (see `capability-map`) and the LikeC4 model built from the notes (see `likec4-modeling`). If `.likec4/` has no element for the service's routes and endpoints yet, do that step first. The output is every route file, with one stub per endpoint, and the models and contracts those stubs name. Nothing is implemented in this step, so the user can review names, fields and shapes cheaply.
+The input is each service's capability note with its `# Endpoints` section (see `capability-map`) and the LikeC4 model built from the notes (see `likec4-modeling`). If `.likec4/` has no element for the service's routes and endpoints yet, do that step first.
 
-Work on one service at a time and in this order, because each part names the part before it. Show the user the models before the contracts, and the contracts before the route files.
+The notes and the model already settle every class name, function name and path, so scaffold every service in one pass. Only the fields need design work, which each service's agent does later from the board.
 
-## 1. Database models
+## Scaffold the empty stubs
 
-The object labels of the CAP lines, such as `#SaveSlot`, are the model class names. List the distinct labels of the service's note; each is one model, unless the user agrees that two labels are one object.
+### Database models
 
-- Write the models as Pydantic classes in `app/models/database_models.py`, or the project's place for them. A service owns the models it stores; a label that belongs to another service's data is not a model here.
-- Take the fields from what the capabilities read and change. Give every field a type and a short description, and write in the class docstring what one document stands for and what identifies it.
-- When a label was a proposed name, settle the name now and change the label in every note that uses it, then rerun `check_capabilities.py`.
-- Every model has a `collection` element in the LikeC4 model, and the reverse. When you settle or change a name here, or find a model the LikeC4 model lacks, change the LikeC4 model in the same commit.
+Write one empty Pydantic class per object label of the CAP lines, such as `SaveSlot` for `#SaveSlot`, in the `app/models/database_models.py` of the service that stores the object, or the project's place for models. The LikeC4 model shows which service that is, because the object's `collection` is in its database. The docstring says in one line what one document stands for.
 
-## 2. Contracts
+Settle names that were only proposed now. Change a label in every note that uses it and in the LikeC4 model, in the same commit, then rerun `check_capabilities.py`.
 
-Write one request model and one response model per endpoint, named after the endpoint's function, such as `CreateSaveSlotRequest` and `SaveSlotSummary`. A response returns what the capabilities of that endpoint promise, not the whole database model.
+### Contracts
 
-- Contracts of a route that another service of the project calls go in the shared package, such as `<project>_shared/contracts/<service>_contracts.py`, so the caller and the service use one definition. Contracts of a route only an outside program calls stay in the service.
-- For the backend for frontend, the response of a page's first endpoint holds everything the page shows. Check the response against the page's wireframe: every element on the drawing needs a field.
+Write one empty request model and one empty response model per endpoint, each with a one-line docstring. Derive the names from the endpoint's identifier in the LikeC4 model: `create_save_slot` gives `CreateSaveSlotRequest` and `CreateSaveSlotResponse`. An endpoint without a request body gets no request model, and one that returns a file, a stream or nothing gets no response model.
 
-## 3. Route files and endpoint stubs
+Each API has one contracts package with one module per route. Its place depends on who calls the route:
+
+- **Another service of the project calls it**, so a `calls` line in another note names one of its endpoints: `<project>_shared/contracts/<service>_api/<route>_contracts.py`, so both services use one definition.
+- **Only an outside program calls it**, such as the web app or an agent on the user's machine: `app/contracts/<route>_contracts.py` inside the service.
+
+Keep the packages' `__init__.py` files empty and import from the route's module, so agents who fill in different services never edit the same file.
+
+### Route files
 
 Create one file per route of the `# Endpoints` section, `app/api/<route>_route.py`, and register its router in `app/main.py`. The module docstring says what the route is for and in which order a caller uses its endpoints.
 
-For each endpoint of the list, write the decorator, the signature with its contracts, a docstring and a 501 answer, with one stage marker above the decorator:
+For each endpoint of the list, write the decorator, the signature typed with its contracts, a docstring and a 501 answer, with one stage marker above the decorator:
 
 ```python
 # STUB: create_save_slot
 @router.post("/slots", status_code=201)
-async def create_save_slot(
-    body: CreateSaveSlotRequest, user_id: WriteUserId
-) -> SaveSlotSummary:
-    """Creates a slot for `user_id` and returns it with its first version. `body` names the game and the slot's name."""
+async def create_save_slot(body: CreateSaveSlotRequest) -> CreateSaveSlotResponse:
+    """Creates a save slot and returns it with its first version. `body` describes the new slot."""
     raise HTTPException(status_code=501, detail="Not implemented")
 ```
 
-- The function name is the identifier of the endpoint's element in the LikeC4 model, a verb and the object, and the same name appears in the stage marker. The method and path are exactly those of the endpoint list.
+- The function name and the name in the marker are the endpoint's identifier in the LikeC4 model. The method and path are exactly those of the endpoint list.
 - Write no step comments and no helper functions yet. The `implementation-outline` skill adds those per endpoint, and moves the marker from `STUB` to `OUTLINED`, `IMPLEMENTED` and `REVIEWED`.
-- Add one test per route that asserts every endpoint is registered and answers 501, so a missing or misspelled path fails.
+- Add one test per service that compares the methods and paths of `app.openapi()` with the endpoint list. Do not test for the 501 answer, because a request without the required fields answers 422 once the contracts have fields.
 
-## 4. Check and hand over
+### Check and hand over
 
-1. Run the service's tests and linters.
-2. Compare the routes of the running app with the note. Every `METHOD /path` of the `# Endpoints` section must exist in the app's OpenAPI document, and the app must have no other path except the health check.
-3. If clients or frontend types are generated from OpenAPI, regenerate them (`openapi-typescript` for the frontend).
-4. Run `likec4 validate --json .likec4`, and check that every stub's function name is an `endpoint` identifier of the model and every model class is a `collection`.
+1. Run each service's tests and linters. The app must have exactly the paths of the `# Endpoints` section and the health check.
+2. If clients or frontend types are generated from OpenAPI, regenerate them (`openapi-typescript` for the frontend).
+3. Run `likec4 validate --json .likec4`, and check that every stub's function name is an `endpoint` identifier of the model and every database model class is a `collection`.
+4. Show the user the class names and route files, and have the scaffold merged before any service is handed out. The next step is the board (`endpoint-backlog`).
 
-When an endpoint list changes later, change the note first, then the LikeC4 model, then the models, contracts and stubs in the same order. Remove the stub of a removed endpoint in the same change. The next step is one task per endpoint on the board (`endpoint-backlog`).
+## Fill in the models and contracts
+
+Two rules let one agent per service work at the same time:
+
+- **A service's agent edits only its own service's contract modules.** When it needs a field from another service, it asks that service's agent or the user.
+- **Services are filled in from the leaves inward.** The contracts of a service that others call are agreed and merged before those of its callers, because a caller's fields depend on them. If two services call each other, agree the fields of those calls with the user first. Database models do not wait for other services.
+
+Show the user the models before the contracts, and the contracts before the first outline.
+
+- **Database models.** Take the fields from what the capabilities read and change. Give every field a type and a short description, and add to the docstring what identifies a document.
+- **Contracts.** A response returns what the capabilities of its endpoint promise, not the whole database model. Add an endpoint's query parameters to its stub's signature at the same time.
+- **Pages.** In the backend for frontend, the response of a page's first endpoint holds everything the page shows. Check it against the page's wireframe: every element on the drawing needs a field.
+
+Then regenerate the clients and frontend types.
+
+## Later changes
+
+When an endpoint list changes, change the note first, then the LikeC4 model, then the models, contracts and stubs. Remove the stub and contracts of a removed endpoint in the same change.
