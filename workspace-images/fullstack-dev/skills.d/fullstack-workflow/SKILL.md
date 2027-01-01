@@ -16,10 +16,10 @@ A full-stack project is designed from the user's descriptions down to endpoints 
 | 3 | Scaffold the services folder. | Every service starts, answers a health check and has one test; no routes | `service-scaffold` |
 | 4 | Draw the major user flows as simple sequence diagrams. | `docs/user-flows/<flow>.md`, one Mermaid diagram each | `user-flow-diagrams` |
 | 5 | Map the capabilities, in nine steps (5.1 to 5.9): what the web app needs from the Client API, pages and modals, tabs and navigation, wireframes, what the internal services must provide, their endpoints, the Client API's endpoints and the internal endpoints each one calls, endpoints on the wireframes, third parties. | A capability note and a third-party note per service, and `.excalidraw/` drawings whose callouts are filled from the Client API's note | `capability-map` |
-| 6 | Set up the LikeC4 model from the capability and third-party notes, not from the diagrams of step 4. | `.likec4/`: an element per service, page, route, endpoint and collection, and one `Flow:` dynamic view per major user flow; the model validates | `likec4-modeling` |
-| 7 | Scaffold database models, then contracts, then route files with one stub per endpoint. | Models, contracts and `# STUB:` functions that answer 501 | `endpoint-scaffold` |
-| 8 | Put the endpoints on the board. | One Backlog.md task per endpoint, labelled by service and route, with a milestone per stage | `endpoint-backlog`, on top of `backlog-md` |
-| 9 | Outline, implement and review each endpoint. | Markers move from `STUB` to `OUTLINED`, `IMPLEMENTED` and `REVIEWED` | `implementation-outline` |
+| 6 | Set up the LikeC4 model from the capability and third-party notes, not from the diagrams of step 4. | `.likec4/`: an element per service, page, route, endpoint and collection, and an overview and a detail `Flow:` view per major user flow; the model validates | `likec4-modeling` |
+| 7 | Scaffold all services in one pass: an empty class per database model, empty contracts per endpoint, and route files with one stub per endpoint. | Classes without fields, and typed `# STUB:` functions that answer 501 | `endpoint-scaffold` |
+| 8 | Put the endpoints on the board. | One Backlog.md task per endpoint, labelled by service and route, with a milestone per stage, and per service a task for its database models and one for its contracts | `endpoint-backlog`, on top of `backlog-md` |
+| 9 | Split the work into one agent per service. Each fills in the models and contracts, called services first, and then outlines, implements and reviews each endpoint. | Classes with fields; markers move from `STUB` to `OUTLINED`, `IMPLEMENTED` and `REVIEWED` | `endpoint-scaffold`, then `implementation-outline` |
 | 10 | Build each page against its route, then test the flows end to end. | Pages that use types generated from the OpenAPI document | the frontend rules of the base prompt |
 
 **The user checks each of the steps 5.1 to 5.9 before the next one starts**, because a correction to a page or a wireframe changes everything after it. Record the agreed step in the phase line of the project's `AGENTS.md`, because the notes and drawings do not show whether the user has agreed them.
@@ -37,7 +37,7 @@ A project's `AGENTS.md` usually names the phase. If it does not, look for the ar
 3. Which of the results of steps 5.1 to 5.9 exist? Lines that still say `#unmapped` and a missing `# Endpoints` section mean that a note is not grouped yet.
 4. Does `.likec4/` have an element for every route and endpoint of the notes and a `Flow:` view for every major flow, and does `likec4 validate --json .likec4` pass?
 5. Does every endpoint of the notes have a `# STUB:` function, and do the models and contracts those functions name exist?
-6. Does the board have a task for every endpoint?
+6. Does the board have a task for every endpoint, and are the models and contracts tasks of each service done?
 7. Which stage markers do the route files carry? `grep -rhoE "^# (STUB|OUTLINED|IMPLEMENTED|REVIEWED):" services/ | sort | uniq -c` counts them.
 
 Tell the user which step you found and why, before starting work on it. If it is one of the steps 5.2 to 6 and nothing says that the user agreed the step before it, ask for that check first. Services need not be at the same step, so answer per service when they differ.

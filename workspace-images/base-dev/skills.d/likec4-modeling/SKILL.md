@@ -12,20 +12,10 @@ in sync with the code.
 
 Read the upstream `likec4-dsl` skill for DSL syntax and references; this skill defines our project conventions.
 
-## When to invoke
-
-- Setting up the first model of a project. For a full-stack project, see
-  "First model of a full-stack project" below.
-- Adding, renaming, or removing a function, endpoint, service, scanner,
-  or router that's represented as an `fn` element, or a route, endpoint,
-  page or database model of a full-stack project.
-- Changing what an endpoint or function calls, reads or writes, because
-  that changes a relationship of the model.
-- Authoring a new C4 view (context, container, component, sequence).
-- Reviewing a PR that touches files referenced by `.likec4/` elements.
-
 Change the model in the same commit or pull request as the code, so
-the two never disagree on `main`. After any change, run
+the two never disagree on `main`. That includes a change to what an
+endpoint or function calls, reads or writes, because it changes a
+relationship of the model. After any change, run
 `likec4 validate --json .likec4` to verify the model parses.
 
 ## C4 view layers
@@ -88,7 +78,7 @@ already exist, so do not invent structure the notes do not have:
 | Each CAP line | A relationship from the endpoint to the collections the line labels, and one from the consumer to the endpoint when the consumer is a page, a modal or a program without endpoints |
 | Each `calls` line under an endpoint | A relationship from that endpoint to the endpoint it calls |
 | Each DEP line of the third-party notes | A relationship from the endpoint to an element for the third party |
-| Each major user flow | One `dynamic view` with a `Flow:` title, in `views/flows/` |
+| Each major user flow | An overview and a detail `dynamic view` with `Flow:` titles, in `views/flows/` |
 
 Keep element kinds in `specs/`, and add one `view of` per service in
 `views/backend/` plus one system view.
@@ -118,13 +108,19 @@ example, the backend for frontend's `create_slot` endpoint points at
 `Backend.SavesAPI.SavesRoute.create_save_slot`, not at the Saves API as
 a whole.
 
-Propose the list of major flows to the user. Build each view from the
-notes: the page, the Client API endpoint behind each action, the
-endpoints in its `calls` lines in their order, and what those read or
-write. A step without an endpoint means a capability is missing, so add
-it to the note first. The diagrams in `docs/user-flows/` are early
-ideas. Use them only as a reminder of which flows exist, and follow the
-notes where the two differ.
+Propose the list of major flows to the user. A flow covers one goal of
+the user in at most about twenty steps, such as "Restore a save" and not
+"Save Management", because a picture of 30 boxes is unreadable without
+zooming. Its overview has one box per service and links to the detail
+view. Keep the default layout for detail views, because the sequence
+layout gives every endpoint its own column.
+
+Build the detail view from the notes: the page, the Client API endpoint
+behind each action, the endpoints in its `calls` lines in their order,
+and what those read or write. A step without an endpoint means a
+capability is missing, so add it to the note first. The diagrams in
+`docs/user-flows/` are early ideas, so follow the notes where the two
+differ.
 
 Descriptions are single-quoted, so an apostrophe ends the string early
 and the file no longer parses. Write "the slot of the user" or escape
@@ -132,7 +128,7 @@ the apostrophe.
 
 Finish with `likec4 validate --json .likec4`, then compare counts:
 every endpoint of every `# Endpoints` section has one `endpoint`
-element, and every agreed flow has one `Flow:` view. Show the user the
+element, and every agreed flow has its two `Flow:` views. Show the user the
 system view and one flow before scaffolding code. Record the model's
 location and the validate command in the project's `AGENTS.md`.
 
