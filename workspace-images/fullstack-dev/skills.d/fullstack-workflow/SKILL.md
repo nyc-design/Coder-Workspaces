@@ -15,24 +15,18 @@ A full-stack project is designed from the user's descriptions down to endpoints 
 | 2 | List the services. The user writes the list, or you propose one. | `docs/services.md`: file tree and status table | `service-scaffold` |
 | 3 | Scaffold the services folder. | Every service starts, answers a health check and has one test; no routes | `service-scaffold` |
 | 4 | Draw the major user flows as simple sequence diagrams. | `docs/user-flows/<flow>.md`, one Mermaid diagram each | `user-flow-diagrams` |
-| 5a | List what each page and modal needs from the Client API, the backend for frontend. No endpoints yet. | The Client API's capability note, with CAP lines that say `#unmapped` | `capability-map` |
-| 5b | Draw the wireframes of the pages and modals, with those capabilities as callouts. | `.excalidraw/` drawings whose callouts are filled from the note | `capability-map` |
-| 5c | Work out which internal services those capabilities need, and list what each service must provide. | One capability note per internal service, with CAP lines that say `#unmapped` | `capability-map` |
-| 5d | Group each internal service's capabilities into routes and endpoints. | Endpoint labels and an `# Endpoints` section in the internal services' notes | `capability-map` |
-| 5e | Work back from the internal endpoints to the Client API's routes and endpoints. | Endpoint labels and an `# Endpoints` section in the Client API's note | `capability-map` |
-| 5f | Show the Client API's endpoints on the wireframes. | Callouts that name endpoints | `capability-map` |
-| 5g | Map the third-party APIs and runtime dependencies each endpoint needs. | One third-party note per service with DEP lines | `capability-map` |
-| 6 | Set up the LikeC4 model from the capability notes and the flow diagrams. | `.likec4/`: an element per service, page, route, endpoint and collection, and one `Flow:` dynamic view per user flow; the model validates | `likec4-modeling` |
+| 5 | Map the capabilities, in nine steps (5.1 to 5.9): what the web app needs from the Client API, pages and modals, tabs and navigation, wireframes, what the internal services must provide, their endpoints, the Client API's endpoints and the internal endpoints each one calls, endpoints on the wireframes, third parties. | A capability note and a third-party note per service, and `.excalidraw/` drawings whose callouts are filled from the Client API's note | `capability-map` |
+| 6 | Set up the LikeC4 model from the capability and third-party notes, not from the diagrams of step 4. | `.likec4/`: an element per service, page, route, endpoint and collection, and one `Flow:` dynamic view per major user flow; the model validates | `likec4-modeling` |
 | 7 | Scaffold database models, then contracts, then route files with one stub per endpoint. | Models, contracts and `# STUB:` functions that answer 501 | `endpoint-scaffold` |
 | 8 | Put the endpoints on the board. | One Backlog.md task per endpoint, labelled by service and route, with a milestone per stage | `endpoint-backlog`, on top of `backlog-md` |
 | 9 | Outline, implement and review each endpoint. | Markers move from `STUB` to `OUTLINED`, `IMPLEMENTED` and `REVIEWED` | `implementation-outline` |
 | 10 | Build each page against its route, then test the flows end to end. | Pages that use types generated from the OpenAPI document | the frontend rules of the base prompt |
 
-**The user checks each of the steps 5a to 5g before the next one starts**, because a correction to a page or a wireframe changes everything after it. Record the agreed step in the phase line of the project's `AGENTS.md`, because the notes and drawings do not show whether the user has agreed them.
+**The user checks each of the steps 5.1 to 5.9 before the next one starts**, because a correction to a page or a wireframe changes everything after it. Record the agreed step in the phase line of the project's `AGENTS.md`, because the notes and drawings do not show whether the user has agreed them.
 
 Do not set up the LikeC4 model before step 6, because every regrouping would redraw it.
 
-**The capability notes, wireframes and LikeC4 model stay current for the life of the project**, also when an agent works on a single service or page (see "Keep it current" in `capability-map`). The diagrams of step 4 do not, because the model's `Flow:` views replace them.
+**The capability notes, wireframes and LikeC4 model stay current for the life of the project**, also when an agent works on a single service or page (see "Keep it current" in `capability-map`). The diagrams of step 4 are early ideas, and nobody updates them once the model exists.
 
 ## Find the current step
 
@@ -40,13 +34,13 @@ A project's `AGENTS.md` usually names the phase. If it does not, look for the ar
 
 1. Is there a service list, and does every service in it have a folder with code?
 2. Before the LikeC4 model exists: does `docs/user-flows/` have a diagram for each major action of the user's descriptions?
-3. Which of the results of steps 5a to 5g exist? Lines that still say `#unmapped` and a missing `# Endpoints` section mean that a note is not grouped yet.
+3. Which of the results of steps 5.1 to 5.9 exist? Lines that still say `#unmapped` and a missing `# Endpoints` section mean that a note is not grouped yet.
 4. Does `.likec4/` have an element for every route and endpoint of the notes and a `Flow:` view for every major flow, and does `likec4 validate --json .likec4` pass?
 5. Does every endpoint of the notes have a `# STUB:` function, and do the models and contracts those functions name exist?
 6. Does the board have a task for every endpoint?
 7. Which stage markers do the route files carry? `grep -rhoE "^# (STUB|OUTLINED|IMPLEMENTED|REVIEWED):" services/ | sort | uniq -c` counts them.
 
-Tell the user which step you found and why, before starting work on it. If it is one of the steps 5b to 6 and nothing says that the user agreed the step before it, ask for that check first. Services need not be at the same step, so answer per service when they differ.
+Tell the user which step you found and why, before starting work on it. If it is one of the steps 5.2 to 6 and nothing says that the user agreed the step before it, ask for that check first. Services need not be at the same step, so answer per service when they differ.
 
 ## Rules that hold in every step
 

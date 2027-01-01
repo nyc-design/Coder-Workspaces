@@ -1,6 +1,6 @@
 ---
 name: likec4-modeling
-description: Author and maintain LikeC4 architecture models — system context, container, component, and dynamic (sequence) views. Invoke when setting up a project's first model, in a full-stack project from its capability notes and user-flow diagrams, when adding/renaming/removing functions, routes, endpoints, database models, pages or services so the corresponding `.likec4/` files stay in sync with the code, or when authoring a new C4 view from scratch.
+description: Author and maintain LikeC4 architecture models — system context, container, component, and dynamic (sequence) views. Invoke when setting up a project's first model, in a full-stack project from its capability notes, when adding/renaming/removing functions, routes, endpoints, database models, pages or services so the corresponding `.likec4/` files stay in sync with the code, or when authoring a new C4 view from scratch.
 ---
 
 # Authoring & maintaining LikeC4 models
@@ -85,8 +85,10 @@ already exist, so do not invent structure the notes do not have:
 | Each `METHOD /path` of that route | An `endpoint` element inside the route |
 | Each page or modal the backend for frontend serves | A `page` element inside the web app, in `models/frontend/` |
 | Each distinct object label of the CAP lines, such as `#SaveSlot` | A `collection` element inside the owning service's `database`, in `models/database/` |
-| Each CAP line | A relationship from the consumer to the endpoint the line names, and from the endpoint to the collections the line labels |
-| Each diagram of `docs/user-flows/` | One `dynamic view` with a `Flow:` title, in `views/flows/` |
+| Each CAP line | A relationship from the endpoint to the collections the line labels, and one from the consumer to the endpoint when the consumer is a page, a modal or a program without endpoints |
+| Each `calls` line under an endpoint | A relationship from that endpoint to the endpoint it calls |
+| Each DEP line of the third-party notes | A relationship from the endpoint to an element for the third party |
+| Each major user flow | One `dynamic view` with a `Flow:` title, in `views/flows/` |
 
 Keep element kinds in `specs/`, and add one `view of` per service in
 `views/backend/` plus one system view.
@@ -114,13 +116,15 @@ model {
 A relationship starts at the endpoint that makes the call. For
 example, the backend for frontend's `create_slot` endpoint points at
 `Backend.SavesAPI.SavesRoute.create_save_slot`, not at the Saves API as
-a whole. When a note says a consumer uses a capability "through"
-another service, model both hops.
+a whole.
 
-Build each dynamic view from its Mermaid diagram, step for step, but
-with the endpoints in place of the diagram's plain-language arrows. A
-step whose arrow has no endpoint to point at means a capability is
-missing: add it to the note first, then to the model.
+Propose the list of major flows to the user. Build each view from the
+notes: the page, the Client API endpoint behind each action, the
+endpoints in its `calls` lines in their order, and what those read or
+write. A step without an endpoint means a capability is missing, so add
+it to the note first. The diagrams in `docs/user-flows/` are early
+ideas. Use them only as a reminder of which flows exist, and follow the
+notes where the two differ.
 
 Descriptions are single-quoted, so an apostrophe ends the string early
 and the file no longer parses. Write "the slot of the user" or escape
@@ -128,13 +132,12 @@ the apostrophe.
 
 Finish with `likec4 validate --json .likec4`, then compare counts:
 every endpoint of every `# Endpoints` section has one `endpoint`
-element, and every diagram has one `Flow:` view. Show the user the
+element, and every agreed flow has one `Flow:` view. Show the user the
 system view and one flow before scaffolding code. Record the model's
 location and the validate command in the project's `AGENTS.md`.
 
-From then on, the `Flow:` views replace the diagrams of
-`docs/user-flows/`, which are no longer updated. The order of a change
-is: capability note and wireframe, then the model, then models,
+From then on, nobody updates the diagrams of `docs/user-flows/`. The
+order of a change is: capability note and wireframe, then the model, then models,
 contracts and route files. A change that starts in code (a renamed
 function, a new helper call, a new collection field that changes what
 an endpoint writes) updates the model in the same change.
