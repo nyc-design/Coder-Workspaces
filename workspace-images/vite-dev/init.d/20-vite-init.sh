@@ -9,7 +9,7 @@ log() { printf '[vite-init] %s\n' "$*"; }
 # Each Playwright package runs only the Chromium build its own version names,
 # so each installed package installs its own browser. `npx <package>@latest`
 # is not used, because it installs the build of a newer version than the one in
-# the image. Both commands return at once when the build is already there.
+# the image. Each command returns at once when the build is already there.
 if command -v playwright >/dev/null 2>&1; then
     # Used by @playwright/test and the playwright CLI.
     playwright install chromium || log "Could not install Playwright Chromium"
@@ -27,6 +27,14 @@ if command -v playwright >/dev/null 2>&1; then
     if command -v playwright-mcp >/dev/null 2>&1; then
         playwright-mcp install-browser chromium || log "Could not install the Playwright MCP browser"
     fi
+fi
+
+# `likec4 export png` runs the headless shell of the Playwright version that the
+# likec4 package contains, which is usually older than the image's Playwright.
+if command -v likec4 >/dev/null 2>&1; then
+    likec4_package="$(dirname "$(dirname "$(readlink -f "$(command -v likec4)")")")"
+    node "$likec4_package/node_modules/playwright/cli.js" install --only-shell chromium \
+        || log "Could not install the browser for likec4 export"
 fi
 
 # Playwright CLI skills for Claude Code (token-efficient browser automation).
