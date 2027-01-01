@@ -22,7 +22,7 @@ Do not create a task per capability. The CAP lines stay in the notes, and an end
 | Labels | The service's folder name, as `backlog-md` requires, such as `saves_api`. Then the route as `route:<name>`, such as `route:saves`. Then `endpoint`, `models`, `contracts` or `page`, for the kind of task. |
 | Acceptance criteria | One `--ac` per CAP line that names this endpoint, with the line's text and its consumer, such as "Client API: Create an empty save slot". |
 | References | `--ref` the route file and the capability note. |
-| Dependencies | `--dep` the service's models and contracts tasks, and the endpoint tasks of other services that this endpoint calls. An endpoint of the backend for frontend depends on the internal endpoints behind its "through <Service>" capabilities. |
+| Dependencies | `--dep` the service's models and contracts tasks, and the tasks of the endpoints in this endpoint's `calls` lines in the note. |
 | Milestone | The stage the endpoint is working towards: `Outlined`, `Implemented` or `Reviewed`. |
 
 List the board's existing labels before adding one, as `backlog-md` describes, and reuse them. Create the three milestones once with `backlog milestone add <name>`. Then `backlog task list -l saves_api`, `-l route:saves` and `-m Outlined` give the user the views by service, by route and by stage.
