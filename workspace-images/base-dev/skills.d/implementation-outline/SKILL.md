@@ -38,7 +38,7 @@ For an approved outline, implement each step directly beneath its original comme
 Every endpoint has one sample test, which the user runs in the debugger to step through the code with real values.
 
 - Name the test `test_example_<function name>`, such as `test_example_import_playlist`, and put it in the route's ordinary test file. The user filters the Testing pane by `test_example_`, so give no other test or file that prefix.
-- Cover the main path: store the sample records, send one realistic request to the real endpoint, then check the answer and the changed records. Replace only calls to other services and third parties, with sample answers.
+- Cover the main path: start from the project's sample records, send one realistic request to the real endpoint, then check the answer and the changed records. Replace only calls to other services and third parties, with sample answers.
 - Write the whole example inside the test, without parametrizing, so the user can read it from top to bottom.
 
 When you hand over the endpoint, give the test's name and say what the example does in one sentence.

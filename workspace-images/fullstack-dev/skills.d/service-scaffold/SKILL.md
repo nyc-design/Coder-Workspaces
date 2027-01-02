@@ -38,12 +38,11 @@ services/
 
 1. Create the folders in your own worktree (see `git-worktrees`). Create the frontend with `pnpm create vite services/frontend --template react-ts`, then add Biome and Vitest and the scripts `typecheck`, `check`, `test` and `build`.
 2. Create the shared package with `uv init --lib services/backend/<project>_shared`. Then create each backend service with `just -g scaffold-service <service>_api "<what it owns and who calls it>"`. The command registers the service with uv and Ruff, runs its test and checks that V-NOC sees it. It keeps existing files, so it also completes a folder that has only a README.
-3. List the folder of every Python package, including the shared one, in the project's `.vscode/settings.json`. Without this list the editor's Testing pane finds no tests, because every service imports itself as `app`:
+3. List the folder of every Python package, including the shared one, in the project's `.vscode/settings.json`, and make sure Git does not ignore that file. Without the list the editor's Testing pane finds no tests, because every service imports itself as `app`. Put the repository's folder name in the interpreter path, because the plain `${workspaceFolder}` is ignored for the services:
 
    ```json
-   "python-envs.pythonProjects": [
-     { "path": "services/backend/saves_api", "envManager": "ms-python.python:venv", "packageManager": "ms-python.python:pip" }
-   ]
+   "python.defaultInterpreterPath": "${workspaceFolder:<repository>}/.venv/bin/python",
+   "python-envs.pythonProjects": [{ "path": "services/backend/saves_api" }]
    ```
 
 4. Keep it light and add nothing else yet. Routes, models and contracts come from `capability-map` and `endpoint-scaffold`. Settings, authentication, database access, clients and Dockerfiles come with the first endpoint that needs them.
