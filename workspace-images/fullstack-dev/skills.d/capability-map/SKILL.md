@@ -25,7 +25,7 @@ Work in this order:
 
 ## One capability note per service
 
-Each service has one note, attached to the service's folder as a V-NOC note: `vnoc doc new --no-marker --title <service>-capabilities <service folder>`. Keep the project's own name for these notes if it has one. If the command answers "no file", follow step 5 of the scaffold in `service-scaffold`, because V-NOC sees no code in the folder.
+Each service has one note, attached to the service's folder as a V-NOC note: `vnoc doc new --no-marker --title <service>-capabilities <service folder>`. Keep the project's own name for these notes if it has one. If the command answers "no file", follow step 6 of the scaffold in `service-scaffold`, because V-NOC sees no code in the folder.
 
 A consumer is whoever asks the service for something, and has one `## <consumer>` heading in the note. The consumers of an internal service are the services and programs that call it, such as `Client API` or `Arcade Agent`. The consumers of the Client API are the app's pages and modals, such as `Library Page` or `Save Slot Modal`, and until step 2 the one consumer `Web App`.
 
@@ -56,6 +56,8 @@ A consumer is whoever asks the service for something, and has one `## <consumer>
 ### Internal services (step 5)
 
 Add "through <Service>" to every other Client API capability that needs an internal service, and rerun `cap_callouts.py`. Each capability with "through <Service>" needs at least one capability in that service's note. Then add what other callers need: every arrow into a service in a diagram is at least one capability, with the arrow's sender as the consumer. Ask the user when no service clearly owns a capability.
+
+Then redraw the diagrams in `docs/user-flows/` from the notes, and show them with this step, so the user sees how the capabilities are divided between the services. Every message to a service is one of its capabilities, in a few words of the line's text.
 
 ## The CAP line
 

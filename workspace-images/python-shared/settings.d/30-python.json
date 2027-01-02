@@ -10,6 +10,7 @@
     },
     "ruff.lineLength": 160,
     "python.languageServer": "None",
+    "python.useEnvironmentsExtension": true,
     "python.testing.pytestEnabled": true,
     "python.testing.unittestEnabled": false,
     "basedpyright.analysis.typeCheckingMode": "standard"

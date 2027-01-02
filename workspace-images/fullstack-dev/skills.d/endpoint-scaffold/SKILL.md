@@ -5,9 +5,9 @@ description: Turn the capability notes into typed stubs in one pass, with an emp
 
 # Scaffold models, contracts and route files
 
-The input is each service's capability note with its `# Endpoints` section (see `capability-map`) and the LikeC4 model built from the notes (see `likec4-modeling`). If `.likec4/` has no element for the service's routes and endpoints yet, do that step first.
+The input is each service's capability note with its `# Endpoints` section (see `capability-map`) and the LikeC4 model built from the notes (see `likec4-modeling`).
 
-The notes and the model already settle every class name, function name and path, so scaffold every service in one pass. Only the fields need design work, which each service's agent does later from the board.
+The notes and the model settle every name and path, so scaffold every service in one pass. Each service's agent designs the fields later.
 
 ## Scaffold the empty stubs
 
@@ -48,7 +48,7 @@ async def create_save_slot(body: CreateSaveSlotRequest) -> CreateSaveSlotRespons
 
 ### Check and hand over
 
-1. Run each service's tests and linters. The app must have exactly the paths of the `# Endpoints` section and the health check.
+1. Run each service's tests and linters.
 2. If clients or frontend types are generated from OpenAPI, regenerate them (`openapi-typescript` for the frontend).
 3. Run `likec4 validate --json .likec4`, and check that every stub's function name is an `endpoint` identifier of the model and every database model class is a `collection`.
 4. Show the user the class names and route files, and have the scaffold merged before any service is handed out. The next step is the board (`endpoint-backlog`).
@@ -70,8 +70,11 @@ Show the user the models before the contracts, and the contracts before the firs
   name: str = Field(description="The name the player sees.")
   ```
 
-  Use the endpoint's function name, or the name of a background job. Written means created or changed. Write `none` when nothing does, and ask the user whether the field is needed. Update the lines in the same change as an endpoint that starts or stops using the field.
+  A name is an endpoint's function or a background job. Written means created or changed. Write `none` when nothing does, and ask the user whether the field is needed. Update the lines in the same change as an endpoint that starts or stops using the field.
 - **Contracts.** A response returns what the capabilities of its endpoint promise, not the whole database model. Add an endpoint's query parameters to its stub's signature at the same time.
+- **Samples.** In the same commit as the models, write one realistic record per database model in the service's `tests/samples.py`, such as `POKEMON_X = Game(...)`, and list the records by collection in `SAMPLES`. An identifier from another service is the one in that service's samples.
+- **Sample database.** The shared package has one pytest fixture, `sample_database`, which fills the database `example_<service>` with `SAMPLES`. It empties the database before a test and not after it, so the user can browse the records in DBCode. It starts the MongoDB of the project's `compose.yaml` if none answers on localhost. Each service has a test `test_example_database` that only uses the fixture, so the user can see the records before any endpoint exists.
+- **DBCode connection.** Add it once to `dbcode.connections` in `.vscode/settings.json`, with `"driver": "mongodb"`, `"connectionType": "host"`, the host and port, and `"driverOptions": {"protocol": "mongodb://"}`, without which DBCode cannot connect.
 - **Pages.** In the backend for frontend, the response of a page's first endpoint holds everything the page shows. Check it against the page's wireframe: every element on the drawing needs a field.
 
 Then regenerate the clients and frontend types.

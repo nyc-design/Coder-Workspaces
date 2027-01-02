@@ -1,8 +1,10 @@
 {
-  "_comment": "Tier 2 extensions manifest (python-dev). Layers on top of base-dev's 10-base.json. fullstack-dev gets this manifest via an explicit COPY in its Dockerfile (it does not derive from python-dev). ms-python.python uses Marketplace's native target because OpenVSX's universal package omits PET.",
+  "_comment": "Tier 2 extensions manifest (python-dev). Layers on top of base-dev's 10-base.json. fullstack-dev gets this manifest via an explicit COPY in its Dockerfile (it does not derive from python-dev). ms-python.python uses Marketplace's native target because OpenVSX's universal package omits PET. Its extension pack installs debugpy and vscode-python-envs into the cache, but an editor only gets the extensions a manifest names, so both are named here: debugpy runs Debug Test, and vscode-python-envs lets the Testing pane run each service from its own folder.",
   "shared": [
     "detachhead.basedpyright",
     "charliermarsh.ruff",
+    "ms-python.debugpy",
+    "ms-python.vscode-python-envs",
     "bruno-api-client.bruno"
   ],
   "shared_marketplace": [
