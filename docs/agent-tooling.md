@@ -94,7 +94,7 @@ agent's expected read path so Coder Agents (chatd) and in-workspace CLIs
   opens it, and `workbench.editorAssociations` shows it as a rendered preview. Keep
   each entry to one line, because the user wants a quick reminder, not documentation.
 - Skill catalogs are unified under one canonical at `~/.agents/skills`. The
-  canonical is **ephemeral per workspace** — rebuilt on every start by
+  folder is in each workspace's persistent home volume, so every start updates it with
   `workspace-images/base-dev/init.d/13-agent-skills.sh` from two image-layer
   inputs: `/usr/local/share/workspace-skills.d/` (per-skill SKILL.md
   directories) and `/usr/local/share/workspace-skills-install.d/` (JSON
@@ -106,6 +106,9 @@ agent's expected read path so Coder Agents (chatd) and in-workspace CLIs
   `~/.codex/skills/<name>`, `~/.gemini/skills/<name>`, `~/.coder/skills/<name>`).
   Provider dirs are still bind-mounted from the host, so stale per-skill
   symlinks are cleaned each run before the canonical is republished.
+  A skill the image ships is replaced, and removed once the image no longer ships
+  it. `just -g update-skills` does the same with the skills on `main`, for the
+  image folders listed in `/usr/local/share/workspace-image-folders`.
   Coder Agents (chatd)
   doesn't auto-discover `~/.agents/skills` — its built-in `SkillsDir`
   default is `.agents/skills` resolved relative to the project dir. The

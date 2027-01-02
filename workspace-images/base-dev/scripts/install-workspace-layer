@@ -15,6 +15,8 @@ for kind in init extensions settings skills skills-install just mcp; do
   mkdir -p "$share_dir/workspace-$kind.d"
   cp -R "$image_folder/$kind.d/." "$share_dir/workspace-$kind.d/"
 done
+# `just -g update-skills` reads which image folders this image consists of.
+basename "$image_folder" >> "$share_dir/workspace-image-folders"
 mkdir -p "$share_dir/workspace-prompts"
 # base-dev's prompt is system_prompt.txt; every other folder adds system_prompt_extension.txt.
 prompt_file="$image_folder/system_prompt_extension.txt"
