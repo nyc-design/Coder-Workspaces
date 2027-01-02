@@ -23,7 +23,7 @@ Each repository has one board, which every agent and the user share in both mode
 - **Where it is.** The board lives on the branch `backlog`, which holds only the `backlog/` folder and no code. Its worktree is at `/workspaces/worktrees/backlog/<Repo>`, for example `/workspaces/worktrees/backlog/Gamer-Arcade`. Code branches and `main` never contain `backlog/`.
 - **How to reach it.** In Backlog.md 1.57, the `backlog` command reads tasks only from the checkout it runs in. So put `BACKLOG_CWD=<board>` in front of every `backlog` command, for example `BACKLOG_CWD=/workspaces/worktrees/backlog/Gamer-Arcade backlog task view TASK-7`. Each shell command starts without the previous one's exports, so repeat the prefix every time. Without it, the command prints "No Backlog.md project found". Never run `backlog init` in a code worktree because of that message.
 - **Commits.** The board has `autoCommit` turned on. Every change, whether from the command line or from the web board, becomes its own commit on `backlog`, so agents never commit there. The only git command an agent runs in the board is `git -C <board> push -q origin backlog`. Push after claiming a task, after moving it to In Review, and after closing it, because a workspace can be deleted and the board must survive on GitHub.
-- **Statuses.** The statuses are To Do, In Progress, In Review and Done. In Review means the work is finished and waiting for someone to review and merge it. A task moves to Done only after its work is merged. In the first mode, that means merged into `main`; in the second mode, it means merged into the lead's integration branch. A task becomes ready only when every task it depends on is Done.
+- **Statuses.** The statuses are To Do, In Progress, In Review and Done. In Review means the work is finished and waiting for someone to review and merge it. A task moves to Done only after its work is merged. In the first mode, that means merged into the branch its pull request targets, usually `main`; in the second mode, it means merged into the lead's integration branch. A task becomes ready only when every task it depends on is Done.
 - **Labels.** Whoever creates a task labels it with each part of the repository it changes, named after that part's folder. For example, a task in `services/provisioner-api/` gets the label `provisioner-api`, and a task that also changes `services/web-app/` gets `web-app` as well. Reuse the labels that existing tasks already have, which `backlog task list --json | jq -r '[.tasks[].labels[]?] | unique[]'` prints, instead of inventing a near-duplicate such as `provisioner`. Then `backlog task list -l provisioner-api` lists one part's tasks.
 
 ### One writer for each task
@@ -35,7 +35,7 @@ Agents editing different tasks at the same moment is safe, and each edit becomes
 | Create or split tasks, and set dependencies and milestones | The user, or an agent the user asks | The lead |
 | Assign tasks | The user | The lead |
 | While assigned: the plan, notes, modified files, comments, criteria proven on the branch, and the move to In Review | The assigned agent | The assigned agent, which can be the lead |
-| Move to Done | The user after merging the pull request, or the agent when the user says it is merged | The lead after merging the branch |
+| Move to Done | The user after merging the pull request, or any agent that sees it is merged | The lead after merging the branch |
 
 Do not edit a task that someone else holds. Send that agent a message, or ask the user to.
 
@@ -68,12 +68,12 @@ If the browser shows Backlog.md's project initialization wizard for a board that
 This section is for an agent the user started on a task, and for a subagent the lead started.
 
 1. Find the board, read the task with `backlog task view <TASK-ID>` and read the task-execution guide.
-2. Check that the task is yours to take. In the first mode, the user named it. In the second mode, the lead's brief named it. Then claim it with `backlog task edit <TASK-ID> -s "In Progress" -a @<your name>`, and push the board. Your name is the branch you are about to create, such as `task-7-save-format`; in the second mode, the brief gives it.
+2. Check that the task is yours to take. In the first mode, the user named it, or gave you all tasks of a part of the repository. In the second mode, the lead's brief named it. Then claim it with `backlog task edit <TASK-ID> -s "In Progress" -a @<your name>`, and push the board. Your name is the branch you are about to create, such as `task-7-save-format`; in the second mode, the brief gives it.
 3. Create your own code worktree (see the `git-worktrees` skill). In the first mode, branch from `origin/main`. In the second mode, branch from the lead's integration branch.
 4. Record your plan in the task before coding. Add notes and modified files as you go. Write questions as task comments, for example `--comment "Which save format?" --comment-author @<your name>`, and ask the user or the lead directly as well.
 5. If the work needs changes outside the task, stop and ask the user or the lead instead of widening the task.
 6. When the work is finished, check only the acceptance criteria you proved on your branch. Then commit and push your branch.
-   - **First mode:** open one pull request to `main`, and add it to the task with `--add-ref <pull request URL>`. Write the final summary, move the task to In Review, push the board and tell the user. Move the task to Done only when the user says the pull request is merged.
+   - **First mode:** open one pull request to `main`, and add it to the task with `--add-ref <pull request URL>`. Write the final summary, move the task to In Review, push the board and tell the user. Move the task to Done only when the pull request is merged.
    - **Second mode:** do not open a pull request. Move the task to In Review, push the board, and report your branch, commit, what you verified and how, and anything left open. The lead writes the final summary and moves the task to Done after merging.
 
 ## Leading as an agent

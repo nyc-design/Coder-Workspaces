@@ -24,7 +24,7 @@ Follow the base prompt for docstrings. Keep each paragraph on one line. Keep ste
 
 ## Track agreement and implementation
 
-Keep one TodoForge marker directly above the function, before any decorators. Change only the stage word, as in `# OUTLINED: import_playlist`.
+Keep one TodoForge marker directly above the function, before any decorators. Change only the stage word, as in `# OUTLINED: import_playlist`. If the function has a task on a Backlog.md board, update the task at the same time.
 
 - `STUB` means the signature exists but the user has not agreed to the outline, even if all comments are written.
 - `OUTLINED` means the user agreed and implementation is unfinished. Set it on agreement unless the project reserves the change for the user.
