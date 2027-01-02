@@ -1,0 +1,4 @@
+{
+  "upstream": {"openvsx": "ms-python.python"},
+  "targets": ["linux-x64", "linux-arm64"]
+}
