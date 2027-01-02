@@ -35,8 +35,8 @@ The stage marker above the function in the route file is the truth about an endp
 |---|---|
 | `STUB` | To Do, milestone `Outlined`. In Progress once an agent is writing the outline. |
 | `OUTLINED` (the user agreed to the outline) | Milestone `Implemented`. |
-| `IMPLEMENTED` (code under every step, checks pass, pull request open) | In Review, milestone `Reviewed`. |
-| `IMPLEMENTED` or `REVIEWED`, and the pull request is merged | Done, because other tasks wait for the merged code. `REVIEWED` still needs the user's word. |
+| `IMPLEMENTED` (code under every step, checks pass, the route's pull request open) | In Review, milestone `Reviewed`. |
+| `IMPLEMENTED` or `REVIEWED`, and the route's pull request is merged | Done, because other tasks wait for the merged code. `REVIEWED` still needs the user's word. |
 
 One task follows its endpoint through all stages. If the user wants the outline of a whole route agreed before any implementation starts, give the route one extra task "Outline the <Route> Route" that the route's endpoint tasks depend on.
 
@@ -50,15 +50,24 @@ One task follows its endpoint through all stages. If the user wants the outline 
 
 ## Work through a service
 
-Once the scaffold is merged, one agent takes all tasks of a service. When the user leads, the user starts one chat per service, and naming the service makes its tasks yours. When an agent leads, it hands out one service per subagent, within the limit of the `coder-subagents` skill, and only the lead moves tasks to Done.
+Once the scaffold is merged, one agent works on each service. When the user leads, the user starts one chat per service, and only tasks of that service are yours. When an agent leads, it hands out one service per subagent, within the limit of the `coder-subagents` skill, and the branches and merges follow `backlog-md` instead of the next section.
 
-Repeat these steps, in every chat and after every compaction, until the service has no open task:
+### Branches and pull requests
 
-1. **Bring your tasks up to date.** List them with `BACKLOG_CWD=<board> backlog task list -l <service> --plain`. Move a task in In Review to Done when its pull request is merged (`gh pr view <URL> --json state`). Finish a task you have In Progress before you claim another.
-2. **Take the next ready task.** `BACKLOG_CWD=<board> backlog task list --ready --status "To Do" -l <service> --plain` lists the tasks that can start. Requests from other services come first, then the models, the contracts, and the endpoints route by route.
-3. **Do the task** as "Working on one task" in `backlog-md` describes, including claiming it and pushing the board. Models and contracts follow "Fill in the models and contracts" in `endpoint-scaffold`, and endpoints follow `implementation-outline`.
+- **One pull request per service**, from a service branch such as `feat/saves-api` to `main`. Commit the database models and the contracts straight to the service branch, and open the pull request as a draft with the first of them.
+- **One pull request per route**, from a branch such as `feat/saves-api-slots-route` to the service branch. It holds all endpoints of the route. Finish and merge one route before you start the next, because routes share methods.
+- **A task is Done when its work is in the service branch:** a route's endpoint tasks when the route's pull request is merged, and the models and contracts tasks when the user has agreed to them.
+- **Code of another service that is not in `main` yet**, such as contracts you call, comes from merging that service's branch into yours. The called service's pull request then goes into `main` before yours. Use merge commits and never squash, because a squashed branch conflicts with the branches that already contain it.
+
+### The steps
+
+Repeat these steps, in every chat and after every compaction:
+
+1. **Bring your tasks up to date.** List them with `BACKLOG_CWD=<board> backlog task list -l <service> --plain`, and move those to Done that meet the rule above (`gh pr view <URL> --json state`). Finish what is In Progress first.
+2. **Ask the user what to take next.** `BACKLOG_CWD=<board> backlog task list --ready --status "To Do" -l <service> --plain` lists the tasks that can start. Show them grouped by route, recommend one task or route, and wait for the answer. Recommend requests from other services first, then the models, the contracts, and one route at a time. Choose yourself only when the user has told you to.
+3. **Do the work** as "Working on one task" in `backlog-md` describes, including claiming each task and pushing the board, but with the branches above. Models and contracts follow "Fill in the models and contracts" in `endpoint-scaffold`, and endpoints follow `implementation-outline`.
 4. **Change the marker and the task together** at every stage of an endpoint, as the table above says. When you wait for the user's agreement, say so in the task's notes.
-5. **When no task is ready,** look up what the blocked ones depend on. If such a task is In Review and its pull request is merged, move it to Done, also when it belongs to another service. Otherwise tell the user which task or pull request you are waiting for, and end your turn. Never start a blocked task.
+5. **When no task is ready,** look up what the blocked ones depend on. If such a task meets the rule for Done, move it there, also when it belongs to another service. Otherwise tell the user which task or pull request you are waiting for, and end your turn. Never start a blocked task.
 
 **When you need something from another service,** such as a missing contract field, do not change its code or its tasks. Create a task with that service's label that says what you need and why, and tell the user, because separate chats cannot message each other. Make your own task depend on the new one. `--dep` replaces the whole list, so repeat the existing dependencies.
 

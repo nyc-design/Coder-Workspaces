@@ -58,11 +58,19 @@ async def create_save_slot(body: CreateSaveSlotRequest) -> CreateSaveSlotRespons
 Two rules let one agent per service work at the same time:
 
 - **A service's agent edits only its own service's contract modules.** When it needs a field from another service, it puts a task for that service on the board (see "Work through a service" in `endpoint-backlog`).
-- **Services are filled in from the leaves inward.** The contracts of a service that others call are agreed and merged before those of its callers, because a caller's fields depend on them. If two services call each other, agree the fields of those calls with the user first. Database models do not wait for other services.
+- **Services are filled in from the leaves inward.** The contracts of a service that others call are agreed and in its service branch before those of its callers are written, because a caller's fields depend on them. If two services call each other, agree the fields of those calls with the user first. Database models do not wait for other services.
 
 Show the user the models before the contracts, and the contracts before the first outline.
 
-- **Database models.** Take the fields from what the capabilities read and change. Give every field a type and a short description, and add to the docstring what identifies a document.
+- **Database models.** Take the fields from what the capabilities read and change. Give every field a type and a short description, and add to the docstring what identifies a document. Above each field, name the functions that write and read it, in exactly this format:
+
+  ```python
+  # Written by: create_save_slot, rename_save_slot
+  # Read by: list_save_slots
+  name: str = Field(description="The name the player sees.")
+  ```
+
+  Use the endpoint's function name, or the name of a background job. Written means created or changed. Write `none` when nothing does, and ask the user whether the field is needed. Update the lines in the same change as an endpoint that starts or stops using the field.
 - **Contracts.** A response returns what the capabilities of its endpoint promise, not the whole database model. Add an endpoint's query parameters to its stub's signature at the same time.
 - **Pages.** In the backend for frontend, the response of a page's first endpoint holds everything the page shows. Check it against the page's wireframe: every element on the drawing needs a field.
 
