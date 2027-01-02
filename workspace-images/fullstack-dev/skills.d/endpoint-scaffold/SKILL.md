@@ -57,7 +57,7 @@ async def create_save_slot(body: CreateSaveSlotRequest) -> CreateSaveSlotRespons
 
 Two rules let one agent per service work at the same time:
 
-- **A service's agent edits only its own service's contract modules.** When it needs a field from another service, it asks that service's agent or the user.
+- **A service's agent edits only its own service's contract modules.** When it needs a field from another service, it puts a task for that service on the board (see "Work through a service" in `endpoint-backlog`).
 - **Services are filled in from the leaves inward.** The contracts of a service that others call are agreed and merged before those of its callers, because a caller's fields depend on them. If two services call each other, agree the fields of those calls with the user first. Database models do not wait for other services.
 
 Show the user the models before the contracts, and the contracts before the first outline.

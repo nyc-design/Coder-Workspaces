@@ -35,7 +35,7 @@ Agents editing different tasks at the same moment is safe, and each edit becomes
 | Create or split tasks, and set dependencies and milestones | The user, or an agent the user asks | The lead |
 | Assign tasks | The user | The lead |
 | While assigned: the plan, notes, modified files, comments, criteria proven on the branch, and the move to In Review | The assigned agent | The assigned agent, which can be the lead |
-| Move to Done | The user after merging the pull request, or the agent when the user says it is merged | The lead after merging the branch |
+| Move to Done | The user after merging the pull request, or any agent that sees it is merged | The lead after merging the branch |
 
 Do not edit a task that someone else holds. Send that agent a message, or ask the user to.
 
@@ -68,12 +68,12 @@ If the browser shows Backlog.md's project initialization wizard for a board that
 This section is for an agent the user started on a task, and for a subagent the lead started.
 
 1. Find the board, read the task with `backlog task view <TASK-ID>` and read the task-execution guide.
-2. Check that the task is yours to take. In the first mode, the user named it. In the second mode, the lead's brief named it. Then claim it with `backlog task edit <TASK-ID> -s "In Progress" -a @<your name>`, and push the board. Your name is the branch you are about to create, such as `task-7-save-format`; in the second mode, the brief gives it.
+2. Check that the task is yours to take. In the first mode, the user named it, or gave you all tasks of a part of the repository. In the second mode, the lead's brief named it. Then claim it with `backlog task edit <TASK-ID> -s "In Progress" -a @<your name>`, and push the board. Your name is the branch you are about to create, such as `task-7-save-format`; in the second mode, the brief gives it.
 3. Create your own code worktree (see the `git-worktrees` skill). In the first mode, branch from `origin/main`. In the second mode, branch from the lead's integration branch.
 4. Record your plan in the task before coding. Add notes and modified files as you go. Write questions as task comments, for example `--comment "Which save format?" --comment-author @<your name>`, and ask the user or the lead directly as well.
 5. If the work needs changes outside the task, stop and ask the user or the lead instead of widening the task.
 6. When the work is finished, check only the acceptance criteria you proved on your branch. Then commit and push your branch.
-   - **First mode:** open one pull request to `main`, and add it to the task with `--add-ref <pull request URL>`. Write the final summary, move the task to In Review, push the board and tell the user. Move the task to Done only when the user says the pull request is merged.
+   - **First mode:** open one pull request to `main`, and add it to the task with `--add-ref <pull request URL>`. Write the final summary, move the task to In Review, push the board and tell the user. Move the task to Done only when the pull request is merged.
    - **Second mode:** do not open a pull request. Move the task to In Review, push the board, and report your branch, commit, what you verified and how, and anything left open. The lead writes the final summary and moves the task to Done after merging.
 
 ## Leading as an agent
