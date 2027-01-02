@@ -102,6 +102,7 @@ base-dev (core tools, Docker, Git, GCP, AI CLIs)
 | `13-agent-skills.sh` | Update `~/.agents/skills` from the image's skills and publish them to each agent |
 | `14-global-justfile.sh` | Write `~/.config/just/justfile` (`just -g`) importing every image's `just.d/*.just` |
 | `16-workspace-guide.sh` | Join every image's `guide.md` into `~/WORKSPACE-GUIDE.md`, the user's short guide (`just -g guide` opens it) |
+| `17-backlog-board.sh` | Serve the repository's Backlog.md board on port 6420 if it is checked out in `/workspaces/worktrees/backlog/` |
 | `28-project-customizations.sh` | Layer project devcontainer settings and install project extension recommendations |
 
 ## Workspace container (project-workspace)

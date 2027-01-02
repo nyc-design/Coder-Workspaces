@@ -11,7 +11,7 @@ Open this file from any editor terminal with `just -g guide`. `just -g` lists th
 
 ## Backlog board
 
-- **Open it:** use File > Add Folder to Workspace with `/workspaces/worktrees/backlog/<repo>`, then run "Backlog: Open Kanban Board". You can also ask an agent for the web link.
+- **Open it:** use File > Add Folder to Workspace with `/workspaces/worktrees/backlog/<repo>`, then run "Backlog: Open Kanban Board". For the web board, ask an agent for the link once and bookmark it. The board starts with the workspace.
 - **Finish a task:** tell the agent when you have merged its pull request, so that it moves the task to Done.
 
 ## Git shortcuts
