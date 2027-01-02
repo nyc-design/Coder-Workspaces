@@ -27,7 +27,7 @@ Read each changed file in full around the change, and find the callers and consu
 - **Approach:** step back from the lines and ask whether this is the most streamlined, clean and DRY way to reach the goal. Look for a simpler design, fewer moving parts, logic duplicated within the change or with existing code, helpers that already exist, and layers or abstractions the goal does not need. When you suggest a different approach, sketch it briefly and say what it saves.
 - **Correctness:** does it do what the intent says? Edge cases, empty and error inputs, failure handling, concurrency, off-by-one, and resource cleanup.
 - **Security:** injection, unvalidated external input, secrets in code or logs, permissions widened.
-- **Tests:** do tests exist for the changed behaviour, and would they fail if the change were reverted? Run the project's tests and checks for the affected area. Report what you ran and the result.
+- **Tests:** do tests exist for the changed behaviour, and would they fail if the change were reverted? Does a new endpoint's `test_example_` test run the real code? Run the project's tests and checks for the affected area. Report what you ran and the result.
 - **Conventions:** follows the repository's patterns, naming and `AGENTS.md` rules.
 - **Docstrings and comments:** new and changed ones follow the base prompt's rule. Quote any phrase a reader would have to decode.
 - **Reinvention:** hand-written code where an existing dependency or an actively maintained library already does the job.

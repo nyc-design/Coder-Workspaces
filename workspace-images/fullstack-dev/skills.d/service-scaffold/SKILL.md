@@ -37,7 +37,7 @@ services/
 ```
 
 1. Create the folders in your own worktree (see `git-worktrees`). Create the frontend with `pnpm create vite services/frontend --template react-ts`, then add Biome and Vitest and the scripts `typecheck`, `check`, `test` and `build`.
-2. Create the shared package with `uv init --lib services/backend/<project>_shared`. Then create each backend service with `just -g scaffold-service <service>_api "<what it owns and who calls it>"`. The command registers the service with uv and Ruff, runs its test and checks that V-NOC sees it. It keeps existing files, so it also completes a folder that has only a README.
+2. Create the shared package with `uv init --lib services/backend/<project>_shared`. Then create each backend service with `just -g scaffold-service <service>_api "<what it owns and who calls it>"`. The command registers the service with uv, Ruff and the editor's Testing pane, runs its test and checks that V-NOC sees it. It keeps existing files, so it also completes a folder that has only a README.
 3. Keep it light and add nothing else yet. Routes, models and contracts come from `capability-map` and `endpoint-scaffold`. Settings, authentication, database access, clients and Dockerfiles come with the first endpoint that needs them.
 4. Run `uvx ruff check` and `uvx ruff format --check`, and the frontend's `pnpm typecheck`, `pnpm check` and `pnpm build`.
 5. Run `vnoc show <folder>` for the frontend, the shared package and any service the command did not create. "no file" means that V-NOC sees no code there, so add the missing files. V-NOC does not read Go, Rust, C# or Swift, so put the notes of such a service on the `services` folder, with its name in the title.

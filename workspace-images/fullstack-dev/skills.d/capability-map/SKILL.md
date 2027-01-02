@@ -57,6 +57,8 @@ A consumer is whoever asks the service for something, and has one `## <consumer>
 
 Add "through <Service>" to every other Client API capability that needs an internal service, and rerun `cap_callouts.py`. Each capability with "through <Service>" needs at least one capability in that service's note. Then add what other callers need: every arrow into a service in a diagram is at least one capability, with the arrow's sender as the consumer. Ask the user when no service clearly owns a capability.
 
+Then redraw the diagrams in `docs/user-flows/` from the notes, and show them with this step, so the user sees how the capabilities are divided between the services. Every message to a service is one of its capabilities, in a few words of the line's text.
+
 ## The CAP line
 
 ```

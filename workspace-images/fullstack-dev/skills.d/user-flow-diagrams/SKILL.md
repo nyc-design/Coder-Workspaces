@@ -49,4 +49,4 @@ An expired or used code requires a new one. After removal, the agent can no long
 
 Render every diagram once, for example with `excalidraw mermaid <file>.mmd --out /tmp/<file>.excalidraw`, because a Mermaid syntax error shows nothing in the editor preview. Then list for the user the flows drawn and the questions the diagrams raised.
 
-The diagrams are ideation for `capability-map`, the next step. From then on the capability notes decide, and the LikeC4 model is built from the notes. Once that model exists, the diagrams are a snapshot of the early ideas, so do not update them or rely on them. Change or add flows as `Flow:` views of the model (see `likec4-modeling`).
+The diagrams are ideation for `capability-map`, the next step. From then on the capability notes decide. The diagrams are redrawn once from the notes, when the internal services' capabilities are mapped. Once the LikeC4 model exists, do not update the diagrams or rely on them. Change or add flows as `Flow:` views of the model (see `likec4-modeling`).

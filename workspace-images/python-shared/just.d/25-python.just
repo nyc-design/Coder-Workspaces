@@ -5,7 +5,7 @@ uv-sync:
 
 # Scaffold a backend service, or complete its folder: `scaffold-service saves_api "Owns the save files"`
 [group('python'), no-cd, positional-arguments]
-scaffold-service service description="":
+scaffold-service service description="": && testing-pane
     #!/usr/bin/env bash
     set -euo pipefail
     service="${1%/}" description="$2"
@@ -91,3 +91,46 @@ scaffold-service service description="":
     uv run --quiet --directory "$service" pytest -q
     vnoc show "$service" > /dev/null
     echo "$service is ready, and V-NOC can attach notes to it."
+
+# Show the tests of every package of the uv workspace in the editor's Testing pane
+[group('python'), no-cd]
+testing-pane:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd "$(git rev-parse --show-toplevel)"
+    # Every service imports itself as `app`, so the editor has to run each package's tests from the package's own folder.
+    uv run --quiet --no-project python - <<'PYTHON'
+    import json
+    import sys
+    import tomllib
+    from pathlib import Path
+
+    workspace = tomllib.loads(Path("pyproject.toml").read_text()).get("tool", {}).get("uv", {}).get("workspace", {})
+    excluded = {path for pattern in workspace.get("exclude", []) for path in Path().glob(pattern)}
+    packages = {path for pattern in workspace.get("members", []) for path in Path().glob(pattern)} - excluded
+    projects = [
+        {"path": path.as_posix(), "envManager": "ms-python.python:venv", "packageManager": "ms-python.python:pip"}
+        for path in sorted(packages)
+        if (path / "pyproject.toml").exists()
+    ]
+    if not projects:
+        sys.exit("The root pyproject.toml has no uv workspace, so the Testing pane needs no list of packages.")
+
+    settings_path = Path(".vscode/settings.json")
+    try:
+        settings = json.loads(settings_path.read_text()) if settings_path.exists() else {}
+    except json.JSONDecodeError:
+        # Rewriting a file with comments would delete the comments.
+        sys.exit(f"{settings_path} has comments. Set this in it by hand:\n\"python-envs.pythonProjects\": {json.dumps(projects, indent=2)}")
+    if settings.get("python-envs.pythonProjects") != projects:
+        settings["python-envs.pythonProjects"] = projects
+        settings_path.parent.mkdir(exist_ok=True)
+        settings_path.write_text(json.dumps(settings, indent=2) + "\n")
+    print(f"The Testing pane lists {len(projects)} packages. Commit {settings_path}.")
+    PYTHON
+
+# Start MongoDB for tests on localhost:27017. Docker starts it again with the workspace
+[group('python')]
+mongodb:
+    @docker start mongodb > /dev/null 2>&1 || docker run --detach --name mongodb --restart unless-stopped --publish 127.0.0.1:27017:27017 mongo:8 > /dev/null
+    @echo "MongoDB is running on mongodb://localhost:27017"

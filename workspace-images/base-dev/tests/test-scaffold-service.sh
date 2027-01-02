@@ -37,9 +37,19 @@ for service in client_api saves_api; do
     || fail "$service is not in both the uv workspace and Ruff's source list: $(cat pyproject.toml)"
 done
 
+# The Testing pane runs every package from its own folder, and other settings of the project stay.
+[ "$(jq -r '."python-envs.pythonProjects"[].path' .vscode/settings.json | tr '\n' ' ')" = \
+  "services/backend/client_api services/backend/demo_shared services/backend/saves_api " ] \
+  || fail "the Testing pane does not list every package: $(cat .vscode/settings.json)"
+jq '. + {"editor.tabSize": 2}' .vscode/settings.json > "$T/settings" && cp "$T/settings" .vscode/settings.json
+
 git add -A
 scaffold saves_api || fail "second run: $(cat "$T/output")"
-git diff --exit-code -- '*.toml' '*.py' '*.md' || fail "a second run changed files"
+git diff --exit-code -- '*.toml' '*.py' '*.md' '*.json' || fail "a second run changed files"
+printf '{\n  // my comment\n}\n' > .vscode/settings.json
+if just --justfile "$fragment" testing-pane > "$T/output" 2>&1; then fail "a settings file with comments was accepted"; fi
+grep -q "saves_api" "$T/output" || fail "the list to paste was not printed: $(cat "$T/output")"
+grep -q "my comment" .vscode/settings.json || fail "the settings file with comments was changed"
 if scaffold ../outside; then fail "a path outside the repository was accepted"; fi
 
 echo "PASS: scaffold-service creates, completes and repeats a service scaffold"
