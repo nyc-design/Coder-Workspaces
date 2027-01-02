@@ -25,7 +25,7 @@ Work in this order:
 
 ## One capability note per service
 
-Each service has one note, attached to the service's folder as a V-NOC note: `vnoc doc new --no-marker --title <service>-capabilities <service folder>`. Keep the project's own name for these notes if it has one. If the command answers "no file", follow step 5 of the scaffold in `service-scaffold`, because V-NOC sees no code in the folder.
+Each service has one note, attached to the service's folder as a V-NOC note: `vnoc doc new --no-marker --title <service>-capabilities <service folder>`. Keep the project's own name for these notes if it has one. If the command answers "no file", follow step 6 of the scaffold in `service-scaffold`, because V-NOC sees no code in the folder.
 
 A consumer is whoever asks the service for something, and has one `## <consumer>` heading in the note. The consumers of an internal service are the services and programs that call it, such as `Client API` or `Arcade Agent`. The consumers of the Client API are the app's pages and modals, such as `Library Page` or `Save Slot Modal`, and until step 2 the one consumer `Web App`.
 
