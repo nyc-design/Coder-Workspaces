@@ -53,6 +53,12 @@ picks up new upstream releases. Adding an extension needs only a new folder
 with an `extension.json`; see [`extensions/README.md`](../extensions/README.md).
 Test: `base-dev/tests/test-extensions-github.sh`.
 
+`extensions/ms-python.python/` repackages the Python extension so that only the
+Testing pane's refresh button searches for tests. Upstream also searches on
+every window load, environment change and save, with one pytest process per
+project at once, and has no setting for it. Nine projects filled four CPUs for
+about ten seconds per search.
+
 `vnoc.vnoc` (V-NOC) bundles a native Rust binary, and upstream
 ([yaredtsy/vnoc](https://github.com/yaredtsy/vnoc)) publishes no `linux-arm64`
 VSIX. `extensions/vnoc.vnoc/` builds upstream's latest stable tag for both
