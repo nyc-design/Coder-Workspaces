@@ -36,6 +36,20 @@ jq -e '.mcpServers.extra.command == "extra-mcp" and .mcpServers.playwright.comma
 [ -x "$T/share/workspace-init.d/$(ls "$images/base-dev/init.d" | grep '\.sh$' | head -1)" ] \
   || fail "init scripts are not executable"
 
+# update-skills installs the skills.d folders on main of exactly the folders this image consists of.
+mkdir -p "$T/main/Coder-Workspaces-main/workspace-images" "$T/bin" "$T/config/just" "$T/skills-home"
+for folder in base-dev vite-dev fullstack esp-dev; do
+  mkdir -p "$T/main/Coder-Workspaces-main/workspace-images/$folder"/{skills.d/"new-$folder",skills-install.d}
+  echo "latest" > "$T/main/Coder-Workspaces-main/workspace-images/$folder/skills.d/new-$folder/SKILL.md"
+done
+tar -czf "$T/main.tar.gz" -C "$T/main" Coder-Workspaces-main
+printf '#!/bin/sh\ncat "%s"\n' "$T/main.tar.gz" > "$T/bin/curl"
+chmod +x "$T/bin/curl"
+HOME="$T/skills-home" PATH="$T/bin:$PATH" \
+  just --justfile "$images/base-dev/just.d/10-base.just" update-skills >/dev/null
+[ "$(ls "$T/skills-home/.agents/skills" | tr '\n' ' ')" = "new-base-dev new-fullstack new-vite-dev " ] \
+  || fail "update-skills installed the wrong skills: $(ls "$T/skills-home/.agents/skills")"
+
 # guide.md is optional: cpp-dev has none, so installing it adds no part.
 sh "$install" "$images/cpp-dev" 20-cpp
 [ ! -e "$T/share/workspace-guide.d/20-cpp.md" ] || fail "an image without guide.md added a guide part"
@@ -48,4 +62,4 @@ expected_headings="$(cat "$images/base-dev/guide.md" "$images/vite-dev/guide.md"
   || fail "guide parts are missing or out of order: $(cat "$T/home/WORKSPACE-GUIDE.md")"
 ! grep -q "old guide" "$T/home/WORKSPACE-GUIDE.md" || fail "the old guide was not replaced"
 
-echo "PASS: install-workspace-layer stacks folders, merges MCP fragments and joins the guide"
+echo "PASS: install-workspace-layer stacks folders, merges MCP fragments, feeds update-skills and joins the guide"

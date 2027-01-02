@@ -97,6 +97,26 @@ for scenario in fresh preserved legacy; do
   printf 'PASS: %s prompt/skills publishing and rerun\n' "$scenario"
 done
 
+# The home volume survives a restart: a changed skill is replaced, a dropped one is
+# removed, and a skill the user installed stays.
+home="$fixture_root/restart"
+run_skills() { env HOME="$home" BASH_ENV=/dev/null bash "$fixture_root/skills.sh" > "$fixture_root/skills.log" 2>&1; }
+skills="$home/.agents/skills"
+mkdir -p "$fixture_root/image-skills/dropped" "$skills/mine" "$skills/bundled"
+printf 'Dropped\n' > "$fixture_root/image-skills/dropped/SKILL.md"
+printf 'Mine\n' > "$skills/mine/SKILL.md"
+printf 'Old version\n' > "$skills/bundled/SKILL.md"
+printf 'Old extra file\n' > "$skills/bundled/old.md"
+run_skills
+cmp "$fixture_root/image-skills/bundled/SKILL.md" "$skills/bundled/SKILL.md"
+[[ ! -e "$skills/bundled/old.md" && -f "$skills/dropped/SKILL.md" ]]
+rm -r "$fixture_root/image-skills/dropped"
+run_skills
+[[ ! -e "$skills/dropped" && ! -L "$home/.coder/skills/dropped" ]]
+[[ "$(cat "$skills/mine/SKILL.md")" == Mine ]]
+! grep -q 'updated skill' "$fixture_root/skills.log"
+printf 'PASS: a restart replaces changed skills and removes dropped ones\n'
+
 # A noninteractive CLI may still drain stdin. It must not consume the next
 # manifest entry from the installer's read loop.
 mkdir -p "$fixture_root/bin" "$fixture_root/install-lists"

@@ -145,7 +145,7 @@ USER root
 # 11-agent-prompts.sh concatenates with the child prompts into ~/.coder/AGENTS.md;
 # init.d, extensions.d, settings.d, skills.d, skills-install.d, just.d and mcp.d
 # go to the matching /usr/local/share/workspace-*.d dirs. Child images stack on
-# those paths. 13-agent-skills.sh rebuilds ~/.agents/skills from the skills dirs
+# those paths. 13-agent-skills.sh updates ~/.agents/skills from the skills dirs
 # on every start; skills that need no workspace live in coder-agents-config/skills/.
 RUN --mount=type=bind,source=workspace-images,target=/tmp/workspace-images \
     sh /tmp/workspace-images/base-dev/scripts/install-workspace-layer /tmp/workspace-images/base-dev 00-base

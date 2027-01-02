@@ -26,6 +26,7 @@ The Windows and Linux keys are in brackets. The first two need the Source Contro
 
 ## Good to know
 
+- **Get the latest skills:** run `just -g update-skills`, then tell a running chat to read the skill again. A restart also updates them.
 - **New or changed secrets:** run `just -g refresh-secrets`, then open a new terminal.
 - **Excalidraw's Library panel** is shared by all workspaces, so a change there shows up everywhere.
 - **Mac or Windows work:** switch on the Mac or Windows Development MCP in the chat, and keep that computer awake.

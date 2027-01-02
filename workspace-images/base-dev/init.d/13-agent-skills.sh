@@ -4,13 +4,13 @@
 # `skills` CLI, then publish per-skill symlinks into every agent's expected
 # skills directory.
 #
-# Persistence: ~/.agents is NOT bind-mounted from the host. The canonical
-# catalog is rebuilt from scratch on every workspace start, sourced entirely
-# from the immutable image layers below. This keeps per-workspace state in
-# step with the running image — no drift across recreates, no manual cleanup
-# of stale skills — and means skill updates ride alongside image updates.
-# User-installed-at-runtime additions are NOT persisted (use the JSON
-# install list below if you want a skill on every workspace).
+# Persistence: ~/.agents is in the workspace's home volume, so it survives a
+# restart. Every start therefore replaces each skill the image ships and removes
+# one it no longer ships. Skills installed by hand stay, but an edit to a
+# shipped skill is lost; change it in this repository instead.
+#
+# `just -g update-skills` runs this script with the latest skills from GitHub.
+# It points WORKSPACE_SKILLS_DIR and WORKSPACE_SKILLS_INSTALL_DIR at them.
 #
 # Inputs (populated by image-layer COPY directives; child images stack
 # additively because each child's COPY targets the same shared directory):
@@ -29,12 +29,9 @@
 #     contents: ["vercel-labs/agent-skills"].
 #
 # Pipeline:
-#   1. Reset ~/.agents/skills to a known-good state seeded from the image.
-#      Confirmatory copy: skill-in-image AND skill-in-canonical → SKIP
-#      (preserves anything we've already placed); skill-in-image AND NOT
-#      in-canonical → ADD; skill-in-canonical only → LEAVE (never
-#      subtractive, so a CLI install from earlier in this same run is not
-#      clobbered when we re-enter on the next image-skills.d/ folder).
+#   1. Copy the image's skills over those in ~/.agents/skills, and record their
+#      names in ~/.agents/.image-skills. A recorded skill that the image no
+#      longer ships is removed.
 #   2. For each package listed in /usr/local/share/workspace-skills-install.d/
 #      JSON files, invoke `skills add` to install it into the canonical.
 #      Skipped if the package is already present (idempotent across runs).
@@ -56,33 +53,44 @@
 set -u
 
 CANONICAL_SKILLS="$HOME/.agents/skills"
-IMAGE_SKILLS_DIR="/usr/local/share/workspace-skills.d"
-INSTALL_LIST_DIR="/usr/local/share/workspace-skills-install.d"
+IMAGE_SKILLS_DIR="${WORKSPACE_SKILLS_DIR:-/usr/local/share/workspace-skills.d}"
+INSTALL_LIST_DIR="${WORKSPACE_SKILLS_INSTALL_DIR:-/usr/local/share/workspace-skills-install.d}"
+SEEDED_NAMES="$HOME/.agents/.image-skills"
 
 mkdir -p "$CANONICAL_SKILLS"
 
-# 1. Seed image-bundled skills into the canonical catalog.
-#    Three-state behavior (confirmatory, not duplicative, never subtractive):
-#      - skill in image AND in canonical → SKIP
-#      - skill in image AND NOT in canonical → ADD
-#      - skill in canonical AND NOT in image → LEAVE
+# 1. Make the catalog's copy of every image-bundled skill match the image.
 seed_image_skills() {
   local src_root="$1"
   local dst_root="$CANONICAL_SKILLS"
   [ -d "$src_root" ] || return 0
 
-  shopt -s nullglob
   local src name dst
+  if [ -f "$SEEDED_NAMES" ]; then
+    while IFS= read -r name; do
+      if [ -n "$name" ] && [ ! -f "$src_root/$name/SKILL.md" ]; then
+        rm -rf "${dst_root:?}/$name"
+        printf "[agent-skills] removed skill %s, which is no longer shipped\n" "$name"
+      fi
+    done < "$SEEDED_NAMES"
+  fi
+
+  : > "$SEEDED_NAMES"
+  shopt -s nullglob
   for src in "$src_root"/*/; do
     [ -f "$src/SKILL.md" ] || continue
     name="$(basename "$src")"
     dst="$dst_root/$name"
-    if [ -e "$dst" ]; then
-      printf "[agent-skills] skill %s already present, skipping seed\n" "$name"
-      continue
+    printf "%s\n" "$name" >> "$SEEDED_NAMES"
+    diff -rq "$src" "$dst" >/dev/null 2>&1 && continue
+    # Copy beside the old folder first, so a failed copy leaves the old skill in place.
+    rm -rf "$dst.new"
+    if cp -R "$src" "$dst.new" && rm -rf "$dst" && mv "$dst.new" "$dst"; then
+      printf "[agent-skills] updated skill %s\n" "$name"
+    else
+      rm -rf "$dst.new"
+      printf "[agent-skills] WARNING: could not update skill %s\n" "$name"
     fi
-    cp -R "$src" "$dst"
-    printf "[agent-skills] seeded skill %s -> %s\n" "$name" "$dst"
   done
   shopt -u nullglob
 }

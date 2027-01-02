@@ -50,6 +50,24 @@ likec4-dev port="4010":
 skill-add +args:
     skills add -g "$@"
 
+# Update the skills our images ship to the latest version on main, without a restart
+[group('tools')]
+update-skills:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    share_dir="${WORKSPACE_SHARE_DIR:-/usr/local/share}"
+    download="$(mktemp -d)"
+    trap 'rm -rf "$download"' EXIT
+    curl -fsSL https://codeload.github.com/nyc-design/Coder-Workspaces/tar.gz/refs/heads/main \
+        | tar -xz -C "$download" --strip-components=1 --wildcards '*/workspace-images/*/skills.d' '*/workspace-images/*/skills-install.d'
+    mkdir "$download/skills" "$download/skills-install"
+    while IFS= read -r folder; do
+        cp -R "$download/workspace-images/$folder/skills.d/." "$download/skills/"
+        cp -R "$download/workspace-images/$folder/skills-install.d/." "$download/skills-install/"
+    done < "$share_dir/workspace-image-folders"
+    WORKSPACE_SKILLS_DIR="$download/skills" WORKSPACE_SKILLS_INSTALL_DIR="$download/skills-install" \
+        bash "$share_dir/workspace-init.d/13-agent-skills.sh"
+
 # Fetch project secrets into ~/.secrets (defaults to $GOOGLE_CLOUD_PROJECT)
 [group('gcp'), positional-arguments]
 refresh-secrets project="":
